@@ -1,6 +1,6 @@
 {
   "count": 95,
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -391,7 +391,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=448039934",
       "visning": "2026-11-29T15:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Kruttverkveien 14, Oslo",
@@ -531,8 +531,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=461546147",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Jordstjerneveien 58, Oslo",
@@ -635,8 +635,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464367331",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Bertramjordet 27, Oslo",
@@ -683,7 +683,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464799543",
       "visning": "2026-11-29T13:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Thereses gate Byhus 1, Oslo",
@@ -782,7 +782,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=465569358",
       "visning": "2026-11-29T14:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Voksenkollveien 13C, Oslo",
@@ -876,7 +876,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=466327830",
       "visning": "2026-11-29T14:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Stenbråtveien 157, Oslo",
@@ -928,7 +928,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
       "visning": "2026-11-29T14:15:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Nordstrandveien 81, Oslo",
@@ -1121,8 +1121,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471417444",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Prinsdalsfaret 30, Oslo",
@@ -1136,10 +1136,10 @@
       "eierform": "Selveier",
       "felleskost": 3000,
       "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
+      "forrige_prisantydning": 6800000,
+      "forrige_totalpris": 6971090,
       "id": "472012121",
-      "kvm_pris": 60714,
+      "kvm_pris": 58482,
       "lat": 59.82514,
       "lng": 10.80604,
       "lokalomrade": "Toppåsen",
@@ -1152,23 +1152,28 @@
           "date": "2026-10-21",
           "prisantydning": 6800000,
           "totalpris": 6971090
+        },
+        {
+          "date": "2026-11-29",
+          "prisantydning": 6550000,
+          "totalpris": 6714840
         }
       ],
-      "prisantydning": 6800000,
+      "prisantydning": 6550000,
       "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
+      "prisendring": -250000,
+      "prisendring_felt": "prisantydning",
+      "prisfall": true,
       "privat": false,
-      "publisert": "2026-10-30T17:29:23+00:00",
+      "publisert": "2026-11-28T15:15:40+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
-      "totalpris": 6971090,
+      "totalpris": 6714840,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=472012121",
-      "visning": null,
+      "visning": "2026-12-06T13:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1357,7 +1362,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473749786",
       "visning": "2026-11-29T13:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Høgdaveien 33C, Oslo",
@@ -1408,8 +1413,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474127316",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Rådyrveien 19B, Oslo",
@@ -1596,8 +1601,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474826205",
-      "visning": "2026-11-29T12:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Ellen Gleditsch' vei 110, Oslo",
@@ -2185,8 +2190,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477284542",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Åslandhellinga 255, Oslo",
@@ -2232,8 +2237,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477635017",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "EIK Ullerntoppen, D2, Oslo",
@@ -2421,7 +2426,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477788756",
       "visning": "2026-11-29T13:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Olaus Fjørtofts vei 27, Oslo",
@@ -2519,8 +2524,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477806004",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Rådyrveien 10B, Oslo",
@@ -3286,8 +3291,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=479909673",
-      "visning": "2026-11-29T11:30:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-11-30T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Jacobine Ryes vei 20, Oslo",
@@ -3479,8 +3484,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480417092",
-      "visning": "2026-11-29T12:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Vesteråsveien 62, rekkehus F2, Oslo",
@@ -3672,8 +3677,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480614922",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Grevlingveien 19C, Oslo",
@@ -3719,13 +3724,13 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480699692",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Ankerveien 96A, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/17/7/480/744/477_c2199038-163e-4d80-adf8-99ceb66cc0e9.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/28/7/480/744/477_3bd978e6-ee05-4513-a84b-22abf6ad4acf.jpg",
       "bra": 177,
       "bra_til": null,
       "bydeler": [
@@ -3734,10 +3739,10 @@
       "eierform": "Selveier",
       "felleskost": 940,
       "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
+      "forrige_prisantydning": 16850000,
+      "forrige_totalpris": 16988740,
       "id": "480744477",
-      "kvm_pris": 95198,
+      "kvm_pris": 88644,
       "lat": 59.9617,
       "lng": 10.6469,
       "lokalomrade": "Voksen/Holmenkollen",
@@ -3750,23 +3755,28 @@
           "date": "2026-11-17",
           "prisantydning": 16850000,
           "totalpris": 16988740
+        },
+        {
+          "date": "2026-11-29",
+          "prisantydning": 15690000,
+          "totalpris": 15828740
         }
       ],
-      "prisantydning": 16850000,
+      "prisantydning": 15690000,
       "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
+      "prisendring": -1160000,
+      "prisendring_felt": "prisantydning",
+      "prisfall": true,
       "privat": false,
-      "publisert": "2026-11-16T13:24:19+00:00",
+      "publisert": "2026-11-28T16:32:19+00:00",
       "soverom": 4,
       "soverom_til": null,
       "status": "til_salgs",
-      "totalpris": 16988740,
+      "totalpris": 15828740,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480744477",
-      "visning": null,
+      "visning": "2026-12-06T12:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3814,7 +3824,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
       "visning": "2026-11-29T14:45:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Abildsøveien 39 B, Oslo",
@@ -3908,53 +3918,6 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480904990",
       "visning": "2026-11-30T16:00:00.000Z",
-      "visning_i_dag": false
-    },
-    {
-      "address": "Disenveien 6C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/16/0/480/908/490_239def67-94db-4ac0-8505-e4790d706fc1.jpg",
-      "bra": 124,
-      "bra_til": null,
-      "bydeler": [
-        "Grefsen - Kjelsås"
-      ],
-      "eierform": "Andel",
-      "felleskost": 4294,
-      "first_seen": "2026-11-18",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "480908490",
-      "kvm_pris": 86694,
-      "lat": 59.942,
-      "lng": 10.7952,
-      "lokalomrade": "Disen",
-      "megler": "Nordvik Nydalen",
-      "ny": false,
-      "omrade": "Disen · Grefsen - Kjelsås",
-      "overskrift": "Familievennlig og svært godt vedlikeholdt rekkehus over 3 plan! Solrike uteplasser | 3 soverom | Peis | Barnevennlig",
-      "price_history": [
-        {
-          "date": "2026-11-18",
-          "prisantydning": 10750000,
-          "totalpris": 10763439
-        }
-      ],
-      "prisantydning": 10750000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-16T19:08:55+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 10763439,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480908490",
-      "visning": null,
       "visning_i_dag": false
     },
     {
@@ -4189,8 +4152,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481205889",
-      "visning": "2026-11-29T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Ankerveien 96F, Oslo",
@@ -4236,8 +4199,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481262790",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-11-30T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Thorleif Haugs vei 97 H, Oslo",
@@ -4284,7 +4247,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481335874",
       "visning": "2026-11-29T13:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Geologsvingen 5, Oslo",
@@ -4330,8 +4293,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481339389",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Trygve Nilsens vei 28C, Oslo",
@@ -4377,8 +4340,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481388312",
-      "visning": "2026-11-29T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Bjørndalsjordet 55, Oslo",
@@ -4424,8 +4387,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481396642",
-      "visning": "2026-11-29T11:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Griniveien 18A, Oslo",
@@ -4471,7 +4434,54 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481411001",
-      "visning": "2026-11-29T11:00:00.000Z",
+      "visning": null,
+      "visning_i_dag": true
+    },
+    {
+      "address": "Lyseskrenten 6, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/28/1/481/740/881_51bb789d-2c85-434f-8d1d-00c50ed734ea.jpg",
+      "bra": 112,
+      "bra_til": null,
+      "bydeler": [
+        "Ullern"
+      ],
+      "eierform": "Andel",
+      "felleskost": 5968,
+      "first_seen": "2026-11-29",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "481740881",
+      "kvm_pris": 96786,
+      "lat": 59.9275,
+      "lng": 10.6295,
+      "lokalomrade": "Ullern",
+      "megler": "DNB Eiendom AS",
+      "ny": true,
+      "omrade": "Ullern",
+      "overskrift": "Familiedrøm på Ullern - sørvendt hage og balkong - 3 sov, 2 bad, kjellerstue og badstue - Lysejordet skolekrets.",
+      "price_history": [
+        {
+          "date": "2026-11-29",
+          "prisantydning": 10840000,
+          "totalpris": 10986945
+        }
+      ],
+      "prisantydning": 10840000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-11-28T14:32:05+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 10986945,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481740881",
+      "visning": "2026-12-06T11:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -4484,7 +4494,7 @@
         "Grorud"
       ],
       "eierform": "Andel",
-      "felleskost": 4982,
+      "felleskost": 5164,
       "first_seen": "2026-11-26",
       "forrige_prisantydning": null,
       "forrige_totalpris": null,
@@ -4518,8 +4528,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481800302",
-      "visning": "2026-11-29T12:30:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-02T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Disenveien 10 A, Oslo",
@@ -4571,5 +4581,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-11-28T13:38:57.271765+01:00"
+  "updated_at": "2026-11-29T13:51:57.505391+01:00"
 }
