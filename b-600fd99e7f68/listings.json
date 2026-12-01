@@ -1,6 +1,6 @@
 {
-  "count": 94,
-  "date": "2026-11-30",
+  "count": 95,
+  "date": "2026-12-01",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -142,7 +142,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-10-31T18:07:31+00:00",
+      "publisert": "2026-11-30T18:09:30+00:00",
       "soverom": 4,
       "soverom_til": null,
       "status": "kommer_for_salg",
@@ -390,7 +390,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=448039934",
-      "visning": null,
+      "visning": "2026-12-06T13:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -682,7 +682,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464799543",
-      "visning": null,
+      "visning": "2026-12-03T15:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -834,7 +834,7 @@
     {
       "address": "Stenbråtveien 157, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/6/vertical-2/14/9/467/061/669_888efeef-3716-49b5-ad9e-3b8b611226fb.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/6/vertical-2/14/9/467/061/669_f604afa8-eec2-4678-808d-749a898a6530.jpg",
       "bra": 153,
       "bra_til": null,
       "bydeler": [
@@ -872,7 +872,7 @@
       "prisendring_felt": "prisantydning",
       "prisfall": true,
       "privat": false,
-      "publisert": "2026-10-12T12:52:56+00:00",
+      "publisert": "2026-11-30T18:54:04+00:00",
       "soverom": 5,
       "soverom_til": null,
       "status": "til_salgs",
@@ -880,7 +880,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": null,
+      "visning": "2026-12-06T14:15:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1309,7 +1309,7 @@
       "publisert": "2026-11-06T08:58:17+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6140840,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -1366,7 +1366,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474127316",
-      "visning": null,
+      "visning": "2026-12-06T12:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1513,7 +1513,7 @@
     {
       "address": "Ellen Gleditsch' vei 110, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/18/0/475/189/340_c011f6d3-a478-4244-9ecc-cbf0d31582e4.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/0/475/189/340_e2cee451-2009-447b-88a4-e39c131a21d8.jpg",
       "bra": 134,
       "bra_til": null,
       "bydeler": [
@@ -1522,10 +1522,10 @@
       "eierform": "Selveier",
       "felleskost": 0,
       "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
+      "forrige_prisantydning": 6790000,
+      "forrige_totalpris": 6961140,
       "id": "475189340",
-      "kvm_pris": 50672,
+      "kvm_pris": 50373,
       "lat": 59.9664,
       "lng": 10.9233,
       "lokalomrade": "Vestli",
@@ -1538,23 +1538,28 @@
           "date": "2026-10-21",
           "prisantydning": 6790000,
           "totalpris": 6961140
+        },
+        {
+          "date": "2026-12-01",
+          "prisantydning": 6750000,
+          "totalpris": 6920140
         }
       ],
-      "prisantydning": 6790000,
+      "prisantydning": 6750000,
       "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
+      "prisendring": -40000,
+      "prisendring_felt": "prisantydning",
+      "prisfall": true,
       "privat": false,
-      "publisert": "2026-10-18T13:33:32+00:00",
+      "publisert": "2026-12-01T14:29:06+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
-      "totalpris": 6961140,
+      "totalpris": 6920140,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475189340",
-      "visning": null,
+      "visning": "2026-12-08T15:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -2425,7 +2430,7 @@
       "publisert": "2026-10-20T13:27:59+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6346140,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2770,7 +2775,7 @@
     {
       "address": "Lusetjernveien 32A, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/12/1/478/562/921_e15cc65b-2063-4ec7-b6e4-c02ced595b31.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/1/478/562/921_0500be04-a988-4e83-a0b1-b1e999ea3bf6.jpg",
       "bra": 104,
       "bra_til": null,
       "bydeler": [
@@ -3173,7 +3178,7 @@
       "lng": 10.849,
       "lokalomrade": "Hellerud",
       "megler": "EiendomsMegler 1 Sør-Norge avd Nordstrand",
-      "ny": true,
+      "ny": false,
       "omrade": "Hellerud",
       "overskrift": "Innbydende rekkehus over 3 plan | Nyoppusset kjøkken og 2 bad | Grønne fellesområder | Garasjeplass | Godlia skolekrets",
       "price_history": [
@@ -3197,8 +3202,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=479909673",
-      "visning": "2026-11-30T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Jacobine Ryes vei 20, Oslo",
@@ -3349,7 +3354,7 @@
     {
       "address": "Geologsvingen 23, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/06/2/480/417/092_b63e7253-a91e-47b4-9c9e-30a3652f59d4.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/06/2/480/417/092_d858452f-6f51-4bdc-8bd7-12dd85d8e3bc.jpg",
       "bra": 113,
       "bra_til": null,
       "bydeler": [
@@ -3390,7 +3395,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480417092",
-      "visning": null,
+      "visning": "2026-12-06T12:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3578,7 +3583,7 @@
       "publisert": "2026-11-09T17:08:46+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5677994,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -3823,8 +3828,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480904990",
-      "visning": "2026-11-30T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Abildsøveien 39 C, Oslo",
@@ -3917,13 +3922,13 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481125256",
-      "visning": "2026-11-30T16:30:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Gjerdrums vei 9 B, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/16/5/481/136/945_2a238815-c617-4d43-823a-d421352bc4f7.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/16/5/481/136/945_815f0f33-9fcf-426a-8801-042d9974ddd5.jpg",
       "bra": 148,
       "bra_til": null,
       "bydeler": [
@@ -3956,7 +3961,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-16T21:51:29+00:00",
+      "publisert": "2026-12-01T20:35:04+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
@@ -3964,7 +3969,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481136945",
-      "visning": null,
+      "visning": "2026-12-06T11:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -4081,7 +4086,7 @@
       "lng": 10.6467,
       "lokalomrade": "Voksen/Holmenkollen",
       "megler": "Nordvik Bygdøy Allé",
-      "ny": true,
+      "ny": false,
       "omrade": "Voksen/Holmenkollen · Røa",
       "overskrift": "Innflytningsklart enderekkehus fra 2026 | Praktikantdel | 2 garasjeplasser med intern adkomst | Hage | Lav dok.",
       "price_history": [
@@ -4105,8 +4110,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481262790",
-      "visning": "2026-11-30T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Thorleif Haugs vei 97 H, Oslo",
@@ -4147,13 +4152,13 @@
       "publisert": "2026-11-21T14:49:47+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 11818081,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481335874",
-      "visning": "2026-11-30T17:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Geologsvingen 5, Oslo",
@@ -4269,7 +4274,7 @@
       "lng": 10.8267,
       "lokalomrade": "Bjørndal",
       "megler": "Notar Oslo",
-      "ny": true,
+      "ny": false,
       "omrade": "Bjørndal · Søndre Nordstrand",
       "overskrift": "Stilrent enderekkehus fra 2015| u.etg. m/egen inngang | 3 sov, 2 bad & WC| Hage og terrasse | 2 P-plasser |Nær barnehage",
       "price_history": [
@@ -4288,58 +4293,11 @@
       "publisert": "2026-11-22T16:33:16+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6140840,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481396642",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Griniveien 18A, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/481411001/5bd74d77-b5e2-4a7c-a320-6c825d1541d0",
-      "bra": 131,
-      "bra_til": null,
-      "bydeler": [
-        "Røa"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-11-26",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481411001",
-      "kvm_pris": 82061,
-      "lat": 59.94838,
-      "lng": 10.64092,
-      "lokalomrade": "Røa",
-      "megler": "PrivatMegleren Allé",
-      "ny": true,
-      "omrade": "Røa",
-      "overskrift": "Solrike omgivelser",
-      "price_history": [
-        {
-          "date": "2026-11-26",
-          "prisantydning": 10750000,
-          "totalpris": 10844840
-        }
-      ],
-      "prisantydning": 10750000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-26T13:10:24+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 10844840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481411001",
       "visning": null,
       "visning_i_dag": false
     },
@@ -4530,9 +4488,103 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481989683",
       "visning": "2026-12-06T12:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Seterbråtveien 41, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/482043685/69ae5eb3-b226-425b-9a45-2d359fc4be29",
+      "bra": 93,
+      "bra_til": null,
+      "bydeler": [
+        "Søndre Nordstrand"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 2892,
+      "first_seen": "2026-12-01",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482043685",
+      "kvm_pris": 53656,
+      "lat": 59.82543,
+      "lng": 10.83439,
+      "lokalomrade": null,
+      "megler": "Aktiv Grünerløkka",
+      "ny": true,
+      "omrade": "Søndre Nordstrand",
+      "overskrift": "Innbydende og attraktiv rekkehus fra 2018 | TG1 på alt | terrasse og balkong",
+      "price_history": [
+        {
+          "date": "2026-12-01",
+          "prisantydning": 4990000,
+          "totalpris": 5116140
+        }
+      ],
+      "prisantydning": 4990000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-01T09:43:20+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 5116140,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482043685",
+      "visning": "2026-12-08T15:45:00.000Z",
+      "visning_i_dag": false
+    },
+    {
+      "address": "Bygdøyveien 21B, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/6/482/051/856_2dc48637-2047-483e-b816-63a016ced0f6.jpg",
+      "bra": 137,
+      "bra_til": null,
+      "bydeler": [
+        "Bygdøy - Frogner"
+      ],
+      "eierform": "Andel",
+      "felleskost": 9874,
+      "first_seen": "2026-12-01",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482051856",
+      "kvm_pris": 98175,
+      "lat": 59.9172,
+      "lng": 10.6817,
+      "lokalomrade": "Idylliske Bygdøy",
+      "megler": "Krogsveen Grünerløkka og Sagene",
+      "ny": true,
+      "omrade": "Idylliske Bygdøy · Bygdøy - Frogner",
+      "overskrift": "Innholdsrikt og moderne rekkehus oppusset 2024. 3 soverom, 2 bad + vaskerom. Sørvendt uteplass og terrasse. Garasje m/el",
+      "price_history": [
+        {
+          "date": "2026-12-01",
+          "prisantydning": 13450000,
+          "totalpris": 13792710
+        }
+      ],
+      "prisantydning": 13450000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-11-30T16:27:28+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 13792710,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482051856",
+      "visning": "2026-12-06T12:30:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-11-30T15:48:00.148128+01:00"
+  "updated_at": "2026-12-01T23:08:38.735157+01:00"
 }
