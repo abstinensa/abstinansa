@@ -1,6 +1,6 @@
 {
   "count": 95,
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -677,13 +677,13 @@
       "publisert": "2026-09-06T08:56:32+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5333734,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464799543",
       "visning": "2026-12-03T15:30:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Trygve Nilsens vei 30G, Oslo",
@@ -3917,7 +3917,7 @@
       "publisert": "2026-11-17T21:21:00+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6223538,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -4210,7 +4210,7 @@
     {
       "address": "Trygve Nilsens vei 28C, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/20/2/481/388/312_5a5f9b9b-1e56-4b94-82d8-17664f274c26.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/02/2/481/388/312_5207c511-51db-4aa3-bb2c-8ef4454adc52.jpg",
       "bra": 86,
       "bra_til": null,
       "bydeler": [
@@ -4251,7 +4251,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481388312",
-      "visning": null,
+      "visning": "2026-12-07T16:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -4392,7 +4392,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481800302",
-      "visning": "2026-12-02T16:00:00.000Z",
+      "visning": null,
       "visning_i_dag": false
     },
     {
@@ -4586,5 +4586,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-01T23:08:38.735157+01:00"
+  "updated_at": "2026-12-03T04:22:05.822667+01:00"
 }
