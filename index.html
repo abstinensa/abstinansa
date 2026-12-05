@@ -1,821 +1,147 @@
 <!DOCTYPE html>
-<html lang="nn">
+<html lang="nn" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stine Egeli Øvrebø</title>
-    <meta name="description" content="AI-strategi og digital transformasjon. Strategisk rådgjevar for offentleg sektor.">
-    <link rel="alternate" hreflang="no" href="https://abstinensa.no/">
-    <link rel="alternate" hreflang="en" href="https://abstinensa.no/en.html">
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        html{scroll-behavior:smooth}
-
-        body{
-            font-family:'Space Grotesk',system-ui,sans-serif;
-            background:#fbfaf7;
-            color:#111;
-            font-size:16px;
-            line-height:1.6;
-        }
-
-        /* NAV - just a thin line */
-        .topnav{
-            position:fixed;top:0;left:0;right:0;z-index:100;
-            display:flex;justify-content:space-between;align-items:center;
-            padding:24px 48px;
-            background:rgba(251,250,247,.95);
-            backdrop-filter:blur(8px);
-        }
-        .topnav-name{
-            font-family:'EB Garamond',serif;
-            font-size:1.15rem;font-weight:500;font-style:italic;
-            color:#111;text-decoration:none;
-        }
-        .topnav-links{display:flex;gap:32px;list-style:none}
-        .topnav-links a{
-            font-size:.72rem;font-weight:500;
-            letter-spacing:.08em;text-transform:uppercase;
-            color:#888;text-decoration:none;transition:color .2s;
-        }
-        .topnav-links a:hover{color:#111}
-        .topnav-sep{width:1px;height:12px;background:#ddd}
-        .mobmenu{display:none;background:none;border:none;cursor:pointer;padding:8px}
-        .mobmenu svg{width:20px;height:20px;stroke:#111;stroke-width:1.5;fill:none}
-
-        /* HERO - editorial, asymmetric */
-        .hero{
-            min-height:100vh;
-            display:grid;
-            grid-template-columns:1fr 380px;
-            gap:0;
-            padding:0 48px;
-            align-items:end;
-            padding-bottom:80px;
-            padding-top:140px;
-        }
-        .hero-main{
-            max-width:680px;
-        }
-        .hero h1{
-            font-family:'EB Garamond',serif;
-            font-size:clamp(3rem,7vw,6.5rem);
-            line-height:.92;
-            font-weight:400;
-            letter-spacing:-.04em;
-            margin-bottom:48px;
-        }
-        .hero h1 span{
-            display:block;
-            font-style:italic;
-            font-size:.55em;
-            line-height:1.2;
-            color:#999;
-            margin-top:16px;
-            letter-spacing:-.01em;
-        }
-        .hero-aside{
-            border-left:1px solid #ddd;
-            padding-left:40px;
-            padding-bottom:8px;
-            align-self:end;
-        }
-        .hero-aside p{
-            font-size:.92rem;color:#666;
-            line-height:1.75;margin-bottom:32px;
-        }
-        .hero-aside a{
-            font-size:.75rem;font-weight:600;
-            letter-spacing:.06em;text-transform:uppercase;
-            color:#111;text-decoration:none;
-            display:inline-block;
-            padding-bottom:4px;
-            border-bottom:1.5px solid #111;
-            transition:all .2s;
-        }
-        .hero-aside a:hover{
-            color:#8b4513;border-bottom-color:#8b4513;
-        }
-        .hero-aside a+a{margin-left:24px}
-
-        /* DIVIDER */
-        .divider{
-            height:1px;background:#e0ddd6;
-            margin:0 48px;
-        }
-
-        /* NUMBERS - horizontal, typographic */
-        .nums{
-            display:flex;
-            justify-content:space-between;
-            padding:56px 48px;
-            max-width:100%;
-        }
-        .nums-item{text-align:center;flex:1}
-        .nums-val{
-            font-family:'EB Garamond',serif;
-            font-size:clamp(2rem,4vw,3.5rem);
-            font-weight:400;letter-spacing:-.03em;
-            line-height:1;
-        }
-        .nums-label{
-            font-size:.7rem;color:#999;
-            margin-top:8px;letter-spacing:.03em;
-        }
-
-        /* SECTION LAYOUT */
-        .sect{padding:0 48px;margin:80px 0}
-        .sect-grid{
-            display:grid;
-            grid-template-columns:280px 1fr;
-            gap:80px;
-        }
-        .sect-left{position:sticky;top:120px;align-self:start}
-        .sect-label{
-            font-size:.65rem;font-weight:600;
-            letter-spacing:.16em;text-transform:uppercase;
-            color:#8b4513;margin-bottom:16px;
-        }
-        .sect-title{
-            font-family:'EB Garamond',serif;
-            font-size:clamp(1.6rem,2.5vw,2.2rem);
-            font-weight:400;line-height:1.2;
-            letter-spacing:-.02em;
-        }
-
-        /* SERVICES - stacked list, not cards */
-        .svc-list{list-style:none}
-        .svc-item{
-            padding:32px 0;
-            border-bottom:1px solid #e8e5de;
-            display:grid;
-            grid-template-columns:1fr 200px;
-            gap:40px;
-            align-items:start;
-        }
-        .svc-item:first-child{border-top:1px solid #e8e5de}
-        .svc-item h3{
-            font-family:'EB Garamond',serif;
-            font-size:1.25rem;font-weight:500;
-            margin-bottom:8px;
-        }
-        .svc-item p{font-size:.85rem;color:#666;line-height:1.7}
-        .svc-tags{
-            display:flex;flex-direction:column;
-            gap:4px;align-items:flex-end;
-            padding-top:4px;
-        }
-        .svc-tag{
-            font-size:.68rem;color:#aaa;
-            letter-spacing:.04em;
-        }
-
-        /* RESULTS */
-        .res-hero{
-            padding:64px 0;
-            border-bottom:1px solid #e8e5de;
-            border-top:1px solid #e8e5de;
-            display:flex;
-            align-items:baseline;
-            gap:32px;
-            margin-bottom:0;
-        }
-        .res-hero .val{
-            font-family:'EB Garamond',serif;
-            font-size:clamp(4rem,8vw,8rem);
-            font-weight:400;letter-spacing:-.05em;
-            line-height:.85;
-        }
-        .res-hero .txt{
-            font-size:1rem;color:#888;max-width:300px;
-            line-height:1.6;
-        }
-        .res-grid{
-            display:grid;
-            grid-template-columns:repeat(3,1fr);
-            border-bottom:1px solid #e8e5de;
-        }
-        .res-cell{
-            padding:40px 32px 40px 0;
-        }
-        .res-cell:not(:last-child){
-            border-right:1px solid #e8e5de;
-            padding-right:32px;
-        }
-        .res-cell:not(:first-child){padding-left:32px}
-        .res-cell .val{
-            font-family:'EB Garamond',serif;
-            font-size:2.8rem;font-weight:400;
-            letter-spacing:-.03em;line-height:1;
-            margin-bottom:12px;
-        }
-        .res-cell h3{font-size:.85rem;font-weight:600;margin-bottom:8px}
-        .res-cell p{font-size:.82rem;color:#888;line-height:1.6}
-
-        /* PROCESS - horizontal numbered */
-        .proc{
-            display:grid;
-            grid-template-columns:repeat(4,1fr);
-            border-top:1px solid #e8e5de;
-            border-bottom:1px solid #e8e5de;
-        }
-        .proc-step{
-            padding:40px 28px 40px 0;
-        }
-        .proc-step:not(:last-child){
-            border-right:1px solid #e8e5de;
-            padding-right:28px;
-        }
-        .proc-step:not(:first-child){padding-left:28px}
-        .proc-num{
-            font-family:'EB Garamond',serif;
-            font-size:3.5rem;font-weight:400;
-            color:#e0ddd6;line-height:1;
-            margin-bottom:16px;
-        }
-        .proc-step h3{font-size:.88rem;font-weight:600;margin-bottom:8px}
-        .proc-step p{font-size:.82rem;color:#888;line-height:1.65}
-
-        /* SKILLS - two column text list */
-        .skill-cols{
-            display:grid;
-            grid-template-columns:1fr 1fr;
-            gap:48px;
-        }
-        .skill-group{
-            border-top:1px solid #111;
-            padding-top:20px;
-            margin-bottom:32px;
-        }
-        .skill-group h3{
-            font-family:'EB Garamond',serif;
-            font-size:1.1rem;font-weight:500;
-            margin-bottom:16px;
-        }
-        .skill-group ul{
-            list-style:none;
-            columns:2;
-            column-gap:24px;
-        }
-        .skill-group li{
-            font-size:.82rem;color:#666;
-            padding:4px 0;
-            break-inside:avoid;
-        }
-
-        /* CAREER - clean timeline */
-        .career{border-top:1px solid #e8e5de}
-        .career-row{
-            display:grid;
-            grid-template-columns:160px 1fr;
-            gap:48px;
-            padding:32px 0;
-            border-bottom:1px solid #e8e5de;
-        }
-        .career-yr{
-            font-size:.78rem;font-weight:500;
-            color:#8b4513;padding-top:6px;
-        }
-        .career-row h3{
-            font-family:'EB Garamond',serif;
-            font-size:1.1rem;font-weight:500;
-            margin-bottom:2px;
-        }
-        .career-place{font-size:.82rem;color:#aaa;margin-bottom:8px}
-        .career-row p{font-size:.85rem;color:#666;line-height:1.7}
-
-        /* EDUCATION */
-        .edu{
-            display:grid;
-            grid-template-columns:repeat(3,1fr);
-            border-top:1px solid #e8e5de;
-            margin-top:56px;
-        }
-        .edu-item{
-            padding:28px 24px 28px 0;
-            border-bottom:1px solid #e8e5de;
-        }
-        .edu-item:not(:nth-child(3n)){
-            border-right:1px solid #e8e5de;
-            padding-right:24px;
-        }
-        .edu-item:not(:nth-child(3n+1)){padding-left:24px}
-        .edu-type{
-            font-size:.6rem;font-weight:700;
-            letter-spacing:.14em;text-transform:uppercase;
-            color:#8b4513;margin-bottom:8px;
-        }
-        .edu-item h3{font-size:.88rem;font-weight:600;margin-bottom:2px}
-        .edu-where{font-size:.78rem;color:#aaa;margin-bottom:4px}
-        .edu-detail{font-size:.75rem;color:#888}
-
-        /* CTA - simple, not a dark box */
-        .cta-sect{
-            padding:120px 48px;
-            text-align:center;
-        }
-        .cta-sect .sect-label{margin-bottom:20px}
-        .cta-sect h2{
-            font-family:'EB Garamond',serif;
-            font-size:clamp(2rem,4vw,3.2rem);
-            font-weight:400;line-height:1.15;
-            letter-spacing:-.03em;
-            max-width:560px;margin:0 auto 20px;
-        }
-        .cta-sect p{
-            font-size:.92rem;color:#888;
-            max-width:420px;margin:0 auto 40px;
-            line-height:1.7;
-        }
-        .cta-links{
-            display:flex;justify-content:center;gap:32px;
-        }
-        .cta-links a{
-            font-size:.75rem;font-weight:600;
-            letter-spacing:.06em;text-transform:uppercase;
-            color:#111;text-decoration:none;
-            padding-bottom:4px;
-            border-bottom:1.5px solid #111;
-            transition:all .2s;
-        }
-        .cta-links a:hover{
-            color:#8b4513;border-bottom-color:#8b4513;
-        }
-
-        /* FOOTER */
-        footer{
-            border-top:1px solid #e8e5de;
-            padding:32px 48px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            font-size:.72rem;color:#bbb;
-        }
-        footer a{color:#bbb;text-decoration:none;transition:color .2s}
-        footer a:hover{color:#8b4513}
-        .footer-right{display:flex;gap:20px}
-
-        /* REVEAL */
-        .reveal{
-            opacity:0;transform:translateY(16px);
-            transition:opacity .6s ease,transform .6s ease;
-        }
-        .reveal.visible{opacity:1;transform:none}
-
-        /* RESPONSIVE */
-        @media(max-width:900px){
-            .topnav{padding:18px 24px}
-            .topnav-links{display:none}
-            .mobmenu{display:block}
-            .topnav-links.open{
-                display:flex;flex-direction:column;
-                position:absolute;top:100%;left:0;right:0;
-                background:rgba(251,250,247,.98);
-                padding:24px;gap:16px;
-                border-bottom:1px solid #e0ddd6;
-            }
-            .topnav-links.open .topnav-sep{display:none}
-            .hero{
-                grid-template-columns:1fr;
-                padding:120px 24px 60px;
-                align-items:start;
-                min-height:auto;
-            }
-            .hero-aside{
-                border-left:none;padding-left:0;
-                border-top:1px solid #ddd;padding-top:32px;
-                margin-top:16px;
-            }
-            .divider,.sect{margin-left:0;margin-right:0;padding-left:24px;padding-right:24px}
-            .divider{margin:0 24px}
-            .nums{padding:40px 24px;flex-wrap:wrap;gap:24px}
-            .nums-item{flex:none;width:45%}
-            .sect-grid{grid-template-columns:1fr;gap:24px}
-            .sect-left{position:static}
-            .svc-item{grid-template-columns:1fr;gap:12px}
-            .svc-tags{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
-            .res-hero{flex-direction:column;gap:16px}
-            .res-grid{grid-template-columns:1fr}
-            .res-cell{border-right:none !important;border-bottom:1px solid #e8e5de;padding:24px 0}
-            .res-cell:last-child{border-bottom:none}
-            .proc{grid-template-columns:repeat(2,1fr)}
-            .proc-step:nth-child(2){border-right:none}
-            .proc-step:nth-child(3),.proc-step:nth-child(4){border-top:1px solid #e8e5de}
-            .skill-cols{grid-template-columns:1fr}
-            .career-row{grid-template-columns:1fr;gap:6px}
-            .edu{grid-template-columns:1fr}
-            .edu-item{border-right:none !important;padding-left:0 !important;padding-right:0 !important}
-            .cta-sect{padding:80px 24px}
-            .cta-links{flex-direction:column;align-items:center;gap:16px}
-            footer{flex-direction:column;gap:12px;text-align:center;padding:24px}
-        }
-        @media(max-width:500px){
-            .hero h1{font-size:2.6rem}
-            .nums-item{width:100%}
-            .proc{grid-template-columns:1fr}
-            .proc-step{border-right:none !important;border-bottom:1px solid #e8e5de;padding:24px 0}
-            .proc-step:last-child{border-bottom:none}
-            .proc-step:nth-child(3),.proc-step:nth-child(4){border-top:none}
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abstinensa — eit lite AI-laboratorium</title>
+<meta name="description" content="Abstinensa er eit lite laboratorium for AI som folk faktisk brukar. Eksperiment, verktøy og akselerasjon — utan hype.">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="canonical" href="https://abstinensa.no/">
+<link rel="alternate" hreflang="en" href="https://abstinensa.no/en.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Abstinensa — eit lite AI-laboratorium">
+<meta property="og:description" content="Eksperiment, verktøy og akselerasjon — AI som folk faktisk brukar.">
+<meta property="og:image" content="https://abstinensa.no/assets/3d/poster.jpg">
+<meta property="og:url" content="https://abstinensa.no/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0d0c'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23e8a65d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f3efe6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="/assets/3d/vendor/three.module.min.js">
+<link rel="stylesheet" href="/assets/3d/style.css">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<script type="importmap">{"imports":{"three":"/assets/3d/vendor/three.module.min.js"}}</script>
 </head>
 <body>
+<a class="skip" href="#innhald">Hopp til innhaldet</a>
 
-<nav class="topnav" id="navbar">
-    <a href="#" class="topnav-name">Stine Egeli Øvrebø</a>
-    <ul class="topnav-links" id="navMenu">
-        <li><a href="#tjenester">Tenester</a></li>
-        <li><a href="#resultater">Resultat</a></li>
-        <li><a href="#prosess">Prosess</a></li>
-        <li><a href="#kompetanse">Kompetanse</a></li>
-        <li><a href="#karriere">Karriere</a></li>
-        <li><a href="#kontakt">Kontakt</a></li>
-        <li class="topnav-sep"></li>
-        <li><a href="/spill.html">Spill</a></li>
-        <li><a href="/pokemon.html">Pokemon</a></li>
-        <li><a href="bergen-events.html">Bergen Nå</a></li>
-        <li><a href="/modenhet/">AI-modenheit</a></li>
-        <li><a href="/takk/">Takk til alle</a></li>
-        <li><a href="/ai-daily/">AI Nyheter</a></li>
-        <li><a href="/taktstokk/">Taktstokk</a></li>
-        <li><a href="/nysgjerrigheit/">Nysgjerrigheit</a></li>
-        <li><a href="/booking.html">Book møte</a></li>
-    </ul>
-    <button class="mobmenu" id="burger" aria-label="Meny">
-        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-</nav>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="poster" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
 
-<section class="hero">
-    <div class="hero-main">
-        <h1>
-            AI-strategi og digital transformasjon
-            <span>Eg gjer AI til noko folk faktisk brukar</span>
-        </h1>
-    </div>
-    <div class="hero-aside">
-        <p>Strategisk rådgjevar som byggjer bru mellom teknologi, menneske og forretning. Med brei erfaring frå offentleg sektor og regulerte miljø hjelper eg organisasjonar med å implementere AI som faktisk fungerer.</p>
-        <a href="#kontakt">Ta kontakt</a>
-        <a href="#tjenester">Sjå tenester</a>
-        <a href="/nysgjerrigheit/">Nysgjerrigheit</a>
-    </div>
-</section>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Abstinensa, til toppen">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="3" class="dot"/></svg>
+    <span>Abstinensa</span>
+  </a>
+  <nav aria-label="Hovudmeny">
+    <a href="#akselerasjon">Lab</a>
+    <a href="#verktoy">Verktøy</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+</header>
 
-<div class="divider"></div>
+<ol class="progress" aria-hidden="true">
+  <li></li><li></li><li></li><li></li><li></li>
+</ol>
 
-<div class="nums">
-    <div class="nums-item">
-        <div class="nums-val">15→68%</div>
-        <div class="nums-label">AI-adopsjon, 450 tilsette</div>
+<main id="innhald">
+  <section class="panel hero" id="top" data-step="0">
+    <div class="wrap">
+      <p class="kicker"><span class="pulse"></span>AI-lab · eksperiment · verktøy</p>
+      <h1>Abstin<em>ensa</em></h1>
+      <p class="lead">Eit lite laboratorium for AI som folk faktisk brukar. Eg testar, byggjer og deler det som verkar.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#verktoy">Sjå verktøya</a>
+        <a class="btn ghost" href="#akselerasjon">Utforsk laben</a>
+      </div>
     </div>
-    <div class="nums-item">
-        <div class="nums-val">600+</div>
-        <div class="nums-label">Studiepoeng, 8 institusjonar</div>
-    </div>
-    <div class="nums-item">
-        <div class="nums-val">10+</div>
-        <div class="nums-label">År i offentleg sektor</div>
-    </div>
-    <div class="nums-item">
-        <div class="nums-val">450</div>
-        <div class="nums-label">Brukarar aktivert</div>
-    </div>
-</div>
+    <a class="cue" href="#akselerasjon" aria-label="Rull vidare"><span></span></a>
+  </section>
 
-<div class="divider"></div>
-
-<!-- TJENESTER -->
-<section id="tjenester" class="sect">
-    <div class="sect-grid reveal">
-        <div class="sect-left">
-            <div class="sect-label">Tenester</div>
-            <h2 class="sect-title">Eg hjelper organisasjonar med å realisere verdien av AI</h2>
-        </div>
-        <div>
-            <ul class="svc-list">
-                <li class="svc-item">
-                    <div>
-                        <h3>AI-strategi og veikart</h3>
-                        <p>Utvikling av heilskapleg AI-strategi tilpassa organisasjonens modenheit, regulatoriske krav og forretningsmål. Prioritering av use cases og gevinstplanlegging.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Strategiutvikling</span>
-                        <span class="svc-tag">Modenheitsvurdering</span>
-                        <span class="svc-tag">Use case-prioritering</span>
-                    </div>
-                </li>
-                <li class="svc-item">
-                    <div>
-                        <h3>AI-implementering og adopsjon</h3>
-                        <p>Praktisk implementering av AI-verktøy med fokus på brukaradopsjon. Opplæringsprogram, AI Champions-nettverk og endringsleiing som sikrar varig effekt.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Endringsleiing</span>
-                        <span class="svc-tag">Opplæring</span>
-                        <span class="svc-tag">Champions-nettverk</span>
-                    </div>
-                </li>
-                <li class="svc-item">
-                    <div>
-                        <h3>AI governance og compliance</h3>
-                        <p>Rammeverk for ansvarleg AI-bruk i regulerte miljø. Policyer, retningslinjer og kontrollmekanismar som balanserer innovasjon med etterleving.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Policyutvikling</span>
-                        <span class="svc-tag">Regulatorisk</span>
-                        <span class="svc-tag">Rammeverk</span>
-                    </div>
-                </li>
-                <li class="svc-item">
-                    <div>
-                        <h3>Verktøyevaluering og anskaffing</h3>
-                        <p>Uavhengig evaluering og samanlikning av enterprise AI-løysingar. Behovskartlegging, pilotdesign og tilrådingar tilpassa offentleg sektors anskaffingskrav.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Claude Enterprise</span>
-                        <span class="svc-tag">M365 Copilot</span>
-                        <span class="svc-tag">Evaluering</span>
-                    </div>
-                </li>
-                <li class="svc-item">
-                    <div>
-                        <h3>Digital transformasjon</h3>
-                        <p>Heilskapleg organisasjonsutvikling med teknologi som katalysator. Prosessforbetring, informasjonsforvaltning og digitale arbeidsformer.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Prosessforbetring</span>
-                        <span class="svc-tag">M365</span>
-                        <span class="svc-tag">SharePoint</span>
-                    </div>
-                </li>
-                <li class="svc-item">
-                    <div>
-                        <h3>Foredrag og workshops</h3>
-                        <p>Engasjerande presentasjonar og praktiske workshops om AI-strategi, implementering og organisasjonsutvikling.</p>
-                    </div>
-                    <div class="svc-tags">
-                        <span class="svc-tag">Keynotes</span>
-                        <span class="svc-tag">Workshops</span>
-                        <span class="svc-tag">Leiaropplæring</span>
-                    </div>
-                </li>
-            </ul>
-        </div>
+  <section class="panel" id="akselerasjon" data-step="1">
+    <div class="wrap narrow">
+      <p class="num">01 — Akselerasjon</p>
+      <h2>Frå nysgjerrig<br><em>til i bruk.</em></h2>
+      <p>AI gir berre verdi når han blir ein del av arbeidsdagen. Laben handlar om opplæring, endring og små vanar som held seg — ikkje om demoar.</p>
+      <ul class="facts">
+        <li><strong>Folk først</strong><span>Opplæring og endringsleiing</span></li>
+        <li><strong>Trygt</strong><span>Styring, personvern og etterleving</span></li>
+        <li><strong>Målbart</strong><span>Gevinst ein kan vise fram</span></li>
+      </ul>
     </div>
-</section>
+  </section>
 
-<!-- RESULTATER -->
-<section id="resultater" class="sect">
-    <div class="sect-grid reveal">
-        <div class="sect-left">
-            <div class="sect-label">Resultat</div>
-            <h2 class="sect-title">Ikkje berre strategi - faktisk gjennomføring</h2>
-        </div>
-        <div>
-            <div class="res-hero">
-                <div class="val">15→68%</div>
-                <div class="txt">AI-adopsjon i stor offentleg organisasjon</div>
-            </div>
-            <div class="res-grid">
-                <div class="res-cell">
-                    <div class="val">450</div>
-                    <h3>Tilsette aktivert</h3>
-                    <p>Bygd og leia AI-opplæringsprogram for heile organisasjonen - frå analytikarar til leiarar.</p>
-                </div>
-                <div class="res-cell">
-                    <div class="val">3</div>
-                    <h3>Enterprise AI-plattformer</h3>
-                    <p>Evaluering av Claude Enterprise, Microsoft 365 Copilot og ChatGPT i regulert miljø.</p>
-                </div>
-                <div class="res-cell">
-                    <div class="val">1</div>
-                    <h3>Governance-rammeverk</h3>
-                    <p>AI-policyer som balanserer innovasjon med compliance i strengt regulert miljø.</p>
-                </div>
-            </div>
-        </div>
+  <section class="panel right" id="eksperiment" data-step="2">
+    <div class="wrap narrow">
+      <p class="num">02 — Eksperiment</p>
+      <h2>Små forsøk,<br><em>tydelege svar.</em></h2>
+      <p>Kvar idé får ein prototype, ein test og ein ærleg konklusjon. Det som ikkje verkar, blir lagt bort. Det som verkar, blir eit verktøy.</p>
+      <ol class="steps">
+        <li><span>i</span>Spørsmål</li>
+        <li><span>ii</span>Prototype</li>
+        <li><span>iii</span>Måling</li>
+        <li><span>iv</span>Verktøy</li>
+      </ol>
     </div>
-</section>
+  </section>
 
-<!-- PROSESS -->
-<section id="prosess" class="sect">
-    <div class="sect-grid reveal">
-        <div class="sect-left">
-            <div class="sect-label">Prosess</div>
-            <h2 class="sect-title">Slik jobbar eg</h2>
-        </div>
-        <div>
-            <div class="proc">
-                <div class="proc-step">
-                    <div class="proc-num">01</div>
-                    <h3>Kartlegging</h3>
-                    <p>Analyse av nåsituasjon, modenheit, behov og barrierar. Interessentanalyse og forankring.</p>
-                </div>
-                <div class="proc-step">
-                    <div class="proc-num">02</div>
-                    <h3>Strategi</h3>
-                    <p>Skreddarsydd AI-strategi med prioriterte use cases og realistisk veikart.</p>
-                </div>
-                <div class="proc-step">
-                    <div class="proc-num">03</div>
-                    <h3>Implementering</h3>
-                    <p>Hands-on gjennomføring med endringsleiing, kompetansebygging og pilottesting.</p>
-                </div>
-                <div class="proc-step">
-                    <div class="proc-num">04</div>
-                    <h3>Skalering</h3>
-                    <p>Utrulling, gevinstrealisering og kontinuerleg optimalisering.</p>
-                </div>
-            </div>
-        </div>
+  <section class="panel tools" id="verktoy" data-step="3">
+    <div class="wrap">
+      <p class="num">03 — Verktøy</p>
+      <h2>Ute av laben.</h2>
+      <div class="cards">
+        <a class="card" href="/taktstokk/">
+          <span class="tag">Kartlegging</span>
+          <h3>Taktstokk</h3>
+          <p>Følg ein samtale gjennom korleis ei avdeling jobbar. Finn tidstjuvar og kandidatar for automatisering.</p>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+        <a class="card" href="/modenhet/">
+          <span class="tag">Sjølvtest</span>
+          <h3>AI-modenheit</h3>
+          <p>Sju ærlege spørsmål. Frå Skeptikar til Pioner — kor moden er organisasjonen din?</p>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+        <a class="card" href="/ai-daily/">
+          <span class="tag">Kvar morgon</span>
+          <h3>AI Daily</h3>
+          <p>Det viktigaste frå AI-verda, kort samla. Heile arkivet ligg her.</p>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+        <a class="card" href="/nysgjerrigheit/">
+          <span class="tag">Studie</span>
+          <h3>Nysgjerrigheit</h3>
+          <p>Ein interaktiv studie av idear som finn kvarandre.</p>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+        <a class="card small" href="/spill.html">
+          <span class="tag">Pause</span>
+          <h3>Spel</h3>
+          <p>Små spel bygde i laben.</p>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
-</section>
+  </section>
 
-<!-- KOMPETANSE -->
-<section id="kompetanse" class="sect">
-    <div class="sect-grid reveal">
-        <div class="sect-left">
-            <div class="sect-label">Kompetanse</div>
-            <h2 class="sect-title">Tverrfagleg djupn gir strategisk breidd</h2>
-        </div>
-        <div class="skill-cols">
-            <div>
-                <div class="skill-group">
-                    <h3>AI og verktøy</h3>
-                    <ul>
-                        <li>Claude</li>
-                        <li>ChatGPT</li>
-                        <li>Microsoft 365 Copilot</li>
-                        <li>Power Apps</li>
-                        <li>SharePoint</li>
-                        <li>Teams</li>
-                        <li>Figma</li>
-                        <li>Jira</li>
-                        <li>ServiceNow</li>
-                    </ul>
-                </div>
-                <div class="skill-group">
-                    <h3>Fagleg ekspertise</h3>
-                    <ul>
-                        <li>Information Management</li>
-                        <li>ISO 15489</li>
-                        <li>Forvaltning</li>
-                        <li>Statsvitskap</li>
-                    </ul>
-                </div>
-            </div>
-            <div>
-                <div class="skill-group">
-                    <h3>Leiing og strategi</h3>
-                    <ul>
-                        <li>Prosjektleiing</li>
-                        <li>Organisasjonsutvikling</li>
-                        <li>Digital transformasjon</li>
-                        <li>Endringsleiing</li>
-                        <li>Prosessforbetring</li>
-                        <li>E-læring</li>
-                    </ul>
-                </div>
-                <div class="skill-group">
-                    <h3>Toppferdigheiter</h3>
-                    <ul>
-                        <li>Prosjektleiing</li>
-                        <li>Teamarbeid</li>
-                        <li>Kommunikasjon</li>
-                        <li>Information Management</li>
-                        <li>Microsoft 365</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+  <section class="panel contact" id="kontakt" data-step="4">
+    <div class="wrap narrow center">
+      <p class="num">04 — Kontakt</p>
+      <h2>Skal vi teste<br><em>noko saman?</em></h2>
+      <p>Foredrag, workshop eller ein idé som treng ein prototype. Send ei melding.</p>
+      <div class="ctas center">
+        <a class="btn primary" href="https://www.linkedin.com/in/stine-egeli-%C3%B8vreb%C3%B8-1617ab68" rel="noopener">Skriv på LinkedIn</a>
+      </div>
     </div>
-</section>
+  </section>
+</main>
 
-<!-- KARRIERE -->
-<section id="karriere" class="sect">
-    <div class="sect-grid reveal">
-        <div class="sect-left">
-            <div class="sect-label">Karriere</div>
-            <h2 class="sect-title">Brei erfaring frå norsk offentleg sektor</h2>
-        </div>
-        <div>
-            <div class="career">
-                <div class="career-row">
-                    <div class="career-yr">2023 - No</div>
-                    <div>
-                        <h3>Rådgjevar - AI og Innovation Lead</h3>
-                        <div class="career-place">Stor offentleg organisasjon</div>
-                        <p>Leiar AI-strategi og implementering for 450 tilsette. AI Champions-nettverk, opplæringsprogram, governance-rammeverk og evaluering av enterprise AI-løysingar.</p>
-                    </div>
-                </div>
-                <div class="career-row">
-                    <div class="career-yr">2021 - 2023</div>
-                    <div>
-                        <h3>Kontorsjef / Office Manager</h3>
-                        <div class="career-place">Ringsaker Kommune</div>
-                        <p>Leiar for avdeling Innbyggjarservice og sekretariat. Dokumenthandtering, arkiv, politisk sekretariat og saksbehandling.</p>
-                    </div>
-                </div>
-                <div class="career-row">
-                    <div class="career-yr">2018 - 2021</div>
-                    <div>
-                        <h3>Seniorrådgjevar</h3>
-                        <div class="career-place">Statped</div>
-                        <p>Leiarstøtte til direktør og leiargrupper. Organisasjonsutvikling, HR, nasjonale konferansar og brukarmedverknad.</p>
-                    </div>
-                </div>
-                <div class="career-row">
-                    <div class="career-yr">2018 - 2020</div>
-                    <div>
-                        <h3>Leiar av arbeidsgruppe læreplan</h3>
-                        <div class="career-place">Utdanningsdirektoratet</div>
-                        <p>Leia arbeidsgruppe for utarbeiding av læreplan Vg3 service- og administrasjonsfaget.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div style="margin-top:56px">
-                <div class="sect-label">Utdanning</div>
-                <h2 class="sect-title" style="margin-bottom:8px">Akademisk fundament</h2>
-                <p style="font-size:.88rem;color:#888;margin-bottom:0">Over 600 studiepoeng frå 8 norske utdanningsinstitusjonar</p>
-                <div class="edu">
-                    <div class="edu-item">
-                        <div class="edu-type">Mastergrad</div>
-                        <h3>Administrasjon og organisasjonsvitskap</h3>
-                        <div class="edu-where">Universitetet i Bergen</div>
-                        <div class="edu-detail">2013-2015</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-type">Bachelorgrad</div>
-                        <h3>Kultur- og samfunnsfag</h3>
-                        <div class="edu-where">Universitetet i Oslo</div>
-                        <div class="edu-detail">2008-2013</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-type">Bachelorgrad</div>
-                        <h3>Historie</h3>
-                        <div class="edu-where">Høgskulen i Volda</div>
-                        <div class="edu-detail">2016-2021</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-type">Vidareutdanning</div>
-                        <h3>Dokumentasjonsforvaltning</h3>
-                        <div class="edu-where">OsloMet</div>
-                        <div class="edu-detail">2024 - 60 stp</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-type">Vidareutdanning</div>
-                        <h3>Webutvikling og ERP</h3>
-                        <div class="edu-where">Høgskolen i Molde</div>
-                        <div class="edu-detail">2024 - 15 stp - Karakter A</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-type">Vidareutdanning</div>
-                        <h3>Prosjektleiing og organisasjon</h3>
-                        <div class="edu-where">Universitetet i Innlandet</div>
-                        <div class="edu-detail">2020-2021 - 22,5 stp</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- KONTAKT -->
-<section id="kontakt">
-    <div class="divider"></div>
-    <div class="cta-sect reveal">
-        <div class="sect-label">Kontakt</div>
-        <h2>La oss snakke om korleis AI kan skape verdi i din organisasjon</h2>
-        <p>Anten du treng ein strategisk sparringpartnar, ein implementeringsekspert eller ein engasjerande foredragshaldar.</p>
-        <div class="cta-links">
-            <a href="/cdn-cgi/l/email-protection#9be8eff2f5fedbfaf9e8eff2f5fef5e8fab5f5f4">Send e-post</a>
-            <a href="https://www.linkedin.com/in/stine-egeli-%C3%B8vreb%C3%B8-1617ab68" target="_blank">LinkedIn</a>
-        </div>
-    </div>
-</section>
-
-<footer>
-    <span>2026 Stine Egeli Øvrebø</span>
-    <div class="footer-right">
-        <a href="https://www.linkedin.com/in/stine-egeli-%C3%B8vreb%C3%B8-1617ab68" target="_blank">LinkedIn</a>
-        <a href="#kontakt">Kontakt</a>
-    </div>
+<footer class="foot">
+  <span>© 2026 Abstinensa · Stine Egeli Øvrebø</span>
+  <span class="links"><a href="/klassisk.html">Klassisk side</a><a href="/en.html">English</a></span>
 </footer>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script>
-const obs=new IntersectionObserver(e=>{
-    e.forEach(el=>{if(el.isIntersecting)el.target.classList.add('visible')})
-},{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-document.getElementById('burger').addEventListener('click',()=>{
-    document.getElementById('navMenu').classList.toggle('open');
-});
-document.querySelectorAll('.topnav-links a').forEach(a=>{
-    a.addEventListener('click',()=>document.getElementById('navMenu').classList.remove('open'));
-});
-</script>
+<script type="module" src="/assets/3d/main.js"></script>
 </body>
 </html>
