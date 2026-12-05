@@ -1,6 +1,6 @@
 {
-  "count": 91,
-  "date": "2026-12-04",
+  "count": 89,
+  "date": "2026-12-05",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -244,53 +244,6 @@
       "totalpris_til": 11866650,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=423175167",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Frognerseterveien 41 D, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/8/vertical-2/24/6/443/191/746_10ad3c58-70e6-400c-a58f-dfb192ec14a4.jpg",
-      "bra": 187,
-      "bra_til": null,
-      "bydeler": [
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 4000,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "443191746",
-      "kvm_pris": 85027,
-      "lat": 59.95531,
-      "lng": 10.69116,
-      "lokalomrade": null,
-      "megler": "EIE eiendomsmegling Majorstuen & St. Hanshaugen",
-      "ny": false,
-      "omrade": "Vinderen",
-      "overskrift": "Nybygg! Flytt rett inn|Fjordutsikt, eksklusiv enebolig i rekke|2P-plasser|3(4) sov, flere uteplasser og ungdomsavdeling",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 15900000,
-          "totalpris": 16043850
-        }
-      ],
-      "prisantydning": 15900000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-06T08:29:23+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 16043850,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=443191746",
       "visning": null,
       "visning_i_dag": false
     },
@@ -639,53 +592,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Bertramjordet 27, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/464799543/c13f24db-5fa0-4c8c-8e45-53788f219203",
-      "bra": 106,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Andel",
-      "felleskost": 11051,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "464799543",
-      "kvm_pris": 39623,
-      "lat": 59.82464,
-      "lng": 10.78618,
-      "lokalomrade": null,
-      "megler": null,
-      "ny": false,
-      "omrade": "Søndre Nordstrand",
-      "overskrift": "Lekkert rekkehus over 2 plan | To solrike terrasser | 3 gode soverom | Garasje | Familievennlig",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 4200000,
-          "totalpris": 5333734
-        }
-      ],
-      "prisantydning": 4200000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": true,
-      "publisert": "2026-09-06T08:56:32+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 5333734,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464799543",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Trygve Nilsens vei 30G, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/17/8/465/569/358_2d3e0dd7-56e8-4c4f-aeaf-54abbd1d067d.jpg",
@@ -1019,7 +925,7 @@
       "prisendring_felt": "prisantydning",
       "prisfall": true,
       "privat": false,
-      "publisert": "2026-11-12T08:50:11+00:00",
+      "publisert": "2026-12-04T11:15:47+00:00",
       "soverom": 5,
       "soverom_til": null,
       "status": "til_salgs",
@@ -1027,7 +933,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471401478",
-      "visning": null,
+      "visning": "2026-12-13T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1220,53 +1126,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473368474",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Bekkenstenveien 30B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/02/6/473/749/786_857fc8a5-ebdb-4ea1-b60b-d4203e4f13a5.jpg",
-      "bra": 101,
-      "bra_til": null,
-      "bydeler": [
-        "Grorud"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 5000,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "473749786",
-      "kvm_pris": 59307,
-      "lat": 59.9547,
-      "lng": 10.8909,
-      "lokalomrade": "Nedre Grorud",
-      "megler": "EiendomsMegler 1 Grorud",
-      "ny": false,
-      "omrade": "Nedre Grorud · Grorud",
-      "overskrift": "Attraktivt og familievennlig rekkehus på to plan | Terrasse med hage | 3 soverom | Parkeringsplass | Nær Lillomarka",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 5990000,
-          "totalpris": 6140840
-        }
-      ],
-      "prisantydning": 5990000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-06T08:58:17+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 6140840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473749786",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2482,7 +2341,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478019029",
-      "visning": null,
+      "visning": "2026-12-09T17:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -2973,7 +2832,7 @@
     {
       "address": "Lunden 74, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/03/6/479/891/316_e3696aa2-41e0-48bb-9e66-65ca9257ca7b.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/6/479/891/316_832d59fb-9973-4b32-9116-14bc27fb3157.jpg",
       "bra": 91,
       "bra_til": null,
       "bydeler": [
@@ -3362,53 +3221,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Halvdan Svartes gate 46 F, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/09/0/480/610/940_e30d7b76-eef1-4f13-aeb6-01183e479e37.png",
-      "bra": 173,
-      "bra_til": null,
-      "bydeler": [
-        "Bygdøy - Frogner"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "480610940",
-      "kvm_pris": 115029,
-      "lat": 59.92287,
-      "lng": 10.69743,
-      "lokalomrade": "Rett ved Frognerparken",
-      "megler": "EIE eiendomsmegling Majorstuen & St. Hanshaugen",
-      "ny": false,
-      "omrade": "Rett ved Frognerparken · Bygdøy - Frogner",
-      "overskrift": "Eksklusivt townhouse renovert i 2023. Idyllisk beliggenhet på enden. 3 parkeringsplasser, to balkonger og frodig hage.",
-      "price_history": [
-        {
-          "date": "2026-11-17",
-          "prisantydning": 19900000,
-          "totalpris": 20398590
-        }
-      ],
-      "prisantydning": 19900000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-09T18:55:19+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 20398590,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480610940",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Vesteråsveien 60, rekkehus F1, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/20/2/480/613/152_f12b887f-91b2-4245-936e-b8e56b928bcc.jpg",
@@ -3557,7 +3369,7 @@
     {
       "address": "Smiuvegen 11, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/13/0/480/833/520_2d198e53-9e8c-4143-9fa6-e8b56dbbed82.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/0/480/833/520_ff44e1dd-028c-4fcf-947a-e0ccbdc42790.jpg",
       "bra": 101,
       "bra_til": null,
       "bydeler": [
@@ -3590,7 +3402,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-13T15:22:38+00:00",
+      "publisert": "2026-12-04T13:16:20+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
@@ -3598,7 +3410,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
-      "visning": null,
+      "visning": "2026-12-13T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3931,53 +3743,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Thorleif Haugs vei 97 H, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/19/4/481/335/874_8bf910b7-9bcb-4b31-a82a-9f2d29a49d69.jpg",
-      "bra": 128,
-      "bra_til": null,
-      "bydeler": [
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 6064,
-      "first_seen": "2026-11-22",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481335874",
-      "kvm_pris": 89844,
-      "lat": 59.97455,
-      "lng": 10.66995,
-      "lokalomrade": "Kollentunet / Voksenkollen",
-      "megler": "EIE eiendomsmegling Røa, Skøyen og Ullern",
-      "ny": false,
-      "omrade": "Kollentunet / Voksenkollen · Vinderen",
-      "overskrift": "Moderne og familievennlig rekkehus nær Marka | Skjermet hage | Takterrasse med fjordutsikt | Garasjeplass med elbillader",
-      "price_history": [
-        {
-          "date": "2026-11-22",
-          "prisantydning": 11500000,
-          "totalpris": 11818081
-        }
-      ],
-      "prisantydning": 11500000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-21T14:49:47+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 11818081,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481335874",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Geologsvingen 5, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/22/9/481/339/389_b807fe0e-515b-4715-b879-ddeb19aecfcd.jpg",
@@ -4069,6 +3834,53 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481388312",
       "visning": "2026-12-07T16:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
+      "address": "Økernveien 235 B, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/03/8/481/655/508_65bd3043-f3be-4ee3-a322-f801f50fabdb.jpg",
+      "bra": 109,
+      "bra_til": null,
+      "bydeler": [
+        "Bjerke"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 2800,
+      "first_seen": "2026-12-05",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "481655508",
+      "kvm_pris": 81560,
+      "lat": 59.94086,
+      "lng": 10.82141,
+      "lokalomrade": "Bjerke",
+      "megler": "PrivatMegleren Primera",
+      "ny": true,
+      "omrade": "Bjerke",
+      "overskrift": "Familievennlig rekkehus o/3 plan - Solrike uteplasser - 2 nyere bad og nyere kjøkken - 3 sov og 2 stuer - Barnevennlig!",
+      "price_history": [
+        {
+          "date": "2026-12-05",
+          "prisantydning": 8890000,
+          "totalpris": 9113340
+        }
+      ],
+      "prisantydning": 8890000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-05T09:03:23+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 9113340,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481655508",
+      "visning": "2026-12-13T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -4399,9 +4211,103 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482057225",
       "visning": "2026-12-10T16:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Griniveien 18B, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/482291797/48ac84a9-5473-43e6-a725-e90e9e60eede",
+      "bra": 131,
+      "bra_til": null,
+      "bydeler": [
+        "Røa"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-12-05",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482291797",
+      "kvm_pris": 81298,
+      "lat": 59.94843,
+      "lng": 10.64084,
+      "lokalomrade": "Røa",
+      "megler": "PrivatMegleren Allé",
+      "ny": true,
+      "omrade": "Røa",
+      "overskrift": "Solrike omgivelser",
+      "price_history": [
+        {
+          "date": "2026-12-05",
+          "prisantydning": 10650000,
+          "totalpris": 10744840
+        }
+      ],
+      "prisantydning": 10650000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-04T14:15:25+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 10744840,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=482291797",
+      "visning": "2026-12-06T12:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
+      "address": "Stigenga 130, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/2/482/295/862_b6032543-ec33-4a3c-909d-cf3557eba730.jpg",
+      "bra": 100,
+      "bra_til": null,
+      "bydeler": [
+        "Stovner"
+      ],
+      "eierform": "Andel",
+      "felleskost": 6685,
+      "first_seen": "2026-12-05",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482295862",
+      "kvm_pris": 66500,
+      "lat": 59.95068,
+      "lng": 10.92352,
+      "lokalomrade": "Gamle Stovner/Høybråten",
+      "megler": "Nordvik Lørenskog",
+      "ny": true,
+      "omrade": "Gamle Stovner/Høybråten · Stovner",
+      "overskrift": "Moderne rekkehus fra 2022 o/2 plan m/fine uteplasser. Garasjeplass(EL)- Populært nabolag - Barnevennlig nær marka & tog",
+      "price_history": [
+        {
+          "date": "2026-12-05",
+          "prisantydning": 6650000,
+          "totalpris": 6746194
+        }
+      ],
+      "prisantydning": 6650000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-04T17:24:00+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 6746194,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482295862",
+      "visning": "2026-12-13T12:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-04T05:56:08.508893+01:00"
+  "updated_at": "2026-12-05T13:51:01.003231+01:00"
 }
