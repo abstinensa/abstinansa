@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abstinensa — eit lite AI-laboratorium</title>
 <meta name="description" content="Abstinensa er eit lite laboratorium for AI som folk faktisk brukar. Eksperiment, verktøy og akselerasjon — utan hype.">
-<meta name="theme-color" content="#0e0d0c">
+<meta name="theme-color" content="#07101c">
 <link rel="canonical" href="https://abstinensa.no/">
 <link rel="alternate" hreflang="en" href="https://abstinensa.no/en.html">
 <meta property="og:type" content="website">
@@ -13,14 +13,12 @@
 <meta property="og:description" content="Eksperiment, verktøy og akselerasjon — AI som folk faktisk brukar.">
 <meta property="og:image" content="https://abstinensa.no/assets/3d/poster.jpg">
 <meta property="og:url" content="https://abstinensa.no/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0d0c'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23e8a65d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f3efe6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307101c'/%3E%3Crect x='20' y='20' width='24' height='24' fill='none' stroke='%23f4f1ea' stroke-width='1.25'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
-<link rel="modulepreload" href="/assets/3d/vendor/three.module.min.js">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/3d/style.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
-<script type="importmap">{"imports":{"three":"/assets/3d/vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <a class="skip" href="#innhald">Hopp til innhaldet</a>
@@ -30,10 +28,7 @@
 <div class="veil" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#top" aria-label="Abstinensa, til toppen">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="3" class="dot"/></svg>
-    <span>Ab<b class="stine">STINE</b>nsa</span>
-  </a>
+  <a class="brand" href="#top" aria-label="Abstinensa, til toppen">Ab<b class="stine">STINE</b>nsa</a>
   <nav aria-label="Hovudmeny">
     <a href="#akselerasjon">Lab</a>
     <a href="#verktoy">Verktøy</a>
@@ -41,26 +36,30 @@
   </nav>
 </header>
 
-<ol class="progress" aria-hidden="true">
+<ol class="rail" aria-hidden="true">
   <li></li><li></li><li></li><li></li><li></li>
 </ol>
 
 <main id="innhald">
   <section class="panel hero" id="top" data-step="0">
     <div class="wrap">
-      <p class="kicker"><span class="pulse"></span>AI-lab · eksperiment · verktøy</p>
-      <h1 aria-label="Abstinensa">Ab<strong class="stine">STINE</strong>nsa</h1>
-      <p class="lead">Eit lite laboratorium for AI som folk faktisk brukar. Eg testar, byggjer og deler det som verkar.</p>
-      <div class="ctas">
-        <a class="btn primary" href="#verktoy">Sjå verktøya</a>
-        <a class="btn ghost" href="#akselerasjon">Utforsk laben</a>
+      <div class="hero-grid">
+        <div class="reveal">
+          <p class="kicker">AI-lab · eksperiment · verktøy</p>
+          <h1 aria-label="Abstinensa">Ab<strong class="stine">STINE</strong>nsa</h1>
+          <p class="lead">Eit lite laboratorium for AI som folk faktisk brukar. Eg testar, byggjer og deler det som verkar.</p>
+          <div class="ctas">
+            <a class="btn" href="#verktoy">Sjå verktøya</a>
+            <a class="textlink" href="#akselerasjon">Utforsk laben</a>
+          </div>
+        </div>
       </div>
     </div>
-    <a class="cue" href="#akselerasjon" aria-label="Rull vidare"><span></span></a>
+    <a class="cue" href="#akselerasjon" aria-label="Rull vidare"><span>Rull</span><i></i></a>
   </section>
 
   <section class="panel" id="akselerasjon" data-step="1">
-    <div class="wrap narrow">
+    <div class="wrap narrow reveal">
       <p class="num">01 — Akselerasjon</p>
       <h2>Frå nysgjerrig<br><em>til i bruk.</em></h2>
       <p>AI gir berre verdi når han blir ein del av arbeidsdagen. Laben handlar om opplæring, endring og små vanar som held seg — ikkje om demoar.</p>
@@ -72,8 +71,8 @@
     </div>
   </section>
 
-  <section class="panel right" id="eksperiment" data-step="2">
-    <div class="wrap narrow">
+  <section class="panel" id="eksperiment" data-step="2">
+    <div class="wrap narrow reveal">
       <p class="num">02 — Eksperiment</p>
       <h2>Små forsøk,<br><em>tydelege svar.</em></h2>
       <p>Kvar idé får ein prototype, ein test og ein ærleg konklusjon. Det som ikkje verkar, blir lagt bort. Det som verkar, blir eit verktøy.</p>
@@ -87,35 +86,35 @@
   </section>
 
   <section class="panel tools" id="verktoy" data-step="3">
-    <div class="wrap">
+    <div class="wrap reveal">
       <p class="num">03 — Verktøy</p>
       <h2>Ute av laben.</h2>
-      <div class="cards">
-        <a class="card" href="/taktstokk/">
+      <div class="index">
+        <a class="row" href="/taktstokk/">
           <span class="tag">Kartlegging</span>
           <h3>Taktstokk</h3>
           <p>Følg ein samtale gjennom korleis ei avdeling jobbar. Finn tidstjuvar og kandidatar for automatisering.</p>
           <span class="go" aria-hidden="true">→</span>
         </a>
-        <a class="card" href="/modenhet/">
+        <a class="row" href="/modenhet/">
           <span class="tag">Sjølvtest</span>
           <h3>AI-modenheit</h3>
           <p>Sju ærlege spørsmål. Frå Skeptikar til Pioner — kor moden er organisasjonen din?</p>
           <span class="go" aria-hidden="true">→</span>
         </a>
-        <a class="card" href="/ai-daily/">
+        <a class="row" href="/ai-daily/">
           <span class="tag">Kvar morgon</span>
           <h3>AI Daily</h3>
           <p>Det viktigaste frå AI-verda, kort samla. Heile arkivet ligg her.</p>
           <span class="go" aria-hidden="true">→</span>
         </a>
-        <a class="card" href="/nysgjerrigheit/">
+        <a class="row" href="/nysgjerrigheit/">
           <span class="tag">Studie</span>
           <h3>Nysgjerrigheit</h3>
           <p>Ein interaktiv studie av idear som finn kvarandre.</p>
           <span class="go" aria-hidden="true">→</span>
         </a>
-        <a class="card small" href="/spill.html">
+        <a class="row" href="/spill.html">
           <span class="tag">Pause</span>
           <h3>Spel</h3>
           <p>Små spel bygde i laben.</p>
@@ -125,13 +124,13 @@
     </div>
   </section>
 
-  <section class="panel contact" id="kontakt" data-step="4">
-    <div class="wrap narrow center">
+  <section class="panel" id="kontakt" data-step="4">
+    <div class="wrap narrow reveal">
       <p class="num">04 — Kontakt</p>
       <h2>Skal vi teste<br><em>noko saman?</em></h2>
       <p>Foredrag, workshop eller ein idé som treng ein prototype. Send ei melding.</p>
-      <div class="ctas center">
-        <a class="btn primary" href="https://www.linkedin.com/in/stine-egeli-%C3%B8vreb%C3%B8-1617ab68" rel="noopener">Skriv på LinkedIn</a>
+      <div class="ctas">
+        <a class="btn" href="https://www.linkedin.com/in/stine-egeli-%C3%B8vreb%C3%B8-1617ab68" rel="noopener">Skriv på LinkedIn</a>
       </div>
     </div>
   </section>
