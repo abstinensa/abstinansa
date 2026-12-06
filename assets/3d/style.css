@@ -1,3 +1,8 @@
+/* Self-hostede skrifter (woff2, latin + æøå). Instrument Serif = visning, Hanken Grotesk = brødtekst, DM Mono = etikettar. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/hanken-grotesk-var.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/dm-mono-400.woff2) format("woff2")}
 :root{
   --bg:#07101c;
   --ink:#f4f1ea;
@@ -5,8 +10,9 @@
   --muted:#a9b3c2;
   --line:rgba(244,241,234,.16);
   --hair:#c6b89a;
-  --serif:"Cormorant Garamond",Palatino,"Palatino Linotype",Georgia,serif;
-  --sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif","Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;
+  --sans:"Hanken Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --pad:clamp(22px,4.2vw,80px);
   --measure:1120px;
 }
@@ -17,9 +23,13 @@ body{
   color:var(--ink);
   background:var(--bg);
   font-size:16px;
-  line-height:1.65;
+  line-height:1.7;
   font-weight:400;
+  font-synthesis:none;
+  font-kerning:normal;
+  font-feature-settings:"kern","liga","calt";
   -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
   text-rendering:optimizeLegibility;
   overflow-x:hidden;
 }
@@ -61,13 +71,13 @@ html[data-step="3"] .veil,html[data-step="4"] .veil{
 }
 .nav.on::after{transform:scaleX(1)}
 .brand{
-  font-family:var(--serif);font-weight:300;font-size:1.55rem;line-height:1;
-  letter-spacing:.01em;color:rgba(244,241,234,.5);text-decoration:none;white-space:nowrap;
+  font-family:var(--serif);font-weight:400;font-style:italic;font-size:1.7rem;line-height:1;
+  letter-spacing:0;color:rgba(244,241,234,.55);text-decoration:none;white-space:nowrap;
 }
-.stine{font-style:normal;font-weight:600;color:#f7f4ec;letter-spacing:.012em}
+.stine{font-style:normal;font-weight:400;color:#f7f4ec;letter-spacing:.045em;margin:0 .02em 0 .03em}
 .nav nav{display:flex;align-items:center;gap:28px}
 .nav nav a{
-  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
   color:var(--muted);padding:6px 0;position:relative;
 }
 .nav nav a::after{
@@ -99,49 +109,50 @@ main{position:relative;z-index:2}
 
 .kicker,.num{
   display:flex;align-items:center;gap:14px;
-  font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
-  margin-bottom:28px;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:32px;line-height:1.4;
 }
 .kicker::before,.num::before{content:"";width:32px;height:1px;background:var(--hair);flex:none}
 
 h1{
-  font-family:var(--serif);font-weight:300;font-style:normal;
-  font-size:clamp(4.4rem,9.4vw,8.6rem);
-  line-height:.86;letter-spacing:-.035em;
-  color:rgba(244,241,234,.5);margin:0 0 28px;
+  font-family:var(--serif);font-weight:400;font-style:italic;
+  font-size:clamp(4.6rem,12.2vw,11rem);
+  line-height:.84;letter-spacing:-.025em;
+  color:rgba(244,241,234,.5);margin:0 0 34px;font-optical-sizing:auto;
 }
-h1 .stine{font-size:.94em;letter-spacing:-.02em}
+h1 .stine{font-size:1em;letter-spacing:.012em;margin:0 .015em 0 .02em}
 h2{
   font-family:var(--serif);font-weight:400;
-  font-size:clamp(2.8rem,5.4vw,4.7rem);
-  line-height:.98;letter-spacing:-.025em;color:var(--ink);
-  margin-bottom:22px;
+  font-size:clamp(3.1rem,6.6vw,6rem);
+  line-height:.95;letter-spacing:-.018em;color:var(--ink);
+  margin-bottom:26px;text-wrap:balance;
 }
-h2 em{font-style:italic;font-weight:400;color:rgba(244,241,234,.86)}
-h3{font-family:var(--serif);font-weight:500;font-size:2.05rem;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+h2 em{font-style:italic;font-weight:400;color:rgba(244,241,234,.72)}
+h3{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,2.6vw,2.5rem);letter-spacing:-.01em;line-height:1;color:var(--ink)}
 
 .lead{
   font-family:var(--serif);font-style:italic;font-weight:400;
-  font-size:clamp(1.28rem,1.8vw,1.55rem);line-height:1.4;
-  color:rgba(244,241,234,.84);max-width:26rem;margin-bottom:36px;
+  font-size:clamp(1.6rem,2.6vw,2.35rem);line-height:1.2;letter-spacing:0;
+  color:rgba(244,241,234,.86);max-width:30rem;margin-bottom:42px;text-wrap:pretty;
 }
-.panel p{color:#c5ccd6;max-width:38rem}
+.panel p{color:#c5ccd6;max-width:36rem}
+.panel .reveal>p:not([class]){font-size:1.0625rem;line-height:1.72;letter-spacing:.003em;text-wrap:pretty}
 .tools h2{margin-bottom:8px}
 
 .hero-grid{max-width:740px}
 .ctas{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;
-  min-height:46px;padding:0 22px;
+  min-height:48px;padding:0 24px;
   border:1px solid rgba(244,241,234,.55);
   color:var(--ink);text-decoration:none;
-  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
   background:transparent;
   transition:background .3s ease,color .3s ease,border-color .3s ease;
 }
 .btn:hover,.btn:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .textlink{
-  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--muted);
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted);
   border-bottom:1px solid transparent;padding-bottom:3px;
 }
 .textlink:hover,.textlink:focus-visible{color:var(--ink);border-bottom-color:var(--hair)}
@@ -151,7 +162,7 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
   position:absolute;left:var(--pad);bottom:max(28px,env(safe-area-inset-bottom));
   display:flex;align-items:center;gap:14px;
   color:var(--muted);text-decoration:none;
-  font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;
 }
 .cue i{display:block;width:1px;height:42px;background:linear-gradient(var(--hair),transparent)}
 
@@ -161,7 +172,7 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
   padding:16px 0;border-top:1px solid var(--line);
 }
 .facts li:last-child{border-bottom:1px solid var(--line)}
-.facts strong{font-weight:500;color:var(--ink);font-size:.95rem}
+.facts strong{font-weight:500;color:var(--ink);font-size:.95rem;letter-spacing:.005em}
 .facts span{color:var(--muted);text-align:right}
 
 .steps{
@@ -174,7 +185,7 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
 }
 .steps li:last-child{border-right:0}
 .steps span{
-  display:block;font-family:var(--serif);font-style:italic;font-size:1.35rem;
+  display:block;font-family:var(--serif);font-style:italic;font-size:1.5rem;
   color:var(--hair);margin-bottom:8px;
 }
 
@@ -185,7 +196,7 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
   padding:26px 0;border-top:1px solid var(--line);
   text-decoration:none;color:inherit;
 }
-.tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .row p{font-size:.95rem;line-height:1.5;color:var(--muted);max-width:none}
 .go{color:var(--muted);transition:transform .35s ease,color .35s ease}
 .row:hover .go,.row:focus-visible .go{transform:translateX(5px);color:var(--ink)}
@@ -196,7 +207,7 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
   display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   padding:26px var(--pad) max(26px,env(safe-area-inset-bottom));
   border-top:1px solid var(--line);
-  font-size:.75rem;letter-spacing:.04em;color:#8e98a8;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:#8e98a8;
 }
 .foot .links{display:flex;gap:22px}
 .foot a{text-decoration:none;color:var(--muted)}
@@ -213,14 +224,15 @@ a:focus-visible,.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4
     background:linear-gradient(180deg,rgba(7,16,28,.05) 0%,rgba(7,16,28,.28) 36%,rgba(7,16,28,.82) 62%,rgba(7,16,28,.94) 100%);
   }
   .nav{padding:16px 20px;padding-top:max(16px,env(safe-area-inset-top));gap:12px}
-  .brand{font-size:1.22rem}
+  .brand{font-size:1.4rem}
   .nav nav{gap:14px}
-  .nav nav a{font-size:.62rem;letter-spacing:.12em}
+  .nav nav a{font-size:.6rem;letter-spacing:.1em}
   .rail,.cue{display:none}
   .panel{align-items:flex-end;padding:108px 20px 64px}
   .hero{padding-bottom:72px}
-  h1{font-size:clamp(3.35rem,16.2vw,4.6rem);margin-bottom:18px}
-  .lead{font-size:1.22rem;margin-bottom:26px}
+  h1{font-size:clamp(3.4rem,20vw,5.6rem);margin-bottom:22px}
+  .kicker,.num{font-size:.62rem;letter-spacing:.12em}
+  .lead{font-size:1.42rem;margin-bottom:28px}
   .kicker,.num{margin-bottom:18px}
   .steps{grid-template-columns:1fr 1fr}
   .steps li{border-right:0;border-bottom:1px solid var(--line);padding:16px 0}
