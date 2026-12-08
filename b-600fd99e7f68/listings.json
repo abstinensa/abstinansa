@@ -1,6 +1,6 @@
 {
-  "count": 87,
-  "date": "2026-12-07",
+  "count": 86,
+  "date": "2026-12-08",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -343,7 +343,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=448039934",
-      "visning": null,
+      "visning": "2026-12-13T13:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -640,53 +640,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=465569358",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Voksenkollveien 13C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/06/1/465/600/151_61836bfb-a30b-4f66-b327-5125ab4bee23.jpg",
-      "bra": 211,
-      "bra_til": null,
-      "bydeler": [
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "465600151",
-      "kvm_pris": 63981,
-      "lat": 59.9705,
-      "lng": 10.6659,
-      "lokalomrade": "Holmenkollen",
-      "megler": "EiendomsMegler 1 Sør-Norge avd Røa",
-      "ny": false,
-      "omrade": "Holmenkollen · Vinderen",
-      "overskrift": "Stor og oppgradert bolig ved marka - barnevennlig tun",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 13500000,
-          "totalpris": 13840790
-        }
-      ],
-      "prisantydning": 13500000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-06T08:58:23+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 13840790,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=465600151",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1376,8 +1329,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475189340",
-      "visning": "2026-12-08T15:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Vardeheimveien 18K, Oslo",
@@ -1470,53 +1423,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475542064",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Vækerøveien 20A, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/02/8/476/060/258_7583b5c4-271f-4092-9a33-585193b6f91c.jpg",
-      "bra": 150,
-      "bra_til": null,
-      "bydeler": [
-        "Ullern"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 4271,
-      "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "476060258",
-      "kvm_pris": 106333,
-      "lat": 59.9193,
-      "lng": 10.6513,
-      "lokalomrade": "Furulund/Bestum",
-      "megler": "Nordvik Frogner",
-      "ny": false,
-      "omrade": "Furulund/Bestum · Ullern",
-      "overskrift": "Nytt og påkostet townhouse i attraktivt område. Fjordutsikt. 2 solrike terrasser. 3 sov. 2 bad. Garasjeplass. Nygaranti!",
-      "price_history": [
-        {
-          "date": "2026-11-17",
-          "prisantydning": 15950000,
-          "totalpris": 16349840
-        }
-      ],
-      "prisantydning": 15950000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-02T07:50:39+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 16349840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=476060258",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2294,7 +2200,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478019029",
-      "visning": "2026-12-09T17:00:00.000Z",
+      "visning": "2026-12-09T15:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3269,8 +3175,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480744477",
-      "visning": "2026-12-07T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Smiuvegen 11, Oslo",
@@ -3692,8 +3598,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481388312",
-      "visning": "2026-12-07T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Økernveien 235 B, Oslo",
@@ -3786,8 +3692,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481740881",
-      "visning": "2026-12-07T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Ammerudgrenda 229, Oslo",
@@ -3880,8 +3786,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481840612",
-      "visning": "2026-12-07T16:30:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Nøklesvingen 26, Oslo",
@@ -3903,7 +3809,7 @@
       "lng": 10.85497,
       "lokalomrade": "Sjelden mulighet på Bøler",
       "megler": "OBOS Eiendomsmeglere – Lambertseter/Manglerud",
-      "ny": true,
+      "ny": false,
       "omrade": "Sjelden mulighet på Bøler · Bøler",
       "overskrift": "Stor kunstnerbolig på 138m² | Enderekkehus med atelier | To markterrasser | Idyllisk beliggenhet med Østmarka som nabo",
       "price_history": [
@@ -3922,13 +3828,13 @@
       "publisert": "2026-11-29T13:59:03+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 10189311,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481989683",
-      "visning": "2026-12-07T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Seterbråtveien 41, Oslo",
@@ -3975,7 +3881,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482043685",
       "visning": "2026-12-08T15:45:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Bygdøyveien 21B, Oslo",
@@ -4211,9 +4117,56 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482310342",
       "visning": "2026-12-13T13:30:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Snipp-Møllers vei 9, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/07/3/482/490/633_20f8e838-776b-4fba-85a8-103d7f355345.jpg",
+      "bra": 102,
+      "bra_til": null,
+      "bydeler": [
+        "Østensjø"
+      ],
+      "eierform": "Andel",
+      "felleskost": 8799,
+      "first_seen": "2026-12-08",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482490633",
+      "kvm_pris": 87255,
+      "lat": 59.8933,
+      "lng": 10.8553,
+      "lokalomrade": "Rekkehus på Oppsal",
+      "megler": "Nordvik Bygdøy Allé",
+      "ny": true,
+      "omrade": "Rekkehus på Oppsal · Østensjø",
+      "overskrift": "Tiltalende og usjenert familiebolig over 3 plan - Solrike uteplasser - Nyoppusset innvendig i 2020-2024 - Garasje",
+      "price_history": [
+        {
+          "date": "2026-12-08",
+          "prisantydning": 8900000,
+          "totalpris": 9787777
+        }
+      ],
+      "prisantydning": 8900000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-07T19:27:24+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 9787777,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482490633",
+      "visning": "2026-12-13T11:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-07T15:33:16.835144+01:00"
+  "updated_at": "2026-12-08T16:05:59.213308+01:00"
 }
