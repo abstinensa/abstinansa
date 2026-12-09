@@ -1,6 +1,6 @@
 {
   "count": 86,
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -739,7 +739,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": null,
+      "visning": "2026-12-12T13:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1136,7 +1136,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474127316",
-      "visning": null,
+      "visning": "2026-12-13T12:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1330,7 +1330,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475189340",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
     },
     {
       "address": "Vardeheimveien 18K, Oslo",
@@ -1476,7 +1476,7 @@
     {
       "address": "Lovisenlund 8, Oslo",
       "arealtype": "P-rom",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/476639215/8f24ea0f-abd9-40c5-bc5f-569175da591e",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/476639215/cd68543a-2054-483f-9c6d-050c20e06baa",
       "bra": 188,
       "bra_til": 194,
       "bydeler": [
@@ -2200,8 +2200,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478019029",
-      "visning": "2026-12-09T15:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Ullveien 38, Oslo",
@@ -2393,7 +2393,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478553782",
-      "visning": null,
+      "visning": "2026-12-16T16:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -2977,8 +2977,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480411087",
-      "visning": "2026-12-09T17:15:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Geologsvingen 23, Oslo",
@@ -3024,7 +3024,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480417092",
-      "visning": null,
+      "visning": "2026-12-13T11:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3076,8 +3076,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480473699",
-      "visning": "2026-12-09T17:15:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Vesteråsveien 60, rekkehus F1, Oslo",
@@ -3123,8 +3123,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480613152",
-      "visning": "2026-12-09T17:15:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Ankerveien 96A, Oslo",
@@ -3781,7 +3781,7 @@
       "publisert": "2026-11-27T22:32:15+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 10963439,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -3856,7 +3856,7 @@
       "lng": 10.83439,
       "lokalomrade": null,
       "megler": "Aktiv Grünerløkka",
-      "ny": true,
+      "ny": false,
       "omrade": "Søndre Nordstrand",
       "overskrift": "Innbydende og attraktiv rekkehus fra 2018 | TG1 på alt | terrasse og balkong",
       "price_history": [
@@ -3880,7 +3880,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482043685",
-      "visning": "2026-12-08T15:45:00.000Z",
+      "visning": null,
       "visning_i_dag": true
     },
     {
@@ -3903,7 +3903,7 @@
       "lng": 10.6817,
       "lokalomrade": "Idylliske Bygdøy",
       "megler": "Krogsveen Grünerløkka og Sagene",
-      "ny": true,
+      "ny": false,
       "omrade": "Idylliske Bygdøy · Bygdøy - Frogner",
       "overskrift": "Innholdsrikt og moderne rekkehus oppusset 2024. 3 soverom, 2 bad + vaskerom. Sørvendt uteplass og terrasse. Garasje m/el",
       "price_history": [
@@ -4168,5 +4168,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-08T16:05:59.213308+01:00"
+  "updated_at": "2026-12-09T18:33:57.046261+01:00"
 }
