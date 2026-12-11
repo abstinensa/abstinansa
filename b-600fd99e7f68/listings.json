@@ -1,6 +1,6 @@
 {
-  "count": 84,
-  "date": "2026-12-10",
+  "count": 81,
+  "date": "2026-12-11",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -103,7 +103,7 @@
       "totalpris_til": 14926932,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=383913103",
-      "visning": null,
+      "visning": "2026-12-17T15:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -692,7 +692,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": "2026-12-12T13:00:00.000Z",
+      "visning": null,
       "visning_i_dag": false
     },
     {
@@ -1286,53 +1286,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Vardeheimveien 18K, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/9/vertical-2/07/3/475/538/853_dd231777-834a-4e6b-b625-f277be8faaf0.jpg",
-      "bra": 161,
-      "bra_til": null,
-      "bydeler": [
-        "Furuset"
-      ],
-      "eierform": "Andel",
-      "felleskost": 21695,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "475538853",
-      "kvm_pris": 30901,
-      "lat": 59.9416,
-      "lng": 10.9331,
-      "lokalomrade": "Høybråten",
-      "megler": "EiendomsMegler 1 Sør-Norge avd Nordstrand",
-      "ny": false,
-      "omrade": "Høybråten · Furuset",
-      "overskrift": "Nybygd rekkehus m/ 4 sov. og garasje | Moderne standard, markterrasse og balkong | Familievennlig på Høybråten",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 4975000,
-          "totalpris": 8776090
-        }
-      ],
-      "prisantydning": 4975000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-09T06:48:47+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 8776090,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475538853",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Grevlingveien 70 B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/19/4/475/542/064_54cfbc85-1490-4dab-8385-f5afdc4dd644.jpg",
@@ -1819,7 +1772,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477654870",
-      "visning": null,
+      "visning": "2026-12-17T15:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1866,7 +1819,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477655509",
-      "visning": null,
+      "visning": "2026-12-17T15:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1908,7 +1861,7 @@
       "publisert": "2026-10-05T11:52:37+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5040922,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2148,7 +2101,7 @@
       "publisert": "2026-11-13T13:35:01+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5852083,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2395,7 +2348,7 @@
       "prisendring_felt": "prisantydning",
       "prisfall": true,
       "privat": false,
-      "publisert": "2026-11-05T12:50:34+00:00",
+      "publisert": "2026-12-10T21:58:27+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
@@ -2497,53 +2450,6 @@
       "totalpris_til": 13248340,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=479146400",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Nyjordstubben 36, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/23/7/479/391/257_e28f0646-4701-4612-b3a4-d726e1a3681f.png",
-      "bra": 108,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-24",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "479391257",
-      "kvm_pris": 48611,
-      "lat": 59.8305,
-      "lng": 10.8402,
-      "lokalomrade": "Bjørndal",
-      "megler": "EiendomsMegler 1 Sør-Norge avd Nordstrand",
-      "ny": false,
-      "omrade": "Bjørndal · Søndre Nordstrand",
-      "overskrift": "Innholdsrikt, oppusset rekkehus i rolig gate - Mulighet for ekstra sov. | Solrik tomt og garasje m/lader",
-      "price_history": [
-        {
-          "date": "2026-10-24",
-          "prisantydning": 5250000,
-          "totalpris": 5384840
-        }
-      ],
-      "prisantydning": 5250000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-23T15:48:55+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 5384840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=479391257",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2832,7 +2738,54 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480378118",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
+    },
+    {
+      "address": "Dagaliveien 28, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/480388372/bc522b4c-fe12-4f72-8707-37180ef48e7a",
+      "bra": null,
+      "bra_til": null,
+      "bydeler": [
+        "Vinderen"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-11-17",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "480388372",
+      "kvm_pris": null,
+      "lat": 59.95699,
+      "lng": 10.68364,
+      "lokalomrade": "Slemdal",
+      "megler": "TINHOLT Eiendomsmegling",
+      "ny": false,
+      "omrade": "Slemdal · Vinderen",
+      "overskrift": "8 Nye Familieboliger Med Fantastisk Utsikt| Solrike Uteplasser| Garasje| Felles Hage|",
+      "price_history": [
+        {
+          "date": "2026-11-17",
+          "prisantydning": null,
+          "totalpris": null
+        }
+      ],
+      "prisantydning": null,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-06T16:09:31+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "kommer_for_salg",
+      "totalpris": null,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/planned/ad.html?finnkode=480388372",
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Vesteråsveien 84, rekkehus B2, Oslo",
@@ -3363,7 +3316,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481139080",
-      "visning": null,
+      "visning": "2026-12-17T15:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3388,7 +3341,7 @@
       "megler": "EiendomsMegler 1 Østlandet - avd. Nybygg",
       "ny": true,
       "omrade": "Grorud",
-      "overskrift": "Hagatunet på Grorud. Familievennlige rekkehus med lek på tunet og Marka utenfor døren",
+      "overskrift": "Hagatunet på Grorud. Familievennlige rekkehus med lek på tunet og marka utenfor døren.",
       "price_history": [
         {
           "date": "2026-12-10",
@@ -3649,100 +3602,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Disenveien 10 A, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/27/2/481/840/612_7ef9cd1c-16ec-435b-aee3-4ffa4775741b.jpg",
-      "bra": 115,
-      "bra_til": null,
-      "bydeler": [
-        "Grefsen - Kjelsås"
-      ],
-      "eierform": "Andel",
-      "felleskost": 4294,
-      "first_seen": "2026-11-28",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481840612",
-      "kvm_pris": 95217,
-      "lat": 59.94211,
-      "lng": 10.79664,
-      "lokalomrade": "Disengrenda",
-      "megler": "&Partners Sagene",
-      "ny": false,
-      "omrade": "Disengrenda · Grefsen - Kjelsås",
-      "overskrift": "Fint enderekkehus med god standard I Solrike uteplasser I 3 soverom & 2 bad I Barnevennlig område!",
-      "price_history": [
-        {
-          "date": "2026-11-28",
-          "prisantydning": 10950000,
-          "totalpris": 10963439
-        }
-      ],
-      "prisantydning": 10950000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-27T22:32:15+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 10963439,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481840612",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Nøklesvingen 26, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/29/3/481/989/683_fc9cf59d-5a9e-4d40-8a6b-7d99b153b2bf.jpg",
-      "bra": 138,
-      "bra_til": null,
-      "bydeler": [
-        "Bøler"
-      ],
-      "eierform": "Andel",
-      "felleskost": 9689,
-      "first_seen": "2026-11-30",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481989683",
-      "kvm_pris": 68841,
-      "lat": 59.87945,
-      "lng": 10.85497,
-      "lokalomrade": "Sjelden mulighet på Bøler",
-      "megler": "OBOS Eiendomsmeglere – Lambertseter/Manglerud",
-      "ny": false,
-      "omrade": "Sjelden mulighet på Bøler · Bøler",
-      "overskrift": "Stor kunstnerbolig på 138m² | Enderekkehus med atelier | To markterrasser | Idyllisk beliggenhet med Østmarka som nabo",
-      "price_history": [
-        {
-          "date": "2026-11-30",
-          "prisantydning": 9500000,
-          "totalpris": 10189311
-        }
-      ],
-      "prisantydning": 9500000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-29T13:59:03+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 10189311,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481989683",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Seterbråtveien 41, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/482043685/69ae5eb3-b226-425b-9a45-2d359fc4be29",
@@ -3880,8 +3739,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482057225",
-      "visning": "2026-12-13T11:30:00.000Z",
-      "visning_i_dag": true
+      "visning": "2026-12-13T13:30:00.000Z",
+      "visning_i_dag": false
     },
     {
       "address": "Griniveien 18B, Oslo",
@@ -4074,5 +3933,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-10T20:08:35.218608+01:00"
+  "updated_at": "2026-12-11T21:22:36.048309+01:00"
 }
