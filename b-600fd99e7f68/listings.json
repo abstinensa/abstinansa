@@ -1,6 +1,6 @@
 {
-  "count": 81,
-  "date": "2026-12-11",
+  "count": 82,
+  "date": "2026-12-12",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -792,7 +792,7 @@
     {
       "address": "Slyngveien 25A, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/30/8/471/401/478_3ebbafb1-f43b-4d93-a98f-86ba3fcdc077.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/11/8/471/401/478_c63fcd85-50a7-4db2-b123-228736481351.jpg",
       "bra": 175,
       "bra_til": null,
       "bydeler": [
@@ -3715,7 +3715,7 @@
       "lng": 10.7825,
       "lokalomrade": "Holmlia/Åsbråten",
       "megler": "DNB Eiendom AS",
-      "ny": true,
+      "ny": false,
       "omrade": "Holmlia/Åsbråten · Søndre Nordstrand",
       "overskrift": "Innholdsrikt, barnevennlig rekkehus m/moderne standard - Nylig påkostet- Solcellepanel- Garasje - 2 bad- V.v/fyring inkl",
       "price_history": [
@@ -3929,9 +3929,56 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482490633",
       "visning": "2026-12-13T11:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Asperudlia 40, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/11/2/482/704/062_b98c12c6-68c9-4348-9fbb-40e0105bfc3d.jpg",
+      "bra": 117,
+      "bra_til": null,
+      "bydeler": [
+        "Søndre Nordstrand"
+      ],
+      "eierform": "Andel",
+      "felleskost": 8246,
+      "first_seen": "2026-12-12",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482704062",
+      "kvm_pris": 27350,
+      "lat": 59.83884,
+      "lng": 10.79831,
+      "lokalomrade": "Asperud / Holmlia",
+      "megler": "EIE eiendomsmegling Ensjø",
+      "ny": true,
+      "omrade": "Asperud / Holmlia · Søndre Nordstrand",
+      "overskrift": "Oppussingsobjekt med stort potensial! Familievennlig enderekkehus med 4 soverom, separat kjøkken, vaskerom og 2 hager",
+      "price_history": [
+        {
+          "date": "2026-12-12",
+          "prisantydning": 3200000,
+          "totalpris": 3635816
+        }
+      ],
+      "prisantydning": 3200000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-12T17:07:21+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 3635816,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482704062",
+      "visning": "2026-12-20T11:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-11T21:22:36.048309+01:00"
+  "updated_at": "2026-12-12T20:12:05.146315+01:00"
 }
