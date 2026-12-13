@@ -1,6 +1,6 @@
 {
-  "count": 82,
-  "date": "2026-12-12",
+  "count": 81,
+  "date": "2026-12-13",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -343,8 +343,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=448039934",
-      "visning": "2026-12-13T13:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Kruttverkveien 14, Oslo",
@@ -484,8 +484,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=461546147",
-      "visning": "2026-12-13T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Jordstjerneveien 58, Oslo",
@@ -839,8 +839,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471401478",
-      "visning": "2026-12-13T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Røahagan 1 P, Oslo",
@@ -1037,8 +1037,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473368474",
-      "visning": "2026-12-13T12:30:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-14T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Høgdaveien 33C, Oslo",
@@ -1089,8 +1089,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474127316",
-      "visning": "2026-12-13T12:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Kruttverkveien 22, Oslo",
@@ -2883,8 +2883,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480417092",
-      "visning": "2026-12-13T11:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Vesteråsveien 62, rekkehus F2, Oslo",
@@ -3081,8 +3081,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
-      "visning": "2026-12-13T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Abildsøveien 39 B, Oslo",
@@ -3480,7 +3480,7 @@
       "lng": 10.82141,
       "lokalomrade": "Bjerke",
       "megler": "PrivatMegleren Primera",
-      "ny": true,
+      "ny": false,
       "omrade": "Bjerke",
       "overskrift": "Familievennlig rekkehus o/3 plan - Solrike uteplasser - 2 nyere bad og nyere kjøkken - 3 sov og 2 stuer - Barnevennlig!",
       "price_history": [
@@ -3504,8 +3504,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481655508",
-      "visning": "2026-12-13T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-14T16:30:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Lyseskrenten 6, Oslo",
@@ -3602,53 +3602,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Seterbråtveien 41, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/482043685/69ae5eb3-b226-425b-9a45-2d359fc4be29",
-      "bra": 93,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 2892,
-      "first_seen": "2026-12-01",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482043685",
-      "kvm_pris": 53656,
-      "lat": 59.82543,
-      "lng": 10.83439,
-      "lokalomrade": null,
-      "megler": "Aktiv Grünerløkka",
-      "ny": false,
-      "omrade": "Søndre Nordstrand",
-      "overskrift": "Innbydende og attraktiv rekkehus fra 2018 | TG1 på alt | terrasse og balkong",
-      "price_history": [
-        {
-          "date": "2026-12-01",
-          "prisantydning": 4990000,
-          "totalpris": 5116140
-        }
-      ],
-      "prisantydning": 4990000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-01T09:43:20+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 5116140,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482043685",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Bygdøyveien 21B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/6/482/051/856_2dc48637-2047-483e-b816-63a016ced0f6.jpg",
@@ -3739,8 +3692,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482057225",
-      "visning": "2026-12-13T13:30:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Griniveien 18B, Oslo",
@@ -3762,7 +3715,7 @@
       "lng": 10.64084,
       "lokalomrade": "Røa",
       "megler": "PrivatMegleren Allé",
-      "ny": true,
+      "ny": false,
       "omrade": "Røa",
       "overskrift": "Solrike omgivelser",
       "price_history": [
@@ -3809,7 +3762,7 @@
       "lng": 10.92352,
       "lokalomrade": "Gamle Stovner/Høybråten",
       "megler": "Nordvik Lørenskog",
-      "ny": true,
+      "ny": false,
       "omrade": "Gamle Stovner/Høybråten · Stovner",
       "overskrift": "Moderne rekkehus fra 2022 o/2 plan m/fine uteplasser. Garasjeplass(EL)- Populært nabolag - Barnevennlig nær marka & tog",
       "price_history": [
@@ -3833,8 +3786,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482295862",
-      "visning": "2026-12-13T12:00:00.000Z",
-      "visning_i_dag": false
+      "visning": null,
+      "visning_i_dag": true
     },
     {
       "address": "Neptunveien 17C, Oslo",
@@ -3880,8 +3833,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482310342",
-      "visning": "2026-12-13T13:30:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-14T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Snipp-Møllers vei 9, Oslo",
@@ -3927,8 +3880,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482490633",
-      "visning": "2026-12-13T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-14T16:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Asperudlia 40, Oslo",
@@ -3980,5 +3933,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-12T20:12:05.146315+01:00"
+  "updated_at": "2026-12-13T19:44:26.194570+01:00"
 }
