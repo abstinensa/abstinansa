@@ -1,6 +1,6 @@
 {
-  "count": 78,
-  "date": "2026-12-14",
+  "count": 76,
+  "date": "2026-12-16",
   "listings": [
     {
       "address": "Rosendalsveien 13 A-C, Oslo",
@@ -150,53 +150,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/planned/ad.html?finnkode=388066172",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Bygdøylund 25, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/5/vertical-2/29/5/422/733/315_522dde70-6fa0-49ba-96d8-a49770cafdd0.jpg",
-      "bra": 178,
-      "bra_til": null,
-      "bydeler": [
-        "Bygdøy - Frogner"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 5615,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "422733315",
-      "kvm_pris": 117697,
-      "lat": 59.8978,
-      "lng": 10.6856,
-      "lokalomrade": "Bygdøy",
-      "megler": "Sem & Johnsen",
-      "ny": false,
-      "omrade": "Bygdøy",
-      "overskrift": "Lekker familiebolig v/sjøen 4 sov, 2 bad, hybel m/egen inngang. Felles strandlinje, båtplass og garasjeplass",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 20950000,
-          "totalpris": 21474840
-        }
-      ],
-      "prisantydning": 20950000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-25T14:10:11+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 21474840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=422733315",
       "visning": null,
       "visning_i_dag": false
     },
@@ -645,7 +598,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": null,
+      "visning": "2026-12-17T14:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -991,7 +944,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473368474",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
     },
     {
       "address": "Bygdøyveien 21E, Oslo",
@@ -1429,7 +1382,7 @@
     {
       "address": "Veitvetsvingen 13A, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/9/vertical-2/28/9/476/998/469_d01191d4-ff34-4da2-9978-82bdbf0985a1.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/15/9/476/998/469_22c8c1c1-6031-450e-a3e2-1aee497835bc.jpg",
       "bra": 85,
       "bra_til": null,
       "bydeler": [
@@ -1473,60 +1426,13 @@
       "prisfall": true,
       "privat": false,
       "publisert": "2026-10-26T11:47:26+00:00",
-      "soverom": 2,
+      "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
       "totalpris": 5892367,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=476998469",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Ullveien 56, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/02/0/477/059/280_c942fae5-c404-4a2e-8d94-19e12d9ce4a8.jpg",
-      "bra": 139,
-      "bra_til": null,
-      "bydeler": [
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 7392,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "477059280",
-      "kvm_pris": 85252,
-      "lat": 59.9786,
-      "lng": 10.665,
-      "lokalomrade": "Voksenkollen",
-      "megler": "EiendomsMegler 1 Sør-Norge avd Røa",
-      "ny": false,
-      "omrade": "Voksenkollen · Vinderen",
-      "overskrift": "Nytt, lekkert rekkehus med solrik takterrasse | Marka som nærmeste nabo | Carport m/lader | Kun 300 m til T-bane.",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 11850000,
-          "totalpris": 11877297
-        }
-      ],
-      "prisantydning": 11850000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-02T13:40:02+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 11877297,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477059280",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1673,7 +1579,7 @@
       "publisert": "2026-10-06T11:59:56+00:00",
       "soverom": 5,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5559554,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2159,7 +2065,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478553782",
       "visning": "2026-12-16T16:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Lusetjernveien 32A, Oslo",
@@ -3358,13 +3264,13 @@
       "publisert": "2026-12-05T09:03:23+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 9113340,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481655508",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
     },
     {
       "address": "Lyseskrenten 6, Oslo",
@@ -3687,13 +3593,13 @@
       "publisert": "2026-12-05T13:46:29+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 12462883,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482310342",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
     },
     {
       "address": "Snipp-Møllers vei 9, Oslo",
@@ -3715,7 +3621,7 @@
       "lng": 10.8553,
       "lokalomrade": "Rekkehus på Oppsal",
       "megler": "Nordvik Bygdøy Allé",
-      "ny": true,
+      "ny": false,
       "omrade": "Rekkehus på Oppsal · Østensjø",
       "overskrift": "Tiltalende og usjenert familiebolig over 3 plan - Solrike uteplasser - Nyoppusset innvendig i 2020-2024 - Garasje",
       "price_history": [
@@ -3734,13 +3640,13 @@
       "publisert": "2026-12-07T19:27:24+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 9787777,
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482490633",
       "visning": null,
-      "visning_i_dag": true
+      "visning_i_dag": false
     },
     {
       "address": "Asperudlia 40, Oslo",
@@ -3792,5 +3698,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-14T21:18:36.935898+01:00"
+  "updated_at": "2026-12-16T00:58:53.690916+01:00"
 }
