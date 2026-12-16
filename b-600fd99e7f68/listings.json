@@ -1,5 +1,5 @@
 {
-  "count": 76,
+  "count": 72,
   "date": "2026-12-16",
   "listings": [
     {
@@ -103,7 +103,7 @@
       "totalpris_til": 14926932,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=383913103",
-      "visning": "2026-12-17T15:00:00.000Z",
+      "visning": "2026-12-19T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -446,58 +446,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Vennersborgveien 8G, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/09/1/464/367/331_6a0fbbc4-7e56-42a6-8e83-6d39d727f2ff.jpg",
-      "bra": 129,
-      "bra_til": null,
-      "bydeler": [
-        "Ullern"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 11500000,
-      "forrige_totalpris": 11788590,
-      "id": "464367331",
-      "kvm_pris": 86822,
-      "lat": 59.9187,
-      "lng": 10.659,
-      "lokalomrade": "Bestum/Ullern",
-      "megler": "Nordvik Bygdøy Allé",
-      "ny": false,
-      "omrade": "Bestum/Ullern · Ullern",
-      "overskrift": "Lekkert og moderne rekkehus med høy standard - 4 soverom - 2 bad - Solrike uteplasser - Garasje",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 11500000,
-          "totalpris": 11788590
-        },
-        {
-          "date": "2026-11-17",
-          "prisantydning": 11200000,
-          "totalpris": 11481090
-        }
-      ],
-      "prisantydning": 11200000,
-      "prisantydning_til": null,
-      "prisendring": -300000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-11-24T08:01:28+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 11481090,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=464367331",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Trygve Nilsens vei 30G, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/17/8/465/569/358_2d3e0dd7-56e8-4c4f-aeaf-54abbd1d067d.jpg",
@@ -645,53 +593,6 @@
       "totalpris_til": 13471870,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=467273186",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Rådyrveien 15 B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/6/vertical-2/19/4/467/516/394_7bac5db0-00d2-4e27-a0af-abb2c0600261.jpg",
-      "bra": 119,
-      "bra_til": null,
-      "bydeler": [
-        "Bjerke"
-      ],
-      "eierform": "Andel",
-      "felleskost": 6274,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "467516394",
-      "kvm_pris": 54538,
-      "lat": 59.94608,
-      "lng": 10.85369,
-      "lokalomrade": "Veitvet Hageby",
-      "megler": "PrivatMegleren Primera",
-      "ny": false,
-      "omrade": "Veitvet Hageby · Bjerke",
-      "overskrift": "Moderne, innholdsrikt rekkehus o/ 3 plan m/ solrik terrasse på 22 kvm - Nydelig kjøkken og to bad - Barnevennlig!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 6490000,
-          "totalpris": 6876373
-        }
-      ],
-      "prisantydning": 6490000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-09-14T12:10:40+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6876373,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467516394",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1192,53 +1093,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Grevlingveien 70 B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/19/4/475/542/064_54cfbc85-1490-4dab-8385-f5afdc4dd644.jpg",
-      "bra": 87,
-      "bra_til": null,
-      "bydeler": [
-        "Bjerke"
-      ],
-      "eierform": "Andel",
-      "felleskost": 4989,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "475542064",
-      "kvm_pris": 61494,
-      "lat": 59.94799,
-      "lng": 10.85454,
-      "lokalomrade": "Veitvet Hageby",
-      "megler": "PrivatMegleren Primera",
-      "ny": false,
-      "omrade": "Veitvet Hageby · Bjerke",
-      "overskrift": "Familievennlig rekkehus over tre plan med solrike uteplasser | Moderne kjøkken og bad | Svært barnevennlige omgivelser",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 5350000,
-          "totalpris": 5667565
-        }
-      ],
-      "prisantydning": 5350000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-19T16:05:02+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 5667565,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475542064",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Martin Borrebekkens vei 7 D, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/9/vertical-2/14/0/476/412/580_59f992b4-51b5-447f-81ec-2b729b402440.jpg",
@@ -1631,7 +1485,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477654870",
-      "visning": "2026-12-17T15:00:00.000Z",
+      "visning": "2026-12-19T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1678,54 +1532,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477655509",
-      "visning": "2026-12-17T15:00:00.000Z",
-      "visning_i_dag": false
-    },
-    {
-      "address": "Lerdalstoppen 7, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/02/6/477/788/756_326a5fc7-d304-4ebc-a667-5256b838ea97.jpg",
-      "bra": 109,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Andel",
-      "felleskost": 6927,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "477788756",
-      "kvm_pris": 48991,
-      "lat": 59.83629,
-      "lng": 10.80058,
-      "lokalomrade": null,
-      "megler": "EIE eiendomsmegling Vinderen",
-      "ny": false,
-      "omrade": "Søndre Nordstrand",
-      "overskrift": "Koselig rekkehus med kort vei til barnehager, skoler, butikker og offentlig kommunikasjon | Forkjøpsrett avklart!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 5340000,
-          "totalpris": 5760226
-        }
-      ],
-      "prisantydning": 5340000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-03T21:15:24+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 5760226,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477788756",
-      "visning": null,
+      "visning": "2026-12-19T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1772,7 +1579,7 @@
       "publisert": "2026-10-04T18:25:20+00:00",
       "soverom": 4,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6202448,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2398,7 +2205,7 @@
       "publisert": "2026-11-01T08:16:16+00:00",
       "soverom": 2,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 6624316,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -3034,7 +2841,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481139080",
-      "visning": "2026-12-17T15:00:00.000Z",
+      "visning": "2026-12-19T11:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -3698,5 +3505,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-16T00:58:53.690916+01:00"
+  "updated_at": "2026-12-16T15:59:54.088768+01:00"
 }
