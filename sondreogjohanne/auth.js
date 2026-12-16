@@ -1,6 +1,13 @@
 // Client-side gating is only obscurity: this file is public.
 // The gate compares SHA-256(SALT + ":" + the text entered in the prompt).
-const SALT = 'abstinensa-sondreogjohanne-v1';
+// The previous salt and the passwords that used it were published in git history.
+// Generate a replacement hash with scripts/security/gate-hash.mjs. Do not reuse a published password.
+const SALT = 'abstinensa-sondreogjohanne-v2';
+
+function safeRedirect(url) {
+  if (typeof url !== 'string' || !/^(\/|\.\.\/)[A-Za-z0-9_./-]*$/.test(url)) return '/';
+  return url;
+}
 
 async function sha256Hex(text) {
   const data = new TextEncoder().encode(SALT + ':' + text);
@@ -22,7 +29,17 @@ export async function requirePassword({ key, hash, redirectOnCancel = '/' }) {
   while (attempts < 5) {
     const input = prompt(`Skriv passord for ${key}:`);
     if (input === null) {
-      document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;text-align:center"><p>Tilgang kreves.</p><a href="${redirectOnCancel}">Tilbake</a></div>`;
+      const back = safeRedirect(redirectOnCancel);
+      document.body.textContent = '';
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'padding:40px;font-family:sans-serif;text-align:center';
+      const note = document.createElement('p');
+      note.textContent = 'Tilgang kreves.';
+      const link = document.createElement('a');
+      link.href = back;
+      link.textContent = 'Tilbake';
+      wrap.append(note, link);
+      document.body.append(wrap);
       return false;
     }
     if (sameHash(await sha256Hex(input), hash)) {
@@ -32,6 +49,10 @@ export async function requirePassword({ key, hash, redirectOnCancel = '/' }) {
     attempts++;
     alert('Feil passord, prøv igjen.');
   }
-  document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;text-align:center">For mange forsøk.</div>';
+  document.body.textContent = '';
+  const locked = document.createElement('div');
+  locked.style.cssText = 'padding:40px;font-family:sans-serif;text-align:center';
+  locked.textContent = 'For mange forsøk.';
+  document.body.append(locked);
   return false;
 }

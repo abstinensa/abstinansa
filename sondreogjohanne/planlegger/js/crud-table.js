@@ -8,7 +8,7 @@ export function mountCrudTable({ panelEl, collection, schema, seed = [] }) {
   const addBtn = document.createElement('button');
   addBtn.className = 'btn btn-primary add-row';
   addBtn.textContent = '+ Legg til';
-  panelEl.innerHTML = '';
+  panelEl.replaceChildren();
   panelEl.appendChild(summaryEl);
   panelEl.appendChild(tableEl);
   panelEl.appendChild(addBtn);
@@ -19,15 +19,16 @@ export function mountCrudTable({ panelEl, collection, schema, seed = [] }) {
 
   function render() {
     if (schema.summary) {
-      summaryEl.innerHTML = schema.summary(items);
+      summaryEl.textContent = schema.summary(items);
       summaryEl.style.display = '';
     } else {
       summaryEl.style.display = 'none';
     }
-    const thead = '<tr>' + schema.fields.map(f => `<th>${f.label}</th>`).join('') + '<th></th></tr>';
+    const escAttr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const thead = '<tr>' + schema.fields.map(f => `<th>${escAttr(f.label)}</th>`).join('') + '<th></th></tr>';
     const tbody = items.map(item => {
       const cells = schema.fields.map(f => `<td>${renderField(f, item)}</td>`).join('');
-      return `<tr data-id="${item.id}">${cells}<td class="row-actions"><button class="btn btn-ghost" data-action="del">Slett</button></td></tr>`;
+      return `<tr data-id="${escAttr(item.id)}">${cells}<td class="row-actions"><button class="btn btn-ghost" data-action="del">Slett</button></td></tr>`;
     }).join('');
     tableEl.innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
 

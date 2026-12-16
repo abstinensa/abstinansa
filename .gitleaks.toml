@@ -1,0 +1,17 @@
+title = "abstinansa"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-key"
+description = "Supabase publishable or secret key"
+regex = '''sb_(publishable|secret)_[A-Za-z0-9_\-]{20,}'''
+tags = ["supabase", "key"]
+keywords = ["sb_publishable_", "sb_secret_"]
+
+[allowlist]
+description = "Skip the object database. A prefix mentioned in docs is not a key."
+paths = ['''(?:^|/)\.git(?:/|$)''']
+regexTarget = "line"
+regexes = ['''sk-ant-\.\.\.''']
