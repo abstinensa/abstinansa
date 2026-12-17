@@ -1,54 +1,7 @@
 {
-  "count": 72,
-  "date": "2026-12-16",
+  "count": 69,
+  "date": "2026-12-17",
   "listings": [
-    {
-      "address": "Rosendalsveien 13 A-C, Oslo",
-      "arealtype": "P-rom",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/356781123/b3884eb8-eab5-45f2-aef9-935bcf97346f",
-      "bra": 150,
-      "bra_til": 151,
-      "bydeler": [
-        "Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": null,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "356781123",
-      "kvm_pris": 87933,
-      "lat": 59.85816,
-      "lng": 10.79769,
-      "lokalomrade": null,
-      "megler": "PrivatMegleren Renommé",
-      "ny": false,
-      "omrade": "Nordstrand",
-      "overskrift": "(1 SOLGT - BYGGING IGANGSATT) Nordstrand: 3 prosjekterte boliger m/ hagedel, 3-4 sov, 3 bad/wc, stor stue-/kjk.løsning",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 13190000,
-          "totalpris": 13291090
-        }
-      ],
-      "prisantydning": 13190000,
-      "prisantydning_til": 13890000,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-18T08:12:53+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 13291090,
-      "totalpris_til": 13991090,
-      "type": "prosjekt",
-      "url": "https://www.finn.no/realestate/project/ad.html?finnkode=356781123",
-      "visning": null,
-      "visning_i_dag": false
-    },
     {
       "address": "EIK Ullerntoppen, Oslo",
       "arealtype": "P-rom",
@@ -546,7 +499,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": "2026-12-17T14:00:00.000Z",
+      "visning": "2026-12-21T15:30:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -891,58 +844,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=473783488",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Høgdaveien 33C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/05/6/474/127/316_838812bc-7aae-42d0-8390-b6ca341a3743.jpg",
-      "bra": 146,
-      "bra_til": null,
-      "bydeler": [
-        "Manglerud"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 6690000,
-      "forrige_totalpris": 6858340,
-      "id": "474127316",
-      "kvm_pris": 43151,
-      "lat": 59.8847,
-      "lng": 10.8139,
-      "lokalomrade": "Manglerud/Abildsø",
-      "megler": "DNB Eiendom AS",
-      "ny": false,
-      "omrade": "Manglerud/Abildsø · Manglerud",
-      "overskrift": "Innholdsrikt rekkehus over fire plan m/ solrik hage - Biloppstillingsplass - Egen inngang til kjellerstue - Barnevennlig",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 6690000,
-          "totalpris": 6858340
-        },
-        {
-          "date": "2026-11-17",
-          "prisantydning": 6300000,
-          "totalpris": 6458590
-        }
-      ],
-      "prisantydning": 6300000,
-      "prisantydning_til": null,
-      "prisendring": -390000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-11-13T17:12:32+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6458590,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=474127316",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1729,53 +1630,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Langviksveien 19B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/08/8/478/237/388_35a24fa8-1e03-4da6-b71e-591b30c4fb2d.jpg",
-      "bra": 130,
-      "bra_til": null,
-      "bydeler": [
-        "Bygdøy - Frogner"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "478237388",
-      "kvm_pris": 113077,
-      "lat": 59.9021,
-      "lng": 10.6857,
-      "lokalomrade": "Bygdøy",
-      "megler": "Sem & Johnsen",
-      "ny": false,
-      "omrade": "Bygdøy",
-      "overskrift": "Lekkert rekkehus over ett plan med 3 soverom, peis, solrik, skjermet hage, parkering, og meget barnevennlig beliggenhet.",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 14700000,
-          "totalpris": 15068590
-        }
-      ],
-      "prisantydning": 14700000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-10T03:02:48+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 15068590,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478237388",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Frostveien 18 B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/10/0/478/247/340_7dcf3a3e-7ae0-4dc5-9733-961d8dccccd1.jpg",
@@ -1871,8 +1725,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478553782",
-      "visning": "2026-12-16T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Lusetjernveien 32A, Oslo",
@@ -2977,7 +2831,7 @@
       "publisert": "2026-11-20T17:32:22+00:00",
       "soverom": 2,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 4758114,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -3505,5 +3359,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-16T15:59:54.088768+01:00"
+  "updated_at": "2026-12-17T11:43:33.852714+01:00"
 }
