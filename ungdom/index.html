@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>For ungdom — når det kjennes mye</title>
+  <meta name="description" content="Korte selvhjelpsmoduler for ungdom om angst, tunge dager, vonde opplevelser og et tomt batteri. Alt du skriver blir bare på enheten din." />
+  <link rel="canonical" href="https://abstinensa.no/ungdom/" />
+  <meta property="og:title" content="For ungdom — når det kjennes mye" />
+  <meta property="og:description" content="Korte selvhjelpsmoduler om angst, tunge dager, vonde opplevelser og et tomt batteri. Ingenting sendes videre." />
+  <meta property="og:url" content="https://abstinensa.no/ungdom/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nb_NO" />
+  <meta id="theme-color" name="theme-color" content="#f3eee6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3eee6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%231f6a62' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("abstinensa-ungdom-v1");
+        var theme = raw ? JSON.parse(raw).theme : null;
+        if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+        var dark = theme === "dark" || (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var meta = document.getElementById("theme-color");
+        if (meta) meta.setAttribute("content", dark ? "#141311" : "#f3eee6");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innhold</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <div class="brand-row">
+        <a class="brand" href="#/">
+          <span class="brand-kicker">abstinensa</span>
+          <span class="brand-name">For ungdom</span>
+        </a>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Bytt til mørkt utseende">
+          <span class="when-light">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.2 3.6a7.6 7.6 0 1 0 5.2 13.1A7.4 7.4 0 0 1 15.2 3.6z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="when-dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M6.1 6.1l1.5 1.5M16.4 16.4l1.5 1.5M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          </span>
+        </button>
+      </div>
+      <button type="button" class="help-open" id="help-open" aria-haspopup="dialog" aria-controls="help-dialog" aria-expanded="false">
+        Trenger du noen å snakke med?
+      </button>
+    </div>
+  </header>
+
+  <main id="innhold" class="wrap">
+    <noscript>
+      <div class="noscript">
+        <p><strong>Dette er selvhjelp, ikke terapi eller behandling.</strong> Øvelsene på siden trenger JavaScript. Hvis du trenger noen å snakke med nå:</p>
+        <ul>
+          <li>Akutt fare for liv og helse: <a href="tel:113">113</a></li>
+          <li>Alarmtelefonen for barn og unge: <a href="tel:116111">116 111</a> (døgnåpen, gratis)</li>
+          <li>Mental Helse Hjelpetelefonen: <a href="tel:116123">116 123</a> (døgnåpen, gratis)</li>
+          <li>Kors på halsen, for deg under 18: <a href="tel:80033321">800 33 321</a></li>
+          <li><a href="https://www.ung.no/">Ung.no</a></li>
+        </ul>
+      </div>
+    </noscript>
+
+    <section id="overview">
+      <header class="hero">
+        <p class="eyebrow">Selvhjelp for ungdom</p>
+        <h1 id="overview-title" tabindex="-1">Når det kjennes mye</h1>
+        <p class="lede">Korte moduler du klikker deg gjennom, i ditt tempo. Om angst, tunge dager, vonde opplevelser og et batteri som er tomt.</p>
+      </header>
+
+      <aside class="notice" aria-label="Viktig å vite">
+        <p><strong>Dette er selvhjelp og informasjon, ikke terapi eller behandling.</strong> Øvelsene er små verktøy du kan prøve. De stiller ingen diagnose, og de er ikke nødhjelp.</p>
+        <p>Hvis du er i fare, eller tenker på å skade deg: ring <a href="tel:113">113</a>. Trenger du noen å snakke med, bruk knappen over.</p>
+      </aside>
+
+      <section aria-labelledby="modules-heading">
+        <div class="cards-head">
+          <h2 id="modules-heading">Modulene</h2>
+          <p id="progress-line">Ta dem i den rekkefølgen du vil.</p>
+        </div>
+        <div class="cards" id="cards"></div>
+        <p id="route-note" class="note" hidden></p>
+      </section>
+
+      <section class="privacy" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Bare på denne enheten</h2>
+        <p>Notater, valg og hvor langt du er kommet, lagres bare i denne nettleseren. Ingenting sendes til oss. Bruker noen andre samme nettleser, kan de se notatene. Slett dem hvis telefonen eller pcen ikke er bare din.</p>
+        <div class="wipe-actions">
+          <button type="button" class="btn btn-ghost" id="wipe">Slett lagret på denne enheten</button>
+        </div>
+        <div id="wipe-confirm" hidden>
+          <p>Dette fjerner fremdrift, valg og notater i denne nettleseren. Det kan ikke angres.</p>
+          <div class="wipe-actions">
+            <button type="button" class="btn btn-primary" id="wipe-yes">Ja, slett</button>
+            <button type="button" class="btn btn-ghost" id="wipe-no">Avbryt</button>
+          </div>
+        </div>
+        <p id="wipe-done" class="fine" hidden></p>
+      </section>
+    </section>
+
+    <section id="player" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Selvhjelp og informasjon, ikke terapi eller medisinsk behandling. Ved akutt fare for liv og helse: <a href="tel:113">ring 113</a>.</p>
+    </div>
+  </footer>
+
+  <div id="help-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="sheet">
+      <div class="sheet-bar">
+        <h2 id="help-title" tabindex="-1">Trenger du noen å snakke med?</h2>
+        <button type="button" class="btn btn-ghost" id="help-close">Lukk</button>
+      </div>
+      <p class="sheet-intro">Du trenger ikke ha det «galt nok». Er du usikker, er det grunn nok. Denne siden ser ikke hvem du kontakter.</p>
+
+      <article class="resource resource-urgent">
+        <h3>Akutt fare</h3>
+        <p>Ring 113 hvis det er fare for liv og helse. Det gjelder også hvis du står i fare for å skade deg selv, eller er redd for å bli skadet.</p>
+        <div class="resource-actions">
+          <a class="btn btn-help" href="tel:113">Ring 113</a>
+        </div>
+      </article>
+
+      <article class="resource">
+        <h3>Alarmtelefonen for barn og unge</h3>
+        <p class="resource-hours">116 111 · døgnåpen · gratis</p>
+        <p>Ring hvis noen gjør deg vondt, du ikke blir tatt vare på, eller du er utrygg der du er. Du kan være anonym. Voksne som er bekymret for barn og unge kan også ringe.</p>
+        <div class="resource-actions">
+          <a class="btn btn-primary" href="tel:116111">Ring 116 111</a>
+          <a class="btn btn-ghost" href="https://www.116111.no/" target="_blank" rel="noopener noreferrer">Nettside<span class="sr"> (åpnes i ny fane)</span></a>
+        </div>
+      </article>
+
+      <article class="resource">
+        <h3>Mental Helse Hjelpetelefonen</h3>
+        <p class="resource-hours">116 123 · døgnåpen · gratis</p>
+        <p>For deg som trenger noen å snakke med, om stort eller smått. Du kan være anonym, og de har taushetsplikt. Vil du heller skrive, har de chat på sidetmedord.no.</p>
+        <div class="resource-actions">
+          <a class="btn btn-primary" href="tel:116123">Ring 116 123</a>
+          <a class="btn btn-ghost" href="https://mentalhelse.no/fa-hjelp/hjelpetelefonen/" target="_blank" rel="noopener noreferrer">Om telefonen<span class="sr"> (åpnes i ny fane)</span></a>
+          <a class="btn btn-ghost" href="https://www.sidetmedord.no/" target="_blank" rel="noopener noreferrer">Skriv i stedet<span class="sr"> (åpnes i ny fane)</span></a>
+        </div>
+      </article>
+
+      <article class="resource">
+        <h3>Kors på halsen (Røde Kors)</h3>
+        <p class="resource-hours">800 33 321 · for deg under 18</p>
+        <p>Gratis og anonymt. Du kan snakke, chatte eller skrive om det du har på hjertet. Telefonen er åpen alle dager kl. 14–22, og kl. 16–22 i sommer- og juleferie. Chatten er åpen til midnatt tirsdag og torsdag. Tidene kan endres.</p>
+        <div class="resource-actions">
+          <a class="btn btn-primary" href="tel:80033321">Ring 800 33 321</a>
+          <a class="btn btn-ghost" href="https://korspaahalsen.rodekors.no/" target="_blank" rel="noopener noreferrer">Chat og e-post<span class="sr"> (åpnes i ny fane)</span></a>
+        </div>
+      </article>
+
+      <article class="resource">
+        <h3>Ung.no</h3>
+        <p>Informasjon og spørretjeneste for ungdom. Du kan lese, eller sende inn et spørsmål.</p>
+        <div class="resource-actions">
+          <a class="btn btn-primary" href="https://www.ung.no/" target="_blank" rel="noopener noreferrer">Åpne ung.no<span class="sr"> (åpnes i ny fane)</span></a>
+        </div>
+      </article>
+
+      <article class="resource">
+        <h3>Helsesykepleier, helsestasjon eller fastlege</h3>
+        <p>Helsesykepleier på skolen, helsestasjon for ungdom, eller fastlegen din. De har taushetsplikt. Du kan begynne med: «Jeg har det tungt, og jeg trenger å snakke med noen.»</p>
+        <div class="resource-actions">
+          <a class="btn btn-ghost" href="https://www.helsenorge.no/hjelpetilbud-i-kommunene/helsestasjon-for-ungdom/" target="_blank" rel="noopener noreferrer">Om helsestasjon for ungdom<span class="sr"> (åpnes i ny fane)</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
