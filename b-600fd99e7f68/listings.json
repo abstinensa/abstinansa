@@ -1,6 +1,6 @@
 {
-  "count": 69,
-  "date": "2026-12-17",
+  "count": 64,
+  "date": "2026-12-18",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -546,59 +546,6 @@
       "totalpris_til": 13471870,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=467273186",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Slyngveien 25A, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/11/8/471/401/478_c63fcd85-50a7-4db2-b123-228736481351.jpg",
-      "bra": 175,
-      "bra_til": null,
-      "bydeler": [
-        "Ullern",
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 2441,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 16450000,
-      "forrige_totalpris": 16862600,
-      "id": "471401478",
-      "kvm_pris": 91371,
-      "lat": 59.9438,
-      "lng": 10.6798,
-      "lokalomrade": "Holmendammen",
-      "megler": "Nordvik Frogner",
-      "ny": false,
-      "omrade": "Holmendammen · Ullern / Vinderen",
-      "overskrift": "Attraktiv familiebolig fra 2022 med barnevennlig beliggenhet innerst i blindvei. Solrik uteplass. 5 sov/3 bad. Garasje.",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 16450000,
-          "totalpris": 16862600
-        },
-        {
-          "date": "2026-10-31",
-          "prisantydning": 15990000,
-          "totalpris": 16390840
-        }
-      ],
-      "prisantydning": 15990000,
-      "prisantydning_til": null,
-      "prisendring": -460000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-12-04T11:15:47+00:00",
-      "soverom": 5,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 16390840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471401478",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1731,7 +1678,7 @@
     {
       "address": "Lusetjernveien 32A, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/1/478/562/921_0500be04-a988-4e83-a0b1-b1e999ea3bf6.jpg",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/17/1/478/562/921_876044f0-51c0-4967-8506-1c752d14e0c1.jpg",
       "bra": 104,
       "bra_til": null,
       "bydeler": [
@@ -2068,53 +2015,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Stordamveien 42L, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/18/3/479/909/673_11cfa512-c191-460d-a3ef-2587e06cd7e2.jpg",
-      "bra": 130,
-      "bra_til": null,
-      "bydeler": [
-        "Hellerud"
-      ],
-      "eierform": "Andel",
-      "felleskost": 6684,
-      "first_seen": "2026-11-23",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "479909673",
-      "kvm_pris": 81154,
-      "lat": 59.9127,
-      "lng": 10.849,
-      "lokalomrade": "Hellerud",
-      "megler": "EiendomsMegler 1 Sør-Norge avd Nordstrand",
-      "ny": false,
-      "omrade": "Hellerud",
-      "overskrift": "Innbydende rekkehus over 3 plan | Nyoppusset kjøkken og 2 bad | Grønne fellesområder | Garasjeplass | Godlia skolekrets",
-      "price_history": [
-        {
-          "date": "2026-11-23",
-          "prisantydning": 10550000,
-          "totalpris": 10983652
-        }
-      ],
-      "prisantydning": 10550000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-23T11:10:42+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 10983652,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=479909673",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Jacobine Ryes vei 20, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/06/8/480/378/118_6cf044c5-3d22-4ec3-b851-6ac270dadc89.png",
@@ -2262,53 +2162,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480411087",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Geologsvingen 23, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/06/2/480/417/092_d858452f-6f51-4bdc-8bd7-12dd85d8e3bc.jpg",
-      "bra": 113,
-      "bra_til": null,
-      "bydeler": [
-        "Ullern"
-      ],
-      "eierform": "Aksje",
-      "felleskost": 5205,
-      "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "480417092",
-      "kvm_pris": 79204,
-      "lat": 59.92968,
-      "lng": 10.65771,
-      "lokalomrade": "Ullern",
-      "megler": "EIE eiendomsmegling Majorstuen & St. Hanshaugen",
-      "ny": false,
-      "omrade": "Ullern",
-      "overskrift": "Pent & familievennlig enderekkehus med nytt kjøkken, 3 soverom, skjermet uteplass & hage | Garasje* | Utbyggingsmulighet",
-      "price_history": [
-        {
-          "date": "2026-11-17",
-          "prisantydning": 8950000,
-          "totalpris": 9148674
-        }
-      ],
-      "prisantydning": 8950000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-24T07:49:54+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 9148674,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480417092",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2699,53 +2552,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Hagaløkka 8, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/481200793/88853324-5ad9-4c77-9a2f-a3572816b57c",
-      "bra": null,
-      "bra_til": null,
-      "bydeler": [
-        "Grorud"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-12-10",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481200793",
-      "kvm_pris": null,
-      "lat": 59.9634,
-      "lng": 10.8856,
-      "lokalomrade": null,
-      "megler": "EiendomsMegler 1 Østlandet - avd. Nybygg",
-      "ny": true,
-      "omrade": "Grorud",
-      "overskrift": "Hagatunet på Grorud. Familievennlige rekkehus med lek på tunet og marka utenfor døren.",
-      "price_history": [
-        {
-          "date": "2026-12-10",
-          "prisantydning": null,
-          "totalpris": null
-        }
-      ],
-      "prisantydning": null,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-17T14:10:21+00:00",
-      "soverom": 5,
-      "soverom_til": null,
-      "status": "kommer_for_salg",
-      "totalpris": null,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/planned/ad.html?finnkode=481200793",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Ankerveien 96F, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/20/0/481/262/790_14ec2217-cfbb-4df0-89be-07b6ab7ecf41.jpg",
@@ -2972,7 +2778,7 @@
       "publisert": "2026-11-28T14:32:05+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 10986945,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -3169,53 +2975,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Stigenga 130, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/2/482/295/862_b6032543-ec33-4a3c-909d-cf3557eba730.jpg",
-      "bra": 100,
-      "bra_til": null,
-      "bydeler": [
-        "Stovner"
-      ],
-      "eierform": "Andel",
-      "felleskost": 6685,
-      "first_seen": "2026-12-05",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482295862",
-      "kvm_pris": 66500,
-      "lat": 59.95068,
-      "lng": 10.92352,
-      "lokalomrade": "Gamle Stovner/Høybråten",
-      "megler": "Nordvik Lørenskog",
-      "ny": false,
-      "omrade": "Gamle Stovner/Høybråten · Stovner",
-      "overskrift": "Moderne rekkehus fra 2022 o/2 plan m/fine uteplasser. Garasjeplass(EL)- Populært nabolag - Barnevennlig nær marka & tog",
-      "price_history": [
-        {
-          "date": "2026-12-05",
-          "prisantydning": 6650000,
-          "totalpris": 6746194
-        }
-      ],
-      "prisantydning": 6650000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-04T17:24:00+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 6746194,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482295862",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Neptunveien 17C, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/2/482/310/342_99c7e4d0-eddc-4a0a-ba68-c41d94f9ac4b.jpg",
@@ -3359,5 +3118,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-17T11:43:33.852714+01:00"
+  "updated_at": "2026-12-18T11:15:07.741063+01:00"
 }
