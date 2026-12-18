@@ -7,7 +7,7 @@ Det koster **0 kr** for én person, og den statiske siden forblir statisk: den
 snakker direkte med Supabase fra nettleseren. Hele oppsettet tar ca. **5 minutter**.
 
 > Til den tekniske: vi bruker Supabase (gratisnivå). Den statiske siden laster
-> `@supabase/supabase-js` fra CDN, autentiserer med magic-link OTP, og lagrer
+> `@supabase/supabase-js` (fast versjon med integritetssjekk) fra CDN, autentiserer med magic-link OTP, og lagrer
 > hele app-tilstanden som én `jsonb`-rad per bruker, beskyttet av Row Level
 > Security. Uten utfylt `supabase-config.js` faller appen tilbake til ren
 > `localStorage` (offline-first) – ingenting knekker.
@@ -50,22 +50,21 @@ Dette sørger for at **kun du** kan se og endre dine egne data.
    - `https://abstinensa.no/weightloss`
 4. (E-post-innlogging / "Email OTP" er på som standard – ingenting å gjøre.)
 
-## 4. Hent nøklene og lim dem inn
+## 4. Sett nøklene utenfor git
 1. Venstre meny → **Project Settings** → **API**.
-2. Kopier:
-   - **Project URL** (f.eks. `https://abcdefgh.supabase.co`)
-   - **anon public** nøkkelen (den lange under "Project API keys")
-3. Åpne `weight/supabase-config.js` og lim inn:
+2. Kopier project URL og **publishable** nøkkelen (aldri secret-nøkkelen).
+3. Eksporter dem i skallet, og generer konfigen lokalt:
 
-```js
-window.SUPABASE_CONFIG = {
-  url: "https://abcdefgh.supabase.co",
-  anonKey: "DIN_ANON_PUBLIC_NØKKEL"
-};
+```bash
+export SUPABASE_URL="https://<project-ref>.supabase.co"
+export SUPABASE_ANON_KEY="<publishable key>"
+python scripts/weight/write-supabase-config.py
 ```
 
-4. Lagre, commit og push. Når GitHub Pages har publisert, dukker
-   **«Sky-lagring»** opp i appen med e-post-innlogging.
+4. Ikke commit `weight/supabase-config.js` etterpå. Filen i git skal ha tomme
+   felt, så GitHub Pages kjører appen med lokal lagring. En commit med URL
+   eller nøkkel stoppes av sikkerhetssjekken. Bekreft at Row Level Security
+   er på for tabellen `vektreisen` før du bruker nøkkelen noe sted.
 
 ---
 

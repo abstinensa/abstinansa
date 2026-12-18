@@ -8,6 +8,7 @@ compatibility_date = "2026-01-15"
 [vars]
 AI_BASE_URL = "https://api.openai.com/v1"
 AI_MODEL = "gpt-4.1-mini"
+# AI_ALLOWED_HOSTS = "api.openai.com"
 # ALLOWED_ORIGIN = "https://abstinensa.no"
 
 # Secret, set locally or in the Cloudflare dashboard. Never commit the value:
