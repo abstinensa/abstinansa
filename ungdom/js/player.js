@@ -44,6 +44,37 @@ function suggestNext(modules, currentId, storage) {
   return rest.find((mod) => !storage.getModule(mod.id).done) || rest[0] || null;
 }
 
+function introFilm(module) {
+  const video = module && module.video;
+  if (!video || !video.src) return "";
+  const duration = video.duration ? ` (${video.duration})` : "";
+  const label = `Se kort introfilm${duration}`;
+  const title = video.title || label;
+  return `
+      <figure class="intro-film">
+        <figcaption class="intro-film-label">${esc(label)}</figcaption>
+        <div class="intro-film-frame">
+          <video class="intro-film-player" controls playsinline preload="metadata" src="${esc(video.src)}" title="${esc(title)}" aria-label="${esc(title)}">
+            Nettleseren din kan ikke spille av denne filmen.
+          </video>
+        </div>
+      </figure>`;
+}
+
+/** Pause and drop the media source so a later visit can load the same file again. */
+function releaseVideos(root) {
+  if (!root) return;
+  root.querySelectorAll("video").forEach((video) => {
+    try {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
 function stepBody(module, step, storage, modules) {
   if (step.type === "checkin") {
     const selected = new Set(asArray(storage.getAnswer(answerKey(module.id, step.id))));
@@ -125,6 +156,7 @@ export function renderPlayer(root, ctx) {
         <span style="width:${pct}%"></span>
       </div>
       ${saved === false ? `<p class="note">Klarte ikke lagre fremdriften på denne enheten. Du kan likevel lese videre.</p>` : ""}
+      ${index === 0 ? introFilm(module) : ""}
       <article class="step" data-type="${esc(step.type || "text")}" data-step-id="${esc(step.id)}">
         <div class="step-icon">${iconSvg(module.icon)}</div>
         <h2 id="step-title" tabindex="-1">${esc(step.title)}</h2>
@@ -206,7 +238,17 @@ export function renderPlayer(root, ctx) {
   const restart = root.querySelector("#restart");
   if (restart) restart.addEventListener("click", onRestart);
 
+  const intro = root.querySelector("video.intro-film-player");
+  if (intro) {
+    try {
+      intro.load();
+    } catch {
+      /* ignore */
+    }
+  }
+
   return () => {
+    releaseVideos(root);
     cleanups.forEach((fn) => fn());
   };
 }

@@ -203,6 +203,13 @@ function onHelpKey(event) {
 
 function openHelp() {
   if (helpOpen()) return;
+  player.querySelectorAll("video").forEach((video) => {
+    try {
+      video.pause();
+    } catch {
+      /* ignore */
+    }
+  });
   lastFocus = document.activeElement;
   helpDialog.hidden = false;
   document.body.classList.add("modal-open");
@@ -228,7 +235,7 @@ function onArrow(event) {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   if (helpOpen()) return;
   const target = event.target;
-  if (target && (target.closest("input, textarea, select") || target.isContentEditable)) return;
+  if (target && (target.closest("input, textarea, select, video") || target.isContentEditable)) return;
   const button = document.getElementById(event.key === "ArrowRight" ? "next" : "prev");
   if (!button || button.disabled || button.closest("[hidden]")) return;
   event.preventDefault();

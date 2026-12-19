@@ -11,6 +11,11 @@ export default {
   accent: "#3a5278",
   accentDark: "#b7c7e6",
   icon,
+  video: {
+    src: "./videos/depresjon.mp4",
+    title: "Kort introfilm om tunge dager",
+    duration: "1 min",
+  },
   steps: [
     {
       id: "tungt",

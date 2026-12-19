@@ -13,7 +13,7 @@ Deretter `http://localhost:8765/ungdom/`.
 
 ## Legge til en modul
 
-Spilleren, oversikten og lagringen leser bare registeret. En ny modul er én fil, pluss én linje i registeret.
+Spilleren, oversikten og lagringen leser bare registeret. En ny modul er én fil, pluss én linje i registeret. En valgfri introfilm ligger i `ungdom/videos/` og pekes til med `video.src`.
 
 1. Lag `ungdom/modules/mitt-tema.js` med `export default { ... }`.
 2. Importer filen i `ungdom/js/registry.js` og legg objektet inn i `raw`.
@@ -30,6 +30,11 @@ export default {
   accent: "#3a5278",
   accentDark: "#b7c7e6",
   icon: "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><!-- ... --></svg>",
+  video: {
+    src: "./videos/soevn.mp4",
+    title: "Kort introfilm om søvn",
+    duration: "1 min"
+  },
   steps: [
     {
       id: "intro",
@@ -52,6 +57,8 @@ export default {
 ```
 
 `id` skal være unikt, små bokstaver, tall og bindestrek. Hvert steg trenger egen `id` og `title`. Ugyldige moduler blir hoppet over, så siden ikke knekker.
+
+`video` er valgfritt. `src` må være en relativ sti som `./videos/angst.mp4`. Filmen vises øverst på første steg. `title` er navnet for skjermleser, og `duration` vises i teksten «Se kort introfilm (1 min)». Bytt steg eller modul, så pauses filmen.
 
 ## Stegtyper
 
