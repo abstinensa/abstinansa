@@ -1,6 +1,6 @@
 {
-  "count": 64,
-  "date": "2026-12-18",
+  "count": 60,
+  "date": "2026-12-19",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -57,7 +57,7 @@
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=383913103",
       "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Kirkehaugsveien 2, Oslo",
@@ -142,7 +142,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-18T13:28:18+00:00",
+      "publisert": "2026-12-18T13:32:06+00:00",
       "soverom": 3,
       "soverom_til": 4,
       "status": "til_salgs",
@@ -499,8 +499,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": "2026-12-21T15:30:00.000Z",
-      "visning_i_dag": false
+      "visning": "2026-12-19T15:00:00.000Z",
+      "visning_i_dag": true
     },
     {
       "address": "Nordstrandveien 81, Oslo",
@@ -593,6 +593,53 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471417444",
+      "visning": null,
+      "visning_i_dag": false
+    },
+    {
+      "address": "Øverliveien 78, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/07/0/471/862/980_c7291eb6-1dc8-495f-8816-ae3cf5631281.jpg",
+      "bra": 130,
+      "bra_til": null,
+      "bydeler": [
+        "Søndre Nordstrand"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-12-19",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "471862980",
+      "kvm_pris": 51923,
+      "lat": 59.8342,
+      "lng": 10.8505,
+      "lokalomrade": "Klemetsrud",
+      "megler": "Nordvik Nordstrand",
+      "ny": true,
+      "omrade": "Klemetsrud · Søndre Nordstrand",
+      "overskrift": "Enebolig i enden av rekke | Fleks / Lang overtagelse | Plass til 3 biler | Naturnær beliggenhet | Nye Klemetsrud Skole",
+      "price_history": [
+        {
+          "date": "2026-12-19",
+          "prisantydning": 6750000,
+          "totalpris": 6919840
+        }
+      ],
+      "prisantydning": 6750000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-09-08T09:20:24+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 6919840,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471862980",
       "visning": null,
       "visning_i_dag": false
     },
@@ -889,58 +936,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Ellen Gleditsch' vei 110, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/0/475/189/340_e2cee451-2009-447b-88a4-e39c131a21d8.jpg",
-      "bra": 134,
-      "bra_til": null,
-      "bydeler": [
-        "Stovner"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 6790000,
-      "forrige_totalpris": 6961140,
-      "id": "475189340",
-      "kvm_pris": 50373,
-      "lat": 59.9664,
-      "lng": 10.9233,
-      "lokalomrade": "Vestli",
-      "megler": "Aktiv Gamle Oslo/Bjørvika",
-      "ny": false,
-      "omrade": "Vestli · Stovner",
-      "overskrift": "Innholdsrikt og flott rekkehus o/tre plan. Høy standard fra 2026. Solrike uteplasser og hage. Peis. Parkeringsplass.",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 6790000,
-          "totalpris": 6961140
-        },
-        {
-          "date": "2026-12-01",
-          "prisantydning": 6750000,
-          "totalpris": 6920140
-        }
-      ],
-      "prisantydning": 6750000,
-      "prisantydning_til": null,
-      "prisendring": -40000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-12-01T14:29:06+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6920140,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=475189340",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Martin Borrebekkens vei 7 D, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/9/vertical-2/14/0/476/412/580_59f992b4-51b5-447f-81ec-2b729b402440.jpg",
@@ -1191,105 +1186,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Thorleif Haugs vei 25, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/22/2/477/284/542_cd0166ef-b444-40be-b3d7-4a3ec61687cf.jpg",
-      "bra": 148,
-      "bra_til": null,
-      "bydeler": [
-        "Vinderen"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 4992,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 11800000,
-      "forrige_totalpris": 12096090,
-      "id": "477284542",
-      "kvm_pris": 78378,
-      "lat": 59.9709,
-      "lng": 10.6714,
-      "lokalomrade": "Voksenkollen",
-      "megler": "Sem & Johnsen",
-      "ny": false,
-      "omrade": "Voksenkollen · Vinderen",
-      "overskrift": "Meget pent og velholdt rekkehus. 4 sov og 3 bad. Hyggelig uteplasser m/2 terrasser og hage. 2 garasjeplasser m/lader",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 11800000,
-          "totalpris": 12096090
-        },
-        {
-          "date": "2026-10-24",
-          "prisantydning": 11600000,
-          "totalpris": 11891090
-        }
-      ],
-      "prisantydning": 11600000,
-      "prisantydning_til": null,
-      "prisendring": -200000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-11-22T11:52:12+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 11891090,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477284542",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Åslandhellinga 255, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/06/7/477/635/017_465d8ff1-29b6-45c3-a4cc-7a0a078b9903.jpg",
-      "bra": 138,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 6220,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "477635017",
-      "kvm_pris": 38406,
-      "lat": 59.8233,
-      "lng": 10.8408,
-      "lokalomrade": "Bjørndal",
-      "megler": "EiendomsMegler 1 Lambertseter",
-      "ny": false,
-      "omrade": "Bjørndal · Søndre Nordstrand",
-      "overskrift": "Innholdsrikt enderekkehus over 3 plan m/5 sov | Stor veranda langs tre sider | Flislagt bad fra 2024 | Garasjeplass",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 5300000,
-          "totalpris": 5559554
-        }
-      ],
-      "prisantydning": 5300000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-06T11:59:56+00:00",
-      "soverom": 5,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 5559554,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477635017",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "EIK Ullerntoppen, D2, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/477654870/74daff68-046d-4684-9438-d25d87ed4d6b",
@@ -1334,7 +1230,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477654870",
       "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "EIK Ullerntoppen, F4, Oslo",
@@ -1381,7 +1277,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477655509",
       "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Olaus Fjørtofts vei 27, Oslo",
@@ -1815,7 +1711,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-19T07:56:53+00:00",
+      "publisert": "2026-12-19T08:00:04+00:00",
       "soverom": 4,
       "soverom_til": null,
       "status": "til_salgs",
@@ -2411,53 +2307,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Inga Bjørnsons vei 99, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/13/0/480/904/990_bdb8b01f-4725-44c7-a844-64b2f5342e8a.jpg",
-      "bra": 141,
-      "bra_til": null,
-      "bydeler": [
-        "Stovner"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 5619,
-      "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "480904990",
-      "kvm_pris": 43901,
-      "lat": 59.96751,
-      "lng": 10.93295,
-      "lokalomrade": "Vestli",
-      "megler": "EIE eiendomsmegling Stovner",
-      "ny": false,
-      "omrade": "Vestli · Stovner",
-      "overskrift": "Familievennlig rekkehus med marka rett utenfor døren | 3 soverom, 2 bad og 2 stuer | 2 balkonger | Elbillader",
-      "price_history": [
-        {
-          "date": "2026-11-17",
-          "prisantydning": 6190000,
-          "totalpris": 6427844
-        }
-      ],
-      "prisantydning": 6190000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-14T21:20:41+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6427844,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480904990",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Abildsøveien 39 C, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/480917144/65df779e-c142-49cc-a7b7-e29d31957551",
@@ -2549,6 +2398,53 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481139080",
       "visning": "2026-12-19T11:00:00.000Z",
+      "visning_i_dag": true
+    },
+    {
+      "address": "Hagaløkka 8, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/481200793/88853324-5ad9-4c77-9a2f-a3572816b57c",
+      "bra": null,
+      "bra_til": null,
+      "bydeler": [
+        "Grorud"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-12-10",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "481200793",
+      "kvm_pris": null,
+      "lat": 59.9634,
+      "lng": 10.8856,
+      "lokalomrade": null,
+      "megler": "EiendomsMegler 1 Østlandet - avd. Nybygg",
+      "ny": false,
+      "omrade": "Grorud",
+      "overskrift": "Hagatunet på Grorud. Familievennlige rekkehus med lek på tunet og marka utenfor døren.",
+      "price_history": [
+        {
+          "date": "2026-12-10",
+          "prisantydning": null,
+          "totalpris": null
+        }
+      ],
+      "prisantydning": null,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-18T13:49:38+00:00",
+      "soverom": 5,
+      "soverom_til": null,
+      "status": "kommer_for_salg",
+      "totalpris": null,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/planned/ad.html?finnkode=481200793",
+      "visning": null,
       "visning_i_dag": false
     },
     {
@@ -2689,53 +2585,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481604139",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Økernveien 235 B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/03/8/481/655/508_65bd3043-f3be-4ee3-a322-f801f50fabdb.jpg",
-      "bra": 109,
-      "bra_til": null,
-      "bydeler": [
-        "Bjerke"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 2800,
-      "first_seen": "2026-12-05",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481655508",
-      "kvm_pris": 81560,
-      "lat": 59.94086,
-      "lng": 10.82141,
-      "lokalomrade": "Bjerke",
-      "megler": "PrivatMegleren Primera",
-      "ny": false,
-      "omrade": "Bjerke",
-      "overskrift": "Familievennlig rekkehus o/3 plan - Solrike uteplasser - 2 nyere bad og nyere kjøkken - 3 sov og 2 stuer - Barnevennlig!",
-      "price_history": [
-        {
-          "date": "2026-12-05",
-          "prisantydning": 8890000,
-          "totalpris": 9113340
-        }
-      ],
-      "prisantydning": 8890000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-05T09:03:23+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 9113340,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481655508",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2975,100 +2824,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Neptunveien 17C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/2/482/310/342_99c7e4d0-eddc-4a0a-ba68-c41d94f9ac4b.jpg",
-      "bra": 135,
-      "bra_til": null,
-      "bydeler": [
-        "Grefsen - Kjelsås"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 6532,
-      "first_seen": "2026-12-06",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482310342",
-      "kvm_pris": 88148,
-      "lat": 59.9611,
-      "lng": 10.7788,
-      "lokalomrade": "Kjelsås",
-      "megler": "DNB Eiendom AS",
-      "ny": false,
-      "omrade": "Kjelsås",
-      "overskrift": "Familievennlig rekkehus over tre plan - 3 soverom & 2 bad - Terrasse og hageparsell med gode solforhold- Peis",
-      "price_history": [
-        {
-          "date": "2026-12-06",
-          "prisantydning": 11900000,
-          "totalpris": 12462883
-        }
-      ],
-      "prisantydning": 11900000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-05T13:46:29+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 12462883,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482310342",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Snipp-Møllers vei 9, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/07/3/482/490/633_20f8e838-776b-4fba-85a8-103d7f355345.jpg",
-      "bra": 102,
-      "bra_til": null,
-      "bydeler": [
-        "Østensjø"
-      ],
-      "eierform": "Andel",
-      "felleskost": 8799,
-      "first_seen": "2026-12-08",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482490633",
-      "kvm_pris": 87255,
-      "lat": 59.8933,
-      "lng": 10.8553,
-      "lokalomrade": "Rekkehus på Oppsal",
-      "megler": "Nordvik Bygdøy Allé",
-      "ny": false,
-      "omrade": "Rekkehus på Oppsal · Østensjø",
-      "overskrift": "Tiltalende og usjenert familiebolig over 3 plan - Solrike uteplasser - Nyoppusset innvendig i 2020-2024 - Garasje",
-      "price_history": [
-        {
-          "date": "2026-12-08",
-          "prisantydning": 8900000,
-          "totalpris": 9787777
-        }
-      ],
-      "prisantydning": 8900000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-07T19:27:24+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 9787777,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482490633",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Asperudlia 40, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/11/2/482/704/062_b98c12c6-68c9-4348-9fbb-40e0105bfc3d.jpg",
@@ -3114,9 +2869,56 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482704062",
       "visning": "2026-12-20T11:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Fjellstuveien 11 B, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/483100287/06e8e8a2-0023-4c36-98c2-4a917f242a68",
+      "bra": 158,
+      "bra_til": null,
+      "bydeler": [
+        "Stovner"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-12-19",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483100287",
+      "kvm_pris": 48101,
+      "lat": 59.95186,
+      "lng": 10.93625,
+      "lokalomrade": "Gamle Stovner",
+      "megler": "PrivatMegleren Stensrud, Norheim & Partnere",
+      "ny": true,
+      "omrade": "Gamle Stovner · Stovner",
+      "overskrift": "Gamle Stover - Prosjektert familiebolig - God standard - Solrikt- Barnevennlig - Garasje",
+      "price_history": [
+        {
+          "date": "2026-12-19",
+          "prisantydning": 7600000,
+          "totalpris": 7626390
+        }
+      ],
+      "prisantydning": 7600000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-19T09:47:35+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 7626390,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=483100287",
+      "visning": null,
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-18T11:15:07.741063+01:00"
+  "updated_at": "2026-12-19T10:48:39.773789+01:00"
 }
