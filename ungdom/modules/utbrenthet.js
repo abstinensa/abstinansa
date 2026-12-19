@@ -11,6 +11,11 @@ export default {
   accent: "#9a5732",
   accentDark: "#f0b48a",
   icon,
+  video: {
+    src: "./videos/utbrenthet.mp4",
+    title: "Kort introfilm om et tomt batteri",
+    duration: "1 min",
+  },
   steps: [
     {
       id: "tomt",
