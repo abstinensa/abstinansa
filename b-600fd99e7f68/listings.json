@@ -1,6 +1,6 @@
 {
-  "count": 60,
-  "date": "2026-12-19",
+  "count": 56,
+  "date": "2026-12-20",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -56,8 +56,8 @@
       "totalpris_til": 14926932,
       "type": "prosjekt",
       "url": "https://www.finn.no/realestate/project/ad.html?finnkode=383913103",
-      "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Kirkehaugsveien 2, Oslo",
@@ -499,8 +499,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": "2026-12-19T15:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Nordstrandveien 81, Oslo",
@@ -1229,8 +1229,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477654870",
-      "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "EIK Ullerntoppen, F4, Oslo",
@@ -1276,58 +1276,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477655509",
-      "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": true
-    },
-    {
-      "address": "Olaus Fjørtofts vei 27, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/02/1/477/792/181_7d3d44d4-5539-40ee-8a5a-c4ae5bc18cfb.jpg",
-      "bra": 150,
-      "bra_til": null,
-      "bydeler": [
-        "Stovner"
-      ],
-      "eierform": "Andel",
-      "felleskost": 7636,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 6200000,
-      "forrige_totalpris": 6412448,
-      "id": "477792181",
-      "kvm_pris": 39933,
-      "lat": 59.95582,
-      "lng": 10.92476,
-      "lokalomrade": "Gamle Stovner",
-      "megler": "EIE eiendomsmegling Stovner",
-      "ny": false,
-      "omrade": "Gamle Stovner · Stovner",
-      "overskrift": "Sjeldent og utbygget enderekkehus med garasje | 4 soverom | Peis | Sørvestvendt uteplass | Attraktiv beliggenhet!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 6200000,
-          "totalpris": 6412448
-        },
-        {
-          "date": "2026-11-18",
-          "prisantydning": 5990000,
-          "totalpris": 6202448
-        }
-      ],
-      "prisantydning": 5990000,
-      "prisantydning_til": null,
-      "prisendring": -210000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-10-04T18:25:20+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 6202448,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477792181",
       "visning": null,
       "visning_i_dag": false
     },
@@ -1864,53 +1812,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Nordstrandveien 115G, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/24/9/479/903/059_e4afd341-959e-49d4-acc1-c8aa7b0dfbcf.jpg",
-      "bra": 84,
-      "bra_til": null,
-      "bydeler": [
-        "Nordstrand"
-      ],
-      "eierform": "Andel",
-      "felleskost": 5810,
-      "first_seen": "2026-11-01",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "479903059",
-      "kvm_pris": 77381,
-      "lat": 59.86173,
-      "lng": 10.82468,
-      "lokalomrade": "Nordstrand",
-      "megler": "Nordvik Nordstrand",
-      "ny": false,
-      "omrade": "Nordstrand",
-      "overskrift": "Tilbaketrukket og strøkent rekkehus med solrike terrasser | Pusset opp i 2024 | Garasjeplass med lader | Munkerud skole",
-      "price_history": [
-        {
-          "date": "2026-11-01",
-          "prisantydning": 6500000,
-          "totalpris": 6624316
-        }
-      ],
-      "prisantydning": 6500000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-01T08:16:16+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 6624316,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=479903059",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Jacobine Ryes vei 20, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/06/8/480/378/118_6cf044c5-3d22-4ec3-b851-6ac270dadc89.png",
@@ -2397,8 +2298,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=481139080",
-      "visning": "2026-12-19T11:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Hagaløkka 8, Oslo",
@@ -2491,53 +2392,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481262790",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Trygve Nilsens vei 28C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/02/2/481/388/312_5207c511-51db-4aa3-bb2c-8ef4454adc52.jpg",
-      "bra": 86,
-      "bra_til": null,
-      "bydeler": [
-        "Furuset"
-      ],
-      "eierform": "Andel",
-      "felleskost": 7386,
-      "first_seen": "2026-11-22",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481388312",
-      "kvm_pris": 48256,
-      "lat": 59.9372,
-      "lng": 10.9024,
-      "lokalomrade": "Ellingsrud Vest",
-      "megler": "DNB Eiendom AS",
-      "ny": false,
-      "omrade": "Ellingsrud Vest · Furuset",
-      "overskrift": "Lys og pen rekkehusleil. over to plan m/ skjermet beliggenhet | Vestvendt uteplass | Ildsted | Garasjeplass | Markanært",
-      "price_history": [
-        {
-          "date": "2026-11-22",
-          "prisantydning": 4150000,
-          "totalpris": 4758114
-        }
-      ],
-      "prisantydning": 4150000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-20T17:32:22+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 4758114,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481388312",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2777,53 +2631,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Griniveien 18B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/482291797/48ac84a9-5473-43e6-a725-e90e9e60eede",
-      "bra": 131,
-      "bra_til": null,
-      "bydeler": [
-        "Røa"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-12-05",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482291797",
-      "kvm_pris": 81298,
-      "lat": 59.94843,
-      "lng": 10.64084,
-      "lokalomrade": "Røa",
-      "megler": "PrivatMegleren Allé",
-      "ny": false,
-      "omrade": "Røa",
-      "overskrift": "Solrike omgivelser",
-      "price_history": [
-        {
-          "date": "2026-12-05",
-          "prisantydning": 10650000,
-          "totalpris": 10744840
-        }
-      ],
-      "prisantydning": 10650000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-04T14:15:25+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 10744840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=482291797",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Asperudlia 40, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/11/2/482/704/062_b98c12c6-68c9-4348-9fbb-40e0105bfc3d.jpg",
@@ -2843,7 +2650,7 @@
       "lng": 10.79831,
       "lokalomrade": "Asperud / Holmlia",
       "megler": "EIE eiendomsmegling Ensjø",
-      "ny": true,
+      "ny": false,
       "omrade": "Asperud / Holmlia · Søndre Nordstrand",
       "overskrift": "Oppussingsobjekt med stort potensial! Familievennlig enderekkehus med 4 soverom, separat kjøkken, vaskerom og 2 hager",
       "price_history": [
@@ -2868,7 +2675,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482704062",
       "visning": "2026-12-20T11:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Fjellstuveien 11 B, Oslo",
@@ -2920,5 +2727,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-19T10:48:39.773789+01:00"
+  "updated_at": "2026-12-20T10:52:10.775911+01:00"
 }
