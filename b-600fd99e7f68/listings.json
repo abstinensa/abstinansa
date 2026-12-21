@@ -1,6 +1,6 @@
 {
-  "count": 56,
-  "date": "2026-12-20",
+  "count": 52,
+  "date": "2026-12-21",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -300,53 +300,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Høgdaveien 42C, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/5/vertical-2/15/7/461/546/147_d18d4397-a632-41e2-8cbe-dfe4e764bfca.jpg",
-      "bra": 124,
-      "bra_til": null,
-      "bydeler": [
-        "Manglerud"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "461546147",
-      "kvm_pris": 64113,
-      "lat": 59.8855,
-      "lng": 10.8155,
-      "lokalomrade": "Abildsø/Manglerud",
-      "megler": "Aktiv Østensjø/Lambertseter",
-      "ny": false,
-      "omrade": "Abildsø/Manglerud · Manglerud",
-      "overskrift": "Selveiet rekkehus med nydelig utsikt mot Abildsø Gård | Parkering på egen tomt | 42 m² terrasse | Svært god beliggenhet",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 7950000,
-          "totalpris": 8150140
-        }
-      ],
-      "prisantydning": 7950000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-06-29T11:10:00+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 8150140,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=461546147",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Jordstjerneveien 58, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/17/7/462/595/507_72a1a72c-6059-4e28-95ac-a2d57b179e8b.jpg",
@@ -538,7 +491,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-21T08:08:33+00:00",
+      "publisert": "2026-12-21T08:12:03+00:00",
       "soverom": 3,
       "soverom_til": 5,
       "status": "til_salgs",
@@ -1276,53 +1229,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=477655509",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Rådyrveien 10B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/17/3/477/827/393_7e07da32-9ecd-4498-b3c8-e7cc2478d5a5.jpg",
-      "bra": 88,
-      "bra_til": null,
-      "bydeler": [
-        "Bjerke"
-      ],
-      "eierform": "Andel",
-      "felleskost": 4970,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "477827393",
-      "kvm_pris": 66932,
-      "lat": 59.94517,
-      "lng": 10.85289,
-      "lokalomrade": "Veitvet Hageby",
-      "megler": "PrivatMegleren Primera",
-      "ny": false,
-      "omrade": "Veitvet Hageby · Bjerke",
-      "overskrift": "Flott, arealeffektivt og barnevennlig rekkehus med sol hele dagen - P-plass - To nyere bad og kjøkken - Bør sees!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 5890000,
-          "totalpris": 6206409
-        }
-      ],
-      "prisantydning": 5890000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-17T19:33:26+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6206409,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=477827393",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2443,100 +2349,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Lyseskrenten 6, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/28/1/481/740/881_51bb789d-2c85-434f-8d1d-00c50ed734ea.jpg",
-      "bra": 112,
-      "bra_til": null,
-      "bydeler": [
-        "Ullern"
-      ],
-      "eierform": "Andel",
-      "felleskost": 5968,
-      "first_seen": "2026-11-29",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481740881",
-      "kvm_pris": 96786,
-      "lat": 59.9275,
-      "lng": 10.6295,
-      "lokalomrade": "Ullern",
-      "megler": "DNB Eiendom AS",
-      "ny": false,
-      "omrade": "Ullern",
-      "overskrift": "Familiedrøm på Ullern - sørvendt hage og balkong - 3 sov, 2 bad, kjellerstue og badstue - Lysejordet skolekrets.",
-      "price_history": [
-        {
-          "date": "2026-11-29",
-          "prisantydning": 10840000,
-          "totalpris": 10986945
-        }
-      ],
-      "prisantydning": 10840000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-28T14:32:05+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 10986945,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481740881",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Ammerudgrenda 229, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/26/2/481/800/302_759b9ba6-32e1-44d2-b4a7-0f4e5cf1b919.jpg",
-      "bra": 118,
-      "bra_til": null,
-      "bydeler": [
-        "Grorud"
-      ],
-      "eierform": "Andel",
-      "felleskost": 5164,
-      "first_seen": "2026-11-26",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "481800302",
-      "kvm_pris": 58475,
-      "lat": 59.96717,
-      "lng": 10.87716,
-      "lokalomrade": "Atriumhus på Ammerud",
-      "megler": "OBOS Eiendomsmeglere - Kalbakken",
-      "ny": false,
-      "omrade": "Atriumhus på Ammerud · Grorud",
-      "overskrift": "Arkitekttegnet atriumhus over 2 plan. Skjermet og barnevennlig beliggenhet. Garasje og p-plass. Rett ved Lillomarka.",
-      "price_history": [
-        {
-          "date": "2026-11-26",
-          "prisantydning": 6900000,
-          "totalpris": 6954634
-        }
-      ],
-      "prisantydning": 6900000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-26T11:55:22+00:00",
-      "soverom": 2,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6954634,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481800302",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Bygdøyveien 21B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/6/482/051/856_2dc48637-2047-483e-b816-63a016ced0f6.jpg",
@@ -2674,7 +2486,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482704062",
-      "visning": "2026-12-20T11:00:00.000Z",
+      "visning": "2026-12-21T16:30:00.000Z",
       "visning_i_dag": true
     },
     {
@@ -2699,7 +2511,7 @@
       "megler": "PrivatMegleren Stensrud, Norheim & Partnere",
       "ny": true,
       "omrade": "Gamle Stovner · Stovner",
-      "overskrift": "Gamle Stover - Prosjektert familiebolig - God standard - Solrikt- Barnevennlig - Garasje",
+      "overskrift": "Gamle Stovner - Prosjektert familiebolig - God standard - Solrikt- Barnevennlig - Garasje",
       "price_history": [
         {
           "date": "2026-12-19",
@@ -2727,5 +2539,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-20T10:52:10.775911+01:00"
+  "updated_at": "2026-12-21T12:26:43.336946+01:00"
 }
