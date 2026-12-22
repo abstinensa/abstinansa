@@ -14,14 +14,21 @@
   var bestValue = document.getElementById("bestValue");
   var scoreLabel = document.getElementById("scoreLabel");
   var progressLabel = document.getElementById("progressLabel");
+  var bestLabel = document.getElementById("bestLabel");
   var overlayTitle = document.getElementById("overlayTitle");
   var overlayLead = document.getElementById("overlayLead");
   var overlayBest = document.getElementById("overlayBest");
+  var overlayKicker = document.getElementById("overlayKicker");
   var rankBadge = document.getElementById("rankBadge");
+  var heroName = document.getElementById("heroName");
   var powerWrap = document.getElementById("powerWrap");
   var powerLabel = document.getElementById("powerLabel");
   var powerMeter = document.getElementById("powerMeter");
   var powerPips = powerMeter.querySelectorAll("i");
+  var startPrimary = document.getElementById("startPrimary");
+  var startSecondary = document.getElementById("startSecondary");
+  var startTertiary = document.getElementById("startTertiary");
+  var startQuaternary = document.getElementById("startQuaternary");
 
   var W = 390;
   var H = 640;
@@ -35,13 +42,17 @@
   var state = {
     phase: "menu",
     mode: "five",
+    family: "shooter",
+    role: "shooter",
     goals: 0,
     kicks: 0,
     streak: 0,
+    saves: 0,
     charge: 0,
     superReady: false,
     lastResult: "",
     lastComment: "",
+    lastSaveKind: "",
     rank: "Gateløve",
     overlay: true,
     shake: 0,
@@ -52,40 +63,62 @@
     resultTimer: 0,
     celebrate: 0,
     emotion: "ready",
-    keeperMood: "idle"
+    keeperMood: "idle",
+    tellTimer: 0,
+    flashTimer: 0,
+    runup: 0,
+    diveHint: null
+  };
+
+  var shootout = {
+    round: 1,
+    sudden: false,
+    you: 0,
+    them: 0,
+    yourKicks: 0,
+    theirKicks: 0,
+    turn: "you"
   };
 
   var layout = {};
   var ball = {};
   var keeper = {};
   var yamal = { pose: "idle", t: 0, kick: 0 };
+  var rival = { pose: "idle", t: 0, kick: 0, lean: 0, plant: 0, look: 0 };
+  var pendingShot = null;
   var net = [];
   var particles = [];
   var trail = [];
   var crowd = [];
   var aim = { active: false, x0: 0, y0: 0, x1: 0, y1: 0, pointerId: null };
-  var test = { keeper: null };
+  var diveAim = { active: false, x0: 0, y0: 0, x1: 0, y1: 0, pointerId: null };
+  var test = { keeper: null, shot: null, freezeTell: false };
 
   var RANKS = [
     { min: 0, name: "Gateløve" },
     { min: 3, name: "Talent" },
     { min: 6, name: "Stjerneskudd" },
-    { min: 10, name: "Foppi-legende" }
+    { min: 10, name: "Foppi-legende" },
+    { min: 16, name: "Keeperhelt" }
   ];
 
   function loadStore() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { bestFive: 0, bestStreak: 0, muted: false, rankGoals: 0 };
+      if (!raw) {
+        return { bestFive: 0, bestStreak: 0, bestKeeper: 0, bestShootout: 0, muted: false, rankGoals: 0 };
+      }
       var data = JSON.parse(raw);
       return {
         bestFive: data.bestFive | 0,
         bestStreak: data.bestStreak | 0,
+        bestKeeper: data.bestKeeper | 0,
+        bestShootout: data.bestShootout | 0,
         muted: !!data.muted,
         rankGoals: data.rankGoals | 0
       };
     } catch (e) {
-      return { bestFive: 0, bestStreak: 0, muted: false, rankGoals: 0 };
+      return { bestFive: 0, bestStreak: 0, bestKeeper: 0, bestShootout: 0, muted: false, rankGoals: 0 };
     }
   }
 
@@ -105,6 +138,7 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+  function sign(v) { return v < 0 ? -1 : 1; }
 
   function unlockAudio() {
     if (audio.unlocked) return;
@@ -132,7 +166,7 @@
     o.stop(t0 + dur + 0.02);
   }
 
-  function noiseBurst(dur, gain) {
+  function noiseBurst(dur, gain, freq) {
     if (audio.muted || !audio.ctx) return;
     var n = audio.ctx.createBuffer(1, audio.ctx.sampleRate * dur, audio.ctx.sampleRate);
     var d = n.getChannelData(0);
@@ -141,7 +175,7 @@
     var g = audio.ctx.createGain();
     var f = audio.ctx.createBiquadFilter();
     f.type = "bandpass";
-    f.frequency.value = 900;
+    f.frequency.value = freq || 900;
     src.buffer = n;
     g.gain.value = gain || 0.05;
     src.connect(f);
@@ -154,7 +188,11 @@
     kick: function () { tone(140, 0.12, "triangle", 0.1, 70); noiseBurst(0.08, 0.04); },
     whoosh: function () { tone(420, 0.18, "sawtooth", 0.03, 180); },
     net: function () { noiseBurst(0.16, 0.07); tone(220, 0.2, "sine", 0.05, 90); },
-    save: function () { tone(180, 0.16, "square", 0.05, 90); noiseBurst(0.1, 0.05); },
+    save: function () { tone(180, 0.16, "square", 0.05, 90); noiseBurst(0.1, 0.05, 700); },
+    glove: function () { noiseBurst(0.09, 0.08, 1400); tone(260, 0.1, "triangle", 0.06, 120); },
+    fingertip: function () { tone(880, 0.12, "sine", 0.05, 420); noiseBurst(0.12, 0.05, 1800); },
+    dive: function () { tone(240, 0.16, "sawtooth", 0.035, 90); noiseBurst(0.1, 0.03, 500); },
+    tell: function () { tone(640, 0.07, "sine", 0.03); },
     miss: function () { tone(160, 0.22, "sine", 0.05, 80); },
     cheer: function () { noiseBurst(0.45, 0.06); tone(520, 0.25, "triangle", 0.05, 780); tone(660, 0.3, "sine", 0.04); },
     super: function () { tone(320, 0.2, "sawtooth", 0.05, 880); tone(640, 0.28, "triangle", 0.05, 1200); },
@@ -189,6 +227,7 @@
     };
     layout.spot = { x: W * 0.5, y: H * 0.78 };
     layout.yamal = { x: W * 0.38, y: H * 0.8 };
+    layout.rival = { x: W * 0.58, y: H * 0.8 };
     layout.ground = H * 0.9;
   }
 
@@ -252,9 +291,13 @@
       dir: 0,
       high: false,
       reacting: false,
+      committed: false,
       delay: 0,
-      reach: g.w * 0.18,
-      scale: Math.max(1.55, g.h / 78)
+      diveSpeed: 6.2,
+      reach: g.w * 0.22,
+      stretch: 0,
+      scale: Math.max(1.62, g.h / 74),
+      player: state.role === "keeper"
     };
   }
 
@@ -320,15 +363,27 @@
   }
 
   function difficulty() {
-    if (state.mode === "five") return clamp(state.kicks / 5, 0, 1);
-    return clamp(state.streak / 9, 0, 1);
+    if (state.mode === "five") return clamp(state.kicks / 4, 0, 1);
+    if (state.mode === "endless") return clamp(state.streak / 8, 0, 1);
+    if (state.mode === "keeper") return clamp(state.saves / 7, 0, 1);
+    if (state.mode === "shootout") {
+      var step = shootout.sudden ? 5 + shootout.round : shootout.round;
+      return clamp((step - 1) / 5, 0.18, 1);
+    }
+    return 0;
+  }
+
+  function familyFor(mode) {
+    if (mode === "keeper") return "keeper";
+    if (mode === "shootout") return "shootout";
+    return "shooter";
   }
 
   function showBanner(text, kind) {
     bannerEl.hidden = false;
     bannerEl.textContent = text;
     bannerEl.className = "banner " + (kind || "");
-    state.bannerTimer = 1.35;
+    state.bannerTimer = 1.4;
     state.lastComment = text;
   }
 
@@ -336,13 +391,42 @@
     bannerEl.hidden = true;
   }
 
+  function currentBest() {
+    if (state.mode === "keeper") return store.bestKeeper;
+    if (state.mode === "shootout") return store.bestShootout;
+    if (state.mode === "endless") return store.bestStreak;
+    return store.bestFive;
+  }
+
   function updateHud() {
-    var five = state.mode === "five";
-    scoreLabel.textContent = five ? "Mål" : "Serie";
-    progressLabel.textContent = five ? "Skudd" : "Nivå";
-    scoreValue.textContent = String(five ? state.goals : state.streak);
-    progressValue.textContent = five ? state.kicks + "/5" : String(1 + Math.floor(state.streak / 3));
-    bestValue.textContent = String(five ? store.bestFive : store.bestStreak);
+    var shooterFive = state.mode === "five";
+    var endless = state.mode === "endless";
+    var keeperMode = state.mode === "keeper";
+    var so = state.mode === "shootout";
+
+    if (so) {
+      scoreLabel.textContent = "Du";
+      progressLabel.textContent = shootout.sudden ? "Sudden" : "Runde";
+      bestLabel.textContent = "De";
+      scoreValue.textContent = String(shootout.you);
+      progressValue.textContent = shootout.sudden ? "SD" : shootout.round + "/5";
+      bestValue.textContent = String(shootout.them);
+    } else if (keeperMode) {
+      scoreLabel.textContent = "Redninger";
+      progressLabel.textContent = "Nivå";
+      bestLabel.textContent = "Rekord";
+      scoreValue.textContent = String(state.saves);
+      progressValue.textContent = String(1 + Math.floor(state.saves / 3));
+      bestValue.textContent = String(store.bestKeeper);
+    } else {
+      scoreLabel.textContent = shooterFive ? "Mål" : "Serie";
+      progressLabel.textContent = shooterFive ? "Skudd" : "Nivå";
+      bestLabel.textContent = "Rekord";
+      scoreValue.textContent = String(shooterFive ? state.goals : state.streak);
+      progressValue.textContent = shooterFive ? state.kicks + "/5" : String(1 + Math.floor(state.streak / 3));
+      bestValue.textContent = String(shooterFive ? store.bestFive : store.bestStreak);
+    }
+
     state.rank = rankFor(store.rankGoals);
     rankBadge.textContent = state.rank;
     powerMeter.setAttribute("aria-valuenow", String(state.charge));
@@ -350,30 +434,82 @@
       powerPips[i].className = i < state.charge ? "on" : "";
     }
     powerWrap.classList.toggle("ready", state.superReady);
+    powerWrap.hidden = state.role !== "shooter";
     powerLabel.textContent = state.superReady ? "GULL-FINTE KLAR!" : (state.charge ? state.charge + "/3 mål" : "Lad opp med mål!");
-    overlayBest.textContent = "Rekord 5 skudd: " + store.bestFive + "  ·  Serie: " + store.bestStreak + "  ·  " + state.rank;
+
+    if (state.role === "keeper") heroName.innerHTML = "Keeperen <span>#1</span>";
+    else heroName.innerHTML = "Lamine Yamal <span>#19</span>";
+
+    overlayBest.textContent =
+      "5 skudd: " + store.bestFive +
+      "  ·  Serie: " + store.bestStreak +
+      "  ·  Keeper: " + store.bestKeeper +
+      "  ·  Konk: " + store.bestShootout;
+    setModeButtons();
   }
 
   function setModeButtons() {
     var buttons = document.querySelectorAll(".mode");
     for (var i = 0; i < buttons.length; i++) {
-      var on = buttons[i].getAttribute("data-mode") === state.mode;
+      var on = buttons[i].getAttribute("data-mode") === state.family;
       buttons[i].classList.toggle("is-on", on);
       buttons[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+  }
+
+  function syncOverlayActions() {
+    startPrimary.hidden = false;
+    startSecondary.hidden = false;
+    startTertiary.hidden = false;
+    startQuaternary.hidden = false;
+    startPrimary.textContent = "Spill 5 skudd";
+    startSecondary.textContent = "Endeløs serie";
+    startTertiary.textContent = "Keepermodus";
+    startQuaternary.textContent = "Straffekonk";
+    startPrimary.className = "play";
+    startSecondary.className = "play ghost";
+    startTertiary.className = "play ghost";
+    startQuaternary.className = "play ghost";
+    if (state.family === "keeper") {
+      startTertiary.className = "play";
+      startPrimary.className = "play ghost";
+    } else if (state.family === "shootout") {
+      startQuaternary.className = "play";
+      startPrimary.className = "play ghost";
+    } else if (state.mode === "endless") {
+      startSecondary.className = "play";
+      startPrimary.className = "play ghost";
     }
   }
 
   function showOverlay(kind) {
     overlay.hidden = false;
     state.overlay = true;
+    syncOverlayActions();
     if (kind === "end") {
-      overlayTitle.textContent = state.mode === "five" ? state.goals + " mål!" : "Serie: " + state.streak;
-      overlayLead.textContent = state.mode === "five"
-        ? (state.goals >= 5 ? "Full pott! Foppi-legende i kveld!" : "Sterkt kjempet! En runde til?")
-        : (state.streak >= 6 ? "For en serie! Keeperen svetter!" : "GI ALDRI OPP! Prøv en gang til.");
+      if (state.mode === "five") {
+        overlayKicker.textContent = "Lamine Yamal #19";
+        overlayTitle.textContent = state.goals + " mål!";
+        overlayLead.textContent = state.goals >= 5 ? "Full pott! Foppi-legende i kveld!" : "Sterkt kjempet! En runde til?";
+      } else if (state.mode === "endless") {
+        overlayKicker.textContent = "Lamine Yamal #19";
+        overlayTitle.textContent = "Serie: " + state.streak;
+        overlayLead.textContent = state.streak >= 6 ? "For en serie! Keeperen svetter!" : "GI ALDRI OPP! Prøv en gang til.";
+      } else if (state.mode === "keeper") {
+        overlayKicker.textContent = "Keeper #1";
+        overlayTitle.textContent = state.saves + " redninger!";
+        overlayLead.textContent = state.saves >= 6 ? "Du stengte buret! For en keeper!" : "Godt kjempet i mål! En runde til?";
+      } else {
+        overlayKicker.textContent = "Straffekonk";
+        overlayTitle.textContent = shootout.you + "–" + shootout.them;
+        overlayLead.textContent = shootout.you > shootout.them
+          ? "Seier! Du tok både skudd og redninger!"
+          : "Tøft oppgjør. Ta revansj i neste konk!";
+      }
     } else {
+      overlayKicker.textContent = "Lamine Yamal #19";
       overlayTitle.textContent = "FOPPI";
-      overlayLead.textContent = "Sveip mot mål med fingeren. Jo lenger sveip, jo hardere skudd. Tre mål på rad gir gull-finten!";
+      overlayLead.textContent = "Skyt som Yamal, stå i mål selv, eller spill straffekonk. Sveip, sikt og kast deg!";
     }
     updateHud();
   }
@@ -386,33 +522,64 @@
   function startMode(mode) {
     unlockAudio();
     sfx.ui();
-    state.mode = mode === "endless" ? "endless" : "five";
-    state.phase = "aim";
+    if (mode === "shooter") mode = "five";
+    if (mode === "endless") state.mode = "endless";
+    else if (mode === "keeper") state.mode = "keeper";
+    else if (mode === "shootout") state.mode = "shootout";
+    else state.mode = "five";
+    state.family = familyFor(state.mode);
     state.goals = 0;
     state.kicks = 0;
     state.streak = 0;
+    state.saves = 0;
     state.charge = 0;
     state.superReady = false;
     state.lastResult = "";
+    state.lastSaveKind = "";
     state.emotion = "ready";
     state.celebrate = 0;
     state.wind = 0;
     state.bonus = null;
     yamal.pose = "idle";
+    rival.pose = "idle";
+    shootout.round = 1;
+    shootout.sudden = false;
+    shootout.you = 0;
+    shootout.them = 0;
+    shootout.yourKicks = 0;
+    shootout.theirKicks = 0;
+    shootout.turn = "you";
     hideOverlay();
     hideBanner();
-    setModeButtons();
+    if (state.mode === "keeper" || (state.mode === "shootout" && shootout.turn === "them")) {
+      beginKeeperTurn();
+    } else {
+      beginShooterTurn();
+    }
+    updateHud();
+  }
+
+  function beginShooterTurn() {
+    state.role = "shooter";
     prepareKick();
     hintEl.textContent = "Sveip fra ballen mot mål — du klarer det!";
-    updateHud();
+  }
+
+  function beginKeeperTurn() {
+    state.role = "keeper";
+    prepareDefend();
   }
 
   function prepareKick() {
     resetBall();
     resetKeeper();
+    keeper.player = false;
     aim.active = false;
+    diveAim.active = false;
+    pendingShot = null;
     state.phase = "aim";
     state.emotion = "ready";
+    state.diveHint = null;
     yamal.pose = "idle";
     yamal.kick = 0;
     var d = difficulty();
@@ -430,6 +597,68 @@
     if (state.superReady) hintEl.textContent = "Gull-finten er klar! Sveip hardt mot krysset!";
     else if (state.wind) hintEl.textContent = state.wind > 0 ? "Vinden blåser mot høyre!" : "Vinden blåser mot venstre!";
     else hintEl.textContent = "Sveip fra ballen mot mål — du klarer det!";
+  }
+
+  function planRivalShot() {
+    var d = difficulty();
+    var shot;
+    if (test.shot) {
+      shot = {
+        aimX: clamp(test.shot.aimX, -1.05, 1.05),
+        aimY: clamp(test.shot.aimY, 0.18, 0.96),
+        power: clamp(test.shot.power == null ? 0.78 : test.shot.power, 0.4, 1),
+        curve: test.shot.curve || -0.12,
+        super: false,
+        feint: false
+      };
+    } else {
+      var corners = [-0.86, -0.62, 0.62, 0.86];
+      var aimX = Math.random() < lerp(0.28, 0.12, d) ? rand(-0.22, 0.22) : pick(corners) + rand(-0.08, 0.08);
+      var aimY = Math.random() < 0.48 ? rand(0.62, 0.92) : rand(0.22, 0.48);
+      var feint = d > 0.42 && Math.random() < lerp(0.08, 0.22, d);
+      shot = {
+        aimX: clamp(aimX, -1.02, 1.02),
+        aimY: aimY,
+        power: lerp(0.58, 0.9, d) + rand(-0.04, 0.04),
+        curve: rand(-0.22, 0.08),
+        super: false,
+        feint: feint
+      };
+    }
+    var tellX = shot.feint ? -sign(shot.aimX || 1) * Math.abs(shot.aimX || 0.7) : shot.aimX;
+    pendingShot = shot;
+    pendingShot.tellX = tellX;
+    pendingShot.tellY = shot.aimY;
+    rival.lean = tellX;
+    rival.plant = tellX;
+    rival.look = tellX;
+    rival.pose = "runup";
+    rival.kick = 0;
+  }
+
+  function prepareDefend() {
+    resetBall();
+    resetKeeper();
+    keeper.player = true;
+    aim.active = false;
+    diveAim.active = false;
+    state.bonus = null;
+    state.wind = 0;
+    state.emotion = "ready";
+    state.diveHint = null;
+    yamal.pose = "idle";
+    planRivalShot();
+    var d = difficulty();
+    state.tellTimer = test.freezeTell ? 99 : lerp(1.45, 0.95, d);
+    state.flashTimer = lerp(0.7, 0.42, d);
+    state.runup = 0;
+    state.phase = "tell";
+    hintEl.textContent = pendingShot.tellX < -0.25
+      ? "Han lener mot venstre! Sveip eller trykk dit."
+      : pendingShot.tellX > 0.25
+        ? "Han lener mot høyre! Sveip eller trykk dit."
+        : "Han sikter midt i mål. Hold deg klar!";
+    sfx.tell();
   }
 
   function shotFromAim() {
@@ -463,15 +692,14 @@
     };
   }
 
-  function takeShot(shot) {
-    if (!shot || state.phase !== "aim") return;
-    unlockAudio();
+  function launchBall(shot) {
     var target = targetPoint(shot);
     ball.flying = true;
     ball.super = !!shot.super;
     ball.curve = shot.curve;
     ball.trailHue = shot.super ? "#f0c14b" : "#f7f3ea";
-    var flight = lerp(0.72, 0.42, shot.power);
+    var flight = lerp(0.74, 0.4, shot.power);
+    if (state.role === "keeper") flight = lerp(0.7, 0.46, shot.power);
     ball.tx = target.x;
     ball.ty = target.y;
     ball.sx = ball.x;
@@ -482,6 +710,12 @@
     ball.aimX = shot.aimX;
     ball.aimY = shot.aimY;
     state.phase = "flight";
+  }
+
+  function takeShot(shot) {
+    if (!shot || state.phase !== "aim" || state.role !== "shooter") return;
+    unlockAudio();
+    launchBall(shot);
     yamal.pose = "kick";
     yamal.kick = 0;
     sfx.kick();
@@ -495,61 +729,101 @@
     updateHud();
   }
 
+  function fireRivalShot() {
+    if (!pendingShot || state.phase !== "tell") return;
+    var shot = pendingShot;
+    launchBall(shot);
+    rival.pose = "kick";
+    rival.kick = 0;
+    sfx.kick();
+    sfx.whoosh();
+    if (!keeper.committed) {
+      hintEl.textContent = "Kast deg! Sveip mot ballen!";
+    }
+  }
+
   function planKeeper(shot) {
     var g = layout.goal;
     var d = difficulty();
     keeper.reacting = false;
-    keeper.delay = lerp(0.38, 0.18, d);
-    if (shot.super) keeper.delay += 0.08;
-    var readChance = lerp(0.16, 0.68, d);
+    keeper.committed = false;
+    keeper.delay = lerp(0.24, 0.1, d);
+    keeper.diveSpeed = lerp(5.6, 8.1, d);
+    keeper.stretch = 0;
+    if (shot.super) keeper.delay += 0.14;
+
+    var readChance = lerp(0.4, 0.86, d);
+    var powerRead = shot.power > 0.82 ? 0.08 : 0;
     var guessX;
+    var guessHigh = shot.aimY > 0.55;
+
     if (test.keeper === "stay") {
       guessX = 0;
+      guessHigh = false;
     } else if (test.keeper === "left") {
       guessX = -0.9;
     } else if (test.keeper === "right") {
       guessX = 0.9;
+    } else if (shot.super) {
+      guessX = -sign(shot.aimX || 1) * rand(0.72, 0.98);
+      guessHigh = !guessHigh && Math.random() < 0.55;
+      readChance = 0.18;
     } else if (Math.random() < readChance) {
-      guessX = shot.aimX + rand(-0.18, 0.18) * (1.1 - d);
+      var err = lerp(0.22, 0.08, d) * (1.05 - powerRead);
+      guessX = shot.aimX + rand(-err, err);
+      if (Math.random() > lerp(0.55, 0.88, d)) guessHigh = !guessHigh;
     } else {
-      guessX = pick([-0.85, -0.4, 0, 0.4, 0.85]);
+      guessX = pick([-0.9, -0.5, 0, 0.5, 0.9]);
+      guessHigh = Math.random() < 0.5;
     }
-    keeper.tx = g.x + g.w / 2 + clamp(guessX, -1.05, 1.05) * (g.w * 0.42);
-    keeper.high = shot.aimY > 0.58 && Math.random() < lerp(0.35, 0.75, d);
-    keeper.ty = keeper.high ? g.y + g.h * 0.38 : g.y + g.h * 0.74;
-    keeper.dir = keeper.tx < g.x + g.w / 2 ? -1 : 1;
-    keeper.reach = g.w * lerp(0.13, 0.19, d) * (shot.power > 0.85 ? 0.86 : 1) * (shot.super ? 0.72 : 1);
+
+    var shade = 0;
+    if (!shot.super && state.kicks + state.streak > 0) {
+      shade = clamp((shot.aimX || 0) * lerp(0.04, 0.12, d), -0.12, 0.12);
+    }
+    keeper.tx = clamp(g.x + g.w / 2 + clamp(guessX + shade, -1.05, 1.05) * (g.w * 0.4), g.x + 24, g.x + g.w - 24);
+    keeper.high = guessHigh;
+    keeper.ty = keeper.high ? g.y + g.h * 0.32 : g.y + g.h * 0.76;
+    keeper.dir = keeper.tx < g.x + g.w / 2 - 4 ? -1 : keeper.tx > g.x + g.w / 2 + 4 ? 1 : 0;
+    var reach = g.w * lerp(0.2, 0.275, d);
+    if (shot.power > 0.88) reach *= 0.9;
+    if (shot.super) reach *= 0.62;
+    if (Math.abs(shot.aimX) > 0.78 && shot.aimY > 0.7) reach *= 0.86;
+    keeper.reach = reach;
   }
 
-  function resolveShot() {
+  function glovePoint() {
+    var reach = keeper.reach * (0.55 + keeper.dive * 0.7);
+    return {
+      x: keeper.x + keeper.dir * keeper.dive * reach * 0.72,
+      y: keeper.y - keeper.dive * (keeper.high ? 22 : 6) * (keeper.scale / 1.6)
+    };
+  }
+
+  function keeperDistance(x, y) {
+    var glove = glovePoint();
+    var body = Math.sqrt((x - keeper.x) * (x - keeper.x) + (y - keeper.y) * (y - keeper.y));
+    var hands = Math.sqrt((x - glove.x) * (x - glove.x) + (y - glove.y) * (y - glove.y));
+    return Math.min(body, hands);
+  }
+
+  function classifySave(x, y, inX, inY) {
     var g = layout.goal;
-    var x = ball.x;
-    var y = ball.y;
-    var inX = x > g.x + 4 && x < g.x + g.w - 4;
-    var inY = y > g.y + 2 && y < g.y + g.h + 2;
-    var post = Math.abs(x - g.x) < 8 || Math.abs(x - (g.x + g.w)) < 8;
-    var bar = Math.abs(y - g.y) < 8 && x > g.x && x < g.x + g.w;
-    var dx = x - keeper.x;
-    var dy = y - keeper.y;
-    var dist = Math.sqrt(dx * dx + dy * dy);
-    var saved = inX && inY && dist < keeper.reach + ball.r * 0.4;
-    var corner = inX && inY && (x < g.x + g.w * 0.22 || x > g.x + g.w * 0.78) && y < g.y + g.h * 0.38;
-    var bonusHit = false;
-    if (state.bonus) {
-      var bx = x - state.bonus.x;
-      var by = y - state.bonus.y;
-      bonusHit = Math.sqrt(bx * bx + by * by) < state.bonus.r + 8;
-    }
+    var dist = keeperDistance(x, y);
+    var nearPost = Math.abs(x - g.x) < 16 || Math.abs(x - (g.x + g.w)) < 16;
+    var nearBar = Math.abs(y - g.y) < 16;
+    var stretched = keeper.dive > 0.55 && Math.abs(keeper.x - (g.x + g.w / 2)) > g.w * 0.18;
+    if (!(inX && inY)) return "";
+    if (dist < keeper.reach * 0.72) return stretched && keeper.high ? "super" : "save";
+    if (dist < keeper.reach * 1.08 && (nearPost || nearBar || stretched)) return "fingertip";
+    if (dist < keeper.reach && keeper.dive > 0.35) return "save";
+    return "";
+  }
 
-    var result;
-    if (saved) result = "save";
-    else if (inX && inY) result = "goal";
-    else if (bar || post) result = "post";
-    else result = "miss";
-
+  function applyShooterResult(result, x, y, corner, bonusHit) {
     state.lastResult = result;
     state.kicks += 1;
-    state.resultTimer = result === "goal" && corner ? 1.7 : 1.15;
+    state.resultTimer = result === "goal" && corner ? 1.7 : 1.2;
     state.phase = "result";
 
     if (result === "goal") {
@@ -557,7 +831,8 @@
       state.streak += 1;
       store.rankGoals += 1;
       if (state.mode === "five" && state.goals > store.bestFive) store.bestFive = state.goals;
-      if (state.streak > store.bestStreak) store.bestStreak = state.streak;
+      if (state.mode === "endless" && state.streak > store.bestStreak) store.bestStreak = state.streak;
+      if (state.mode === "shootout") shootout.you += 1;
       saveStore();
       if (!ball.super) {
         state.charge = Math.min(3, state.charge + 1);
@@ -584,16 +859,25 @@
       } else {
         showBanner(pick(["MÅL!", "DER SATT DEN!", "JAAA, YAMAL!"]), "goal");
       }
-    } else if (result === "save") {
+      hintEl.textContent = "Mål! Fortsett sånn!";
+    } else if (result === "save" || result === "fingertip" || result === "super") {
       state.streak = 0;
       state.charge = 0;
       state.superReady = false;
+      if (state.mode === "shootout") { /* no goal */ }
       sfx.save();
-      state.shake = 9;
+      if (result === "fingertip") sfx.fingertip();
+      else sfx.glove();
+      state.shake = 10;
       state.emotion = "grit";
       yamal.pose = "grit";
-      burst(keeper.x, keeper.y, "#9ad0ff", 12, 120);
-      showBanner(pick(["REDNING!", "KEEPEREN VAR VÅKEN!", "GI ALDRI OPP!"]), "save");
+      state.slowmo = result === "fingertip" ? 0.42 : 1;
+      burst(keeper.x, keeper.y, "#9ad0ff", 14, 130);
+      if (result === "fingertip") showBanner("FINGERTUPP! SÅ NÆRE!", "tip");
+      else if (result === "super") showBanner("KEEPEREN I FULL STREKK!", "save");
+      else showBanner(pick(["REDNING!", "KEEPEREN VAR VÅKEN!", "GI ALDRI OPP!"]), "save");
+      state.lastResult = "save";
+      hintEl.textContent = "Keeperen tok den! Neste skudd.";
     } else if (result === "post") {
       state.streak = 0;
       state.charge = 0;
@@ -603,6 +887,7 @@
       state.emotion = "grit";
       yamal.pose = "grit";
       showBanner(pick(["I STOLPEN!", "SÅ NÆRE!", "NESTE GANG SITTER DEN!"]), "miss");
+      hintEl.textContent = "I stolpen! Prøv igjen.";
     } else {
       state.streak = 0;
       state.charge = 0;
@@ -611,19 +896,215 @@
       state.emotion = "grit";
       yamal.pose = "grit";
       showBanner(pick(["UTENFOR!", "NESTE SKUDD!", "DU KLARER DET!"]), "miss");
+      hintEl.textContent = "Utenfor. Sikt mer mot mål!";
     }
+    if (state.mode === "shootout") shootout.yourKicks += 1;
     updateHud();
   }
 
-  function afterResult() {
-    var fiveDone = state.mode === "five" && state.kicks >= 5;
-    var endlessDone = state.mode === "endless" && state.lastResult !== "goal";
-    if (fiveDone || endlessDone) {
-      state.phase = "over";
-      showOverlay("end");
-      hintEl.textContent = "Velg modus og spill igjen!";
+  function applyKeeperResult(result, x, y) {
+    var saved = result === "save" || result === "fingertip" || result === "super" || result === "post" || result === "miss";
+    state.resultTimer = 1.25;
+    state.phase = "result";
+    state.lastSaveKind = result;
+
+    if (saved && result !== "goal") {
+      state.saves += 1;
+      state.streak += 1;
+      store.rankGoals += 1;
+      if (state.mode === "keeper" && state.saves > store.bestKeeper) store.bestKeeper = state.saves;
+      saveStore();
+      state.emotion = "joy";
+      state.celebrate = 1.2;
+      if (result === "fingertip") {
+        sfx.fingertip();
+        sfx.glove();
+        state.slowmo = 0.4;
+        state.shake = 12;
+        burst(x, y, "#b8f0ff", 18, 150);
+        showBanner("FINGERTUPP!", "tip");
+        state.lastResult = "fingertip";
+      } else if (result === "super") {
+        sfx.save();
+        sfx.cheer();
+        state.slowmo = 0.45;
+        state.shake = 11;
+        fireworks(keeper.x, keeper.y);
+        showBanner("SUPERREDNING!", "super");
+        state.lastResult = "super";
+      } else if (result === "post" || result === "miss") {
+        sfx.miss();
+        showBanner(result === "post" ? "I STOLPEN! HELDIG DER!" : "UTENFOR! GODT STÅTT!", "save");
+        state.lastResult = result;
+      } else {
+        sfx.glove();
+        sfx.save();
+        state.shake = 8;
+        burst(keeper.x, keeper.y, "#9ad0ff", 14, 130);
+        showBanner(pick(["REDNING!", "DER TOK DU DEN!", "HANSKENE SATT!"]), "save");
+        state.lastResult = "save";
+      }
+      hintEl.textContent = "Redning! Gjør deg klar til neste skudd.";
     } else {
-      prepareKick();
+      state.streak = 0;
+      if (state.mode === "shootout") shootout.them += 1;
+      sfx.net();
+      rippleNet(x, y);
+      state.shake = 10;
+      state.emotion = "grit";
+      showBanner(pick(["MÅL IMOT...", "NESTE GANG TAR DU DEN!", "HOLD HAKEN OPPE!"]), "miss");
+      state.lastResult = "goal";
+      hintEl.textContent = "Mål imot. Les neste tilløp!";
+    }
+    if (state.mode === "shootout") shootout.theirKicks += 1;
+    updateHud();
+  }
+
+  function resolveShot() {
+    var g = layout.goal;
+    var x = ball.x;
+    var y = ball.y;
+    var inX = x > g.x + 4 && x < g.x + g.w - 4;
+    var inY = y > g.y + 2 && y < g.y + g.h + 2;
+    var post = Math.abs(x - g.x) < 8 || Math.abs(x - (g.x + g.w)) < 8;
+    var bar = Math.abs(y - g.y) < 8 && x > g.x && x < g.x + g.w;
+    var saveKind = classifySave(x, y, inX, inY);
+    var corner = inX && inY && (x < g.x + g.w * 0.22 || x > g.x + g.w * 0.78) && y < g.y + g.h * 0.38;
+    var bonusHit = false;
+    if (state.bonus) {
+      var bx = x - state.bonus.x;
+      var by = y - state.bonus.y;
+      bonusHit = Math.sqrt(bx * bx + by * by) < state.bonus.r + 8;
+    }
+
+    var result;
+    if (saveKind) result = saveKind;
+    else if (inX && inY) result = "goal";
+    else if (bar || post) result = "post";
+    else result = "miss";
+
+    ball.flying = false;
+    if (state.role === "keeper") applyKeeperResult(result, x, y);
+    else applyShooterResult(result, x, y, corner, bonusHit);
+  }
+
+  function shootoutFinished() {
+    if (!shootout.sudden) {
+      if (shootout.yourKicks >= 5 && shootout.theirKicks >= 5) {
+        if (shootout.you !== shootout.them) return true;
+        shootout.sudden = true;
+        shootout.round = 1;
+        return false;
+      }
+      return false;
+    }
+    if (shootout.yourKicks > 5 && shootout.theirKicks > 5 && shootout.yourKicks === shootout.theirKicks) {
+      return shootout.you !== shootout.them;
+    }
+    return false;
+  }
+
+  function afterResult() {
+    if (state.mode === "five" && state.kicks >= 5) {
+      endGame();
+      return;
+    }
+    if (state.mode === "endless" && state.lastResult !== "goal") {
+      endGame();
+      return;
+    }
+    if (state.mode === "keeper" && state.lastResult === "goal") {
+      endGame();
+      return;
+    }
+    if (state.mode === "shootout") {
+      if (shootout.turn === "you") {
+        shootout.turn = "them";
+        beginKeeperTurn();
+        updateHud();
+        return;
+      }
+      shootout.turn = "you";
+      if (shootout.yourKicks >= 5 && shootout.theirKicks >= 5 && !shootout.sudden && shootout.you === shootout.them) {
+        shootout.sudden = true;
+        shootout.round = 1;
+      } else if (!shootout.sudden) {
+        shootout.round = Math.min(5, shootout.yourKicks + 1);
+      } else {
+        shootout.round += 1;
+      }
+      if (shootoutFinished()) {
+        if (shootout.you > shootout.them) {
+          store.bestShootout = Math.max(store.bestShootout, shootout.you);
+          store.rankGoals += 2;
+          saveStore();
+        }
+        endGame();
+        return;
+      }
+      beginShooterTurn();
+      updateHud();
+      return;
+    }
+    if (state.role === "keeper") beginKeeperTurn();
+    else prepareKick();
+  }
+
+  function endGame() {
+    state.phase = "over";
+    showOverlay("end");
+    hintEl.textContent = "Velg modus og spill igjen!";
+  }
+
+  function commitDive(nx, ny, fromPlayer) {
+    var g = layout.goal;
+    nx = clamp(nx, -1.12, 1.12);
+    ny = clamp(ny, 0.12, 1.05);
+    keeper.committed = true;
+    keeper.reacting = true;
+    keeper.tx = clamp(g.x + g.w / 2 + nx * (g.w * 0.4), g.x + 24, g.x + g.w - 24);
+    keeper.high = ny > 0.55;
+    keeper.ty = keeper.high ? g.y + g.h * (ny > 0.82 ? 0.26 : 0.36) : g.y + g.h * 0.76;
+    keeper.dir = nx < -0.12 ? -1 : nx > 0.12 ? 1 : 0;
+    keeper.reach = g.w * (fromPlayer ? 0.25 : 0.22);
+    keeper.diveSpeed = fromPlayer ? 7.4 : keeper.diveSpeed;
+    state.diveHint = { x: keeper.tx, y: keeper.ty };
+    if (fromPlayer) sfx.dive();
+  }
+
+  function diveFromPointer() {
+    var g = layout.goal;
+    var dx = diveAim.x1 - diveAim.x0;
+    var dy = diveAim.y1 - diveAim.y0;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var nx;
+    var ny;
+    if (dist < 16) {
+      nx = ((diveAim.x1 - (g.x + g.w / 2)) / (g.w * 0.5));
+      ny = 1 - ((diveAim.y1 - g.y) / g.h);
+    } else {
+      nx = clamp(dx / (W * 0.28), -1.1, 1.1);
+      ny = clamp(0.42 + (-dy) / (H * 0.34), 0.16, 1);
+    }
+    commitDive(nx, ny, true);
+  }
+
+  function updateKeeperMotion(dt) {
+    if (state.role === "shooter") {
+      if (!keeper.reacting) {
+        keeper.delay -= dt;
+        if (keeper.delay <= 0) keeper.reacting = true;
+      }
+    }
+    if (keeper.reacting || keeper.committed) {
+      keeper.dive = Math.min(1, keeper.dive + dt * keeper.diveSpeed);
+      keeper.stretch = Math.min(1, keeper.stretch + dt * 5.5);
+      var follow = 1 - Math.pow(0.0004, dt);
+      keeper.x = lerp(keeper.x, keeper.tx, follow);
+      keeper.y = lerp(keeper.y, keeper.ty, follow);
+      var g = layout.goal;
+      keeper.x = clamp(keeper.x, g.x + 22, g.x + g.w - 22);
+      keeper.y = clamp(keeper.y, g.y + 18, g.y + g.h - 8);
     }
   }
 
@@ -640,21 +1121,21 @@
     trail.push({ x: ball.x, y: ball.y, r: ball.r, life: 0.28, super: ball.super });
     if (trail.length > 18) trail.shift();
 
-    if (!keeper.reacting) {
-      keeper.delay -= dt;
-      if (keeper.delay <= 0) keeper.reacting = true;
-    } else {
-      keeper.dive = Math.min(1, keeper.dive + dt * 4.2);
-      keeper.x = lerp(keeper.x, keeper.tx, 1 - Math.pow(0.001, dt));
-      keeper.y = lerp(keeper.y, keeper.ty, 1 - Math.pow(0.002, dt));
-    }
-
+    updateKeeperMotion(dt);
     yamal.kick = Math.min(1, yamal.kick + dt * 5);
+    rival.kick = Math.min(1, rival.kick + dt * 5);
 
-    if (t >= 1) {
-      ball.flying = false;
-      resolveShot();
+    if (t >= 1) resolveShot();
+  }
+
+  function updateTell(dt) {
+    state.runup = Math.min(1, state.runup + dt * 0.85);
+    rival.t += dt;
+    if (!test.freezeTell) {
+      state.tellTimer -= dt;
+      state.flashTimer -= dt;
     }
+    if (state.tellTimer <= 0) fireRivalShot();
   }
 
   function update(dt) {
@@ -670,6 +1151,7 @@
     }
     if (state.celebrate > 0) state.celebrate -= real;
     yamal.t += real;
+    rival.t += real;
     updateNet(real);
     updateParticles(real);
     for (var i = trail.length - 1; i >= 0; i--) {
@@ -677,14 +1159,22 @@
       if (trail[i].life <= 0) trail.splice(i, 1);
     }
 
+    if (state.phase === "tell") updateTell(dt);
     if (state.phase === "flight") updateFlight(dt);
     if (state.phase === "result") {
       state.resultTimer -= real;
+      if (keeper.committed || keeper.reacting) updateKeeperMotion(dt);
       if (state.resultTimer <= 0) afterResult();
     }
-    if (state.phase === "aim" || state.phase === "menu") {
-      keeper.x = lerp(keeper.x, layout.goal.x + layout.goal.w / 2 + Math.sin(yamal.t * 1.6) * 10, 0.08);
-      keeper.dive = lerp(keeper.dive, 0, 0.12);
+    if (state.phase === "aim" || state.phase === "menu" || state.phase === "tell") {
+      var home = layout.goal.x + layout.goal.w / 2;
+      if (!keeper.committed) {
+        keeper.x = lerp(keeper.x, home + Math.sin(yamal.t * 1.8) * 12, 0.08);
+        keeper.dive = lerp(keeper.dive, 0, 0.12);
+        keeper.stretch = lerp(keeper.stretch, 0, 0.1);
+      } else {
+        updateKeeperMotion(dt);
+      }
     }
   }
 
@@ -809,72 +1299,137 @@
     }
   }
 
+  function drawTell() {
+    if (state.role !== "keeper" || !pendingShot) return;
+    if (state.phase !== "tell" && state.phase !== "flight") return;
+    var g = layout.goal;
+    var tx = g.x + g.w / 2 + pendingShot.tellX * (g.w * 0.42);
+    var ty = g.y + g.h - pendingShot.tellY * g.h;
+    var pulse = 0.45 + Math.sin(rival.t * 10) * 0.2;
+    if (state.phase === "tell" && state.flashTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = "#ffe08a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(ball.x, ball.y);
+      ctx.quadraticCurveTo((ball.x + tx) / 2, (ball.y + ty) / 2 - 24, tx, ty);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (state.diveHint && (state.phase === "tell" || state.phase === "flight")) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(154,208,255,0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(state.diveHint.x, state.diveHint.y, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawKeeper() {
     var x = keeper.x;
     var y = keeper.y;
     var dive = keeper.dive;
+    var stretch = keeper.stretch;
+    var dir = keeper.dir || 0;
     var s = keeper.scale || 1.6;
+    var kit = keeper.player ? "#16a34a" : "#f59e0b";
+    var glove = keeper.player ? "#f8fafc" : "#f7f3ea";
+    var bounce = dive < 0.12 ? Math.sin(yamal.t * 7) * 1.4 : 0;
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x, y + bounce);
     ctx.scale(s, s);
-    ctx.rotate(dive * keeper.dir * 0.9);
+    ctx.rotate(dive * dir * 0.42);
     ctx.fillStyle = "rgba(0,0,0,0.25)";
     ctx.beginPath();
-    ctx.ellipse(0, 22, 16, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(dir * dive * 6, 22, 16 + dive * 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#1f2937";
-    ctx.fillRect(-7, 8, 5, 14);
-    ctx.fillRect(2, 8, 5, 14);
-    ctx.fillStyle = "#f59e0b";
-    ctx.fillRect(-11, -8, 22, 18);
+    ctx.fillRect(-8, 8, 6, 15 - dive * 4);
+    ctx.fillRect(2, 8, 6, 15 - dive * 4);
+    ctx.fillStyle = kit;
+    ctx.fillRect(-12, -9, 24, 19);
     ctx.fillStyle = "#111827";
-    ctx.fillRect(-11, -2, 22, 3);
+    ctx.fillRect(-12, -2, 24, 3);
+    if (keeper.player) {
+      ctx.fillStyle = "#f0c14b";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("1", 0, 4);
+    }
     ctx.fillStyle = "#f1d2b0";
     ctx.beginPath();
-    ctx.arc(0, -16, 8, 0, Math.PI * 2);
+    ctx.arc(dir * dive * 2, -16, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#1f130c";
     ctx.beginPath();
-    ctx.arc(0, -19, 8, Math.PI, 0);
+    ctx.arc(dir * dive * 2, -19, 8, Math.PI, 0);
     ctx.fill();
 
+    var lead = 16 + dive * 26 + stretch * 12;
+    var trailArm = 14 + dive * 8;
+    var lift = dive * (keeper.high ? 22 : 5);
+    var leftArm = dir < 0 ? lead : trailArm;
+    var rightArm = dir > 0 ? lead : trailArm;
+    if (!dir) {
+      leftArm = 16 + dive * 10 + stretch * 6;
+      rightArm = leftArm;
+    }
     ctx.strokeStyle = "#f1d2b0";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.6;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(-10, -4);
-    ctx.lineTo(-18 - dive * 16, -10 - dive * (keeper.high ? 16 : 2));
+    ctx.lineTo(-leftArm, -8 - lift - (dir < 0 ? dive * 6 : 0));
     ctx.moveTo(10, -4);
-    ctx.lineTo(18 + dive * 16, -10 - dive * (keeper.high ? 16 : 2));
+    ctx.lineTo(rightArm, -8 - lift - (dir > 0 ? dive * 6 : 0));
     ctx.stroke();
-    ctx.fillStyle = "#f7f3ea";
+    ctx.fillStyle = glove;
     ctx.beginPath();
-    ctx.arc(-18 - dive * 16, -10 - dive * (keeper.high ? 16 : 2), 4, 0, Math.PI * 2);
-    ctx.arc(18 + dive * 16, -10 - dive * (keeper.high ? 16 : 2), 4, 0, Math.PI * 2);
+    ctx.arc(-leftArm, -8 - lift - (dir < 0 ? dive * 6 : 0), 5.6, 0, Math.PI * 2);
+    ctx.arc(rightArm, -8 - lift - (dir > 0 ? dive * 6 : 0), 5.6, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(-leftArm, -8 - lift - (dir < 0 ? dive * 6 : 0), 5.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rightArm, -8 - lift - (dir > 0 ? dive * 6 : 0), 5.6, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 
-  function drawYamal() {
-    var x = layout.yamal.x;
-    var y = layout.yamal.y;
-    var pose = yamal.pose;
-    var kick = yamal.kick;
+  function drawStriker(who) {
+    var isRival = who === "rival";
+    var actor = isRival ? rival : yamal;
+    var x = isRival ? layout.rival.x : layout.yamal.x;
+    var y = isRival ? layout.rival.y : layout.yamal.y;
+    var pose = actor.pose;
+    var kick = actor.kick;
     var s = Math.max(1.25, W / 300);
+    var lean = isRival ? rival.lean * 6 : 0;
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x + lean, y);
     ctx.scale(s, s);
-    if (pose === "celebrate") ctx.translate(0, -Math.abs(Math.sin(yamal.t * 10)) * 10);
+    if (pose === "celebrate") ctx.translate(0, -Math.abs(Math.sin(actor.t * 10)) * 10);
+    if (pose === "runup") ctx.translate(0, Math.sin(actor.t * 12) * 2);
     ctx.fillStyle = "rgba(0,0,0,0.28)";
     ctx.beginPath();
     ctx.ellipse(6, 28, 18, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#1d4ed8";
+    ctx.fillStyle = isRival ? "#e5e7eb" : "#1d4ed8";
     ctx.fillRect(-8, 10, 7, 18);
     ctx.fillRect(3, 10, 7, 18);
-    ctx.fillStyle = "#f7f3ea";
+    ctx.fillStyle = isRival ? "#111827" : "#f7f3ea";
     ctx.fillRect(-8, 24, 7, 4);
     ctx.fillRect(3, 24, 7, 4);
 
@@ -883,16 +1438,16 @@
     ctx.rect(-14, -16, 28, 28);
     ctx.clip();
     for (var i = 0; i < 6; i++) {
-      ctx.fillStyle = i % 2 ? "#c8102e" : "#1d4ed8";
+      ctx.fillStyle = isRival ? (i % 2 ? "#111827" : "#f8fafc") : (i % 2 ? "#c8102e" : "#1d4ed8");
       ctx.fillRect(-14 + i * 5, -16, 5, 28);
     }
     ctx.restore();
-    ctx.fillStyle = "#f0c14b";
+    ctx.fillStyle = isRival ? "#111827" : "#f0c14b";
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("19", 0, 2);
+    ctx.fillText(isRival ? "9" : "19", 0, 2);
 
-    ctx.fillStyle = "#c68642";
+    ctx.fillStyle = isRival ? "#e0b089" : "#c68642";
     ctx.beginPath();
     ctx.arc(0, -24, 9, 0, Math.PI * 2);
     ctx.fill();
@@ -903,17 +1458,8 @@
     ctx.arc(6, -28, 5, 0, Math.PI * 2);
     ctx.arc(-2, -26, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#1a120c";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(7, -26);
-    ctx.quadraticCurveTo(12, -20, 8, -16);
-    ctx.stroke();
 
-    ctx.fillStyle = "#f3d2b3";
-    ctx.fillRect(8, -20, 5, 3);
-
-    ctx.strokeStyle = "#c68642";
+    ctx.strokeStyle = isRival ? "#e0b089" : "#c68642";
     ctx.lineWidth = 4;
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -929,28 +1475,40 @@
       ctx.lineTo(16, 4);
     } else {
       ctx.moveTo(-12, -8);
-      ctx.lineTo(-18, 4);
+      ctx.lineTo(-18 + lean, 4);
       ctx.moveTo(12, -8);
       ctx.lineTo(16 + kick * 4, 6);
     }
     ctx.stroke();
 
     if (pose === "kick") {
-      ctx.strokeStyle = "#c68642";
       ctx.beginPath();
       ctx.moveTo(-4, 26);
       ctx.lineTo(-10 - kick * 16, 18 - kick * 8);
       ctx.stroke();
     }
 
-    if (pose === "celebrate") {
+    if (isRival && (pose === "runup" || state.phase === "tell")) {
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.ellipse(rival.look * 3, -24, 1.5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240,193,75,0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rival.plant * 10, 28);
+      ctx.lineTo(rival.plant * 18, 34);
+      ctx.stroke();
+    }
+
+    if (!isRival && pose === "celebrate") {
       ctx.fillStyle = "rgba(120, 190, 255, 0.9)";
       ctx.beginPath();
       ctx.ellipse(-4, -20, 1.4, 2.4, 0, 0, Math.PI * 2);
       ctx.ellipse(4, -20, 1.4, 2.4, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (pose === "idle" || pose === "grit" || state.phase === "flight") {
+    if (!isRival && (pose === "idle" || pose === "grit" || state.phase === "flight")) {
       var sweatY = -18 + Math.sin(yamal.t * 5) * 2;
       ctx.fillStyle = "rgba(170, 220, 255, 0.85)";
       ctx.beginPath();
@@ -1035,8 +1593,21 @@
     ctx.restore();
   }
 
+  function drawDiveAim() {
+    if (!diveAim.active || (state.phase !== "tell" && state.phase !== "flight")) return;
+    ctx.save();
+    ctx.strokeStyle = "rgba(154,208,255,0.9)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(diveAim.x0, diveAim.y0);
+    ctx.lineTo(diveAim.x1, diveAim.y1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawWind() {
-    if (!state.wind || state.phase === "menu") return;
+    if (!state.wind || state.phase === "menu" || state.role === "keeper") return;
     ctx.save();
     ctx.fillStyle = "rgba(247,243,234,0.85)";
     ctx.font = "bold 11px sans-serif";
@@ -1064,9 +1635,12 @@
     drawSky(yamal.t);
     drawPitch();
     drawGoal();
+    drawTell();
     drawKeeper();
-    drawYamal();
+    if (state.role === "keeper") drawStriker("rival");
+    else drawStriker("yamal");
     drawAim();
+    drawDiveAim();
     drawBall();
     drawWind();
     drawParticles();
@@ -1091,42 +1665,69 @@
     };
   }
 
+  function keeperCanDive() {
+    return state.role === "keeper" && !state.overlay && (state.phase === "tell" || state.phase === "flight") && !keeper.committed;
+  }
+
   function onPointerDown(ev) {
-    if (state.overlay || state.phase !== "aim") return;
+    if (state.overlay) return;
     ev.preventDefault();
     unlockAudio();
     var p = canvasPoint(ev);
-    aim.active = true;
-    aim.pointerId = ev.pointerId;
-    aim.x0 = p.x;
-    aim.y0 = p.y;
-    aim.x1 = p.x;
-    aim.y1 = p.y;
+    if (state.role === "shooter" && state.phase === "aim") {
+      aim.active = true;
+      aim.pointerId = ev.pointerId;
+      aim.x0 = p.x;
+      aim.y0 = p.y;
+      aim.x1 = p.x;
+      aim.y1 = p.y;
+    } else if (keeperCanDive()) {
+      diveAim.active = true;
+      diveAim.pointerId = ev.pointerId;
+      diveAim.x0 = p.x;
+      diveAim.y0 = p.y;
+      diveAim.x1 = p.x;
+      diveAim.y1 = p.y;
+    }
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
   }
 
   function onPointerMove(ev) {
-    if (!aim.active || ev.pointerId !== aim.pointerId) return;
-    ev.preventDefault();
     var p = canvasPoint(ev);
-    aim.x1 = p.x;
-    aim.y1 = p.y;
+    if (aim.active && ev.pointerId === aim.pointerId) {
+      ev.preventDefault();
+      aim.x1 = p.x;
+      aim.y1 = p.y;
+    }
+    if (diveAim.active && ev.pointerId === diveAim.pointerId) {
+      ev.preventDefault();
+      diveAim.x1 = p.x;
+      diveAim.y1 = p.y;
+    }
   }
 
   function onPointerUp(ev) {
-    if (!aim.active || (aim.pointerId != null && ev.pointerId !== aim.pointerId)) return;
-    ev.preventDefault();
     var p = canvasPoint(ev);
-    aim.x1 = p.x;
-    aim.y1 = p.y;
-    var shot = shotFromAim();
-    aim.active = false;
-    aim.pointerId = null;
-    if (shot) takeShot(shot);
+    if (aim.active && (aim.pointerId == null || ev.pointerId === aim.pointerId)) {
+      ev.preventDefault();
+      aim.x1 = p.x;
+      aim.y1 = p.y;
+      var shot = shotFromAim();
+      aim.active = false;
+      aim.pointerId = null;
+      if (shot) takeShot(shot);
+    }
+    if (diveAim.active && (diveAim.pointerId == null || ev.pointerId === diveAim.pointerId)) {
+      ev.preventDefault();
+      diveAim.x1 = p.x;
+      diveAim.y1 = p.y;
+      diveAim.active = false;
+      diveAim.pointerId = null;
+      if (keeperCanDive()) diveFromPointer();
+    }
   }
 
   function shootProgrammatic(nx, ny, power) {
-    var g = layout.goal;
     var shot = {
       aimX: clamp(nx, -1.2, 1.2),
       aimY: clamp(ny, 0.1, 1.15),
@@ -1134,8 +1735,14 @@
       curve: -0.28,
       super: state.superReady
     };
-    if (state.phase !== "aim") return false;
+    if (state.phase !== "aim" || state.role !== "shooter") return false;
     takeShot(shot);
+    return true;
+  }
+
+  function diveProgrammatic(nx, ny) {
+    if (!keeperCanDive()) return false;
+    commitDive(nx, ny == null ? 0.45 : ny, true);
     return true;
   }
 
@@ -1146,15 +1753,43 @@
   canvas.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
   canvas.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
 
-  document.getElementById("startFive").addEventListener("click", function () { startMode("five"); });
-  document.getElementById("startEndless").addEventListener("click", function () { startMode("endless"); });
+  window.addEventListener("keydown", function (ev) {
+    if (state.overlay) return;
+    if (!keeperCanDive()) return;
+    var key = ev.key;
+    if (key === "ArrowLeft") { ev.preventDefault(); commitDive(-0.9, 0.4, true); }
+    else if (key === "ArrowRight") { ev.preventDefault(); commitDive(0.9, 0.4, true); }
+    else if (key === "ArrowUp") { ev.preventDefault(); commitDive(keeper.dir || 0, 0.88, true); }
+    else if (key === "ArrowDown") { ev.preventDefault(); commitDive(0, 0.28, true); }
+    else if (key === " " || key === "Spacebar") { ev.preventDefault(); commitDive(0, 0.5, true); }
+  });
+
+  startPrimary.addEventListener("click", function () { startMode("five"); });
+  startSecondary.addEventListener("click", function () { startMode("endless"); });
+  startTertiary.addEventListener("click", function () { startMode("keeper"); });
+  startQuaternary.addEventListener("click", function () { startMode("shootout"); });
+
   document.querySelectorAll(".mode").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var mode = btn.getAttribute("data-mode");
-      state.mode = mode;
+      var family = btn.getAttribute("data-mode");
+      state.family = family;
+      if (family === "shooter" && state.mode !== "five" && state.mode !== "endless") state.mode = "five";
+      if (family === "keeper") state.mode = "keeper";
+      if (family === "shootout") state.mode = "shootout";
       setModeButtons();
       updateHud();
-      if (!state.overlay) startMode(mode);
+      if (state.overlay) {
+        syncOverlayActions();
+        if (family === "keeper") {
+          overlayLead.textContent = "Stå i mål! Les tilløpet, se sikteglimtet og kast deg mot ballen.";
+        } else if (family === "shootout") {
+          overlayLead.textContent = "Fem runder pluss sudden death. Skyt som Yamal, så står du i mål.";
+        } else {
+          overlayLead.textContent = "Sveip mot mål. Tre mål på rad gir gull-finten. Keeperen blir tøffere!";
+        }
+      } else {
+        startMode(family === "shooter" ? "five" : family);
+      }
     });
   });
 
@@ -1182,23 +1817,57 @@
       return {
         phase: state.phase,
         mode: state.mode,
+        family: state.family,
+        role: state.role,
         goals: state.goals,
         kicks: state.kicks,
         streak: state.streak,
+        saves: state.saves,
         charge: state.charge,
         superReady: state.superReady,
         lastResult: state.lastResult,
         lastComment: state.lastComment,
+        lastSaveKind: state.lastSaveKind,
         rank: state.rank,
         overlay: state.overlay,
         bestFive: store.bestFive,
         bestStreak: store.bestStreak,
-        ballFlying: !!ball.flying
+        bestKeeper: store.bestKeeper,
+        bestShootout: store.bestShootout,
+        ballFlying: !!ball.flying,
+        shootout: {
+          round: shootout.round,
+          sudden: shootout.sudden,
+          you: shootout.you,
+          them: shootout.them,
+          yourKicks: shootout.yourKicks,
+          theirKicks: shootout.theirKicks,
+          turn: shootout.turn
+        },
+        pendingShot: pendingShot ? {
+          aimX: pendingShot.aimX,
+          aimY: pendingShot.aimY,
+          tellX: pendingShot.tellX,
+          tellY: pendingShot.tellY
+        } : null,
+        keeper: {
+          x: keeper.x,
+          y: keeper.y,
+          committed: !!keeper.committed,
+          dive: keeper.dive,
+          reach: keeper.reach
+        }
       };
     },
     start: startMode,
     shoot: shootProgrammatic,
-    setTest: function (opts) { test.keeper = opts && opts.keeper ? opts.keeper : null; },
+    dive: diveProgrammatic,
+    fire: function () { fireRivalShot(); return state.phase === "flight"; },
+    setTest: function (opts) {
+      test.keeper = opts && opts.keeper ? opts.keeper : null;
+      test.shot = opts && opts.shot ? opts.shot : null;
+      test.freezeTell = !!(opts && opts.freezeTell);
+    },
     getLayout: function () { return { W: W, H: H, goal: layout.goal, spot: layout.spot }; }
   };
 
