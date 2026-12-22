@@ -1,6 +1,6 @@
 {
-  "count": 52,
-  "date": "2026-12-21",
+  "count": 50,
+  "date": "2026-12-22",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -2063,7 +2063,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
-      "visning": null,
+      "visning": "2026-12-28T16:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -2321,7 +2321,7 @@
       "lng": 10.8271,
       "lokalomrade": null,
       "megler": "Aktiv Gamle Oslo/Bjørvika",
-      "ny": true,
+      "ny": false,
       "omrade": "Østensjø",
       "overskrift": "Lekkert og moderne enderekkehus nyoppført i 2026. Garasjeplass m/ lader. Uteplasser, balkong og hage. Nærhet til marka.",
       "price_history": [
@@ -2345,100 +2345,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=481604139",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Bygdøyveien 21B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/01/6/482/051/856_2dc48637-2047-483e-b816-63a016ced0f6.jpg",
-      "bra": 137,
-      "bra_til": null,
-      "bydeler": [
-        "Bygdøy - Frogner"
-      ],
-      "eierform": "Andel",
-      "felleskost": 9874,
-      "first_seen": "2026-12-01",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482051856",
-      "kvm_pris": 98175,
-      "lat": 59.9172,
-      "lng": 10.6817,
-      "lokalomrade": "Idylliske Bygdøy",
-      "megler": "Krogsveen Grünerløkka og Sagene",
-      "ny": false,
-      "omrade": "Idylliske Bygdøy · Bygdøy - Frogner",
-      "overskrift": "Innholdsrikt og moderne rekkehus oppusset 2024. 3 soverom, 2 bad + vaskerom. Sørvendt uteplass og terrasse. Garasje m/el",
-      "price_history": [
-        {
-          "date": "2026-12-01",
-          "prisantydning": 13450000,
-          "totalpris": 13792710
-        }
-      ],
-      "prisantydning": 13450000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-11-30T16:27:28+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 13792710,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482051856",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Grensestien 33, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/02/5/482/057/225_a78fb2ed-7ee7-4e4f-9704-b2ec340fc5dd.jpg",
-      "bra": 105,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Andel",
-      "felleskost": 8961,
-      "first_seen": "2026-12-04",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "482057225",
-      "kvm_pris": 47619,
-      "lat": 59.8274,
-      "lng": 10.7825,
-      "lokalomrade": "Holmlia/Åsbråten",
-      "megler": "DNB Eiendom AS",
-      "ny": false,
-      "omrade": "Holmlia/Åsbråten · Søndre Nordstrand",
-      "overskrift": "Innholdsrikt, barnevennlig rekkehus m/moderne standard - Nylig påkostet- Solcellepanel- Garasje - 2 bad- V.v/fyring inkl",
-      "price_history": [
-        {
-          "date": "2026-12-04",
-          "prisantydning": 5000000,
-          "totalpris": 5563496
-        }
-      ],
-      "prisantydning": 5000000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-03T14:09:25+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 5563496,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482057225",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2486,8 +2392,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482704062",
-      "visning": "2026-12-21T16:30:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Fjellstuveien 11 B, Oslo",
@@ -2539,5 +2445,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-21T12:26:43.336946+01:00"
+  "updated_at": "2026-12-22T11:57:06.932700+01:00"
 }
