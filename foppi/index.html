@@ -5,17 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#070b18">
-  <meta name="description" content="FOPPI — Blod, svette og tårer. Skyt som Lamine Yamal #19, stå i mål selv, eller spill straffekonk.">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#050814">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="description" content="FOPPI — Blod, svette og tårer. Skyt som Lamine Yamal #19, stå i mål selv, eller spill straffekonk under flomlys.">
   <title>FOPPI — Blod, svette og tårer</title>
   <link rel="canonical" href="https://abstinensa.no/foppi/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b18'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23f4f1ea'/%3E%3Cpath d='M32 20l6 4.4-2.3 7.1h-7.4L26 24.4z' fill='%23111'/%3E%3Cpath d='M18 14h28' stroke='%23f0c14b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div id="app">
     <header class="top">
-      <a class="back" href="../">Tilbake til forsiden</a>
+      <a class="back" href="../">Tilbake</a>
       <div class="brand">
         <h1>FOPPI</h1>
         <p class="subtitle">Blod, svette og tårer</p>
@@ -49,6 +53,23 @@
       </div>
     </div>
 
+    <div class="tv" id="tvHud" hidden>
+      <div class="tv-row">
+        <span class="tv-side" id="tvYouName">YAMAL</span>
+        <strong class="tv-score" id="tvScore">0–0</strong>
+        <span class="tv-side" id="tvThemName">RIVAL</span>
+      </div>
+      <div class="tv-dots" id="tvDots" aria-hidden="true"></div>
+      <div class="tv-meta">
+        <span id="tvRound">Runde 1/5</span>
+        <span class="tv-tension-label">Spenning</span>
+      </div>
+      <div class="tv-tension" id="tvTension" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
+        <i id="tvTensionFill"></i>
+      </div>
+      <p class="tv-comment" id="tvComment">Straffekonk under flomlys</p>
+    </div>
+
     <div class="power" id="powerWrap" aria-label="Yamal-finte">
       <div class="power-meta">
         <span>Yamal-finte</span>
@@ -64,23 +85,23 @@
       <div class="banner" id="banner" hidden></div>
       <div class="overlay" id="overlay">
         <div class="card">
-          <p class="kicker" id="overlayKicker">Lamine Yamal #19</p>
+          <p class="kicker" id="overlayKicker">Kveldskamp · Champions-følelse</p>
           <h2 id="overlayTitle">FOPPI</h2>
           <p class="tagline">Blod, svette og tårer</p>
-          <p class="lead" id="overlayLead">Velg rolle. Skyt som Yamal, stå i mål selv, eller spill straffekonk med begge deler.</p>
+          <p class="lead" id="overlayLead">Trykk Keeper, Skytter eller Straffekonk. Kampen starter med en gang.</p>
           <p class="best-line" id="overlayBest"></p>
           <div class="overlay-actions" id="overlayActions">
-            <button type="button" class="play" id="startPrimary">Spill 5 skudd</button>
-            <button type="button" class="play ghost" id="startSecondary">Endeløs serie</button>
-            <button type="button" class="play ghost" id="startTertiary">Keepermodus</button>
+            <button type="button" class="play" id="startPrimary">Skyt som Yamal</button>
+            <button type="button" class="play keeper-play" id="startTertiary">Stå i mål</button>
             <button type="button" class="play ghost" id="startQuaternary">Straffekonk</button>
+            <button type="button" class="play ghost slim" id="startSecondary">Endeløs serie</button>
           </div>
         </div>
       </div>
     </div>
 
-    <p class="hint" id="hint">Velg modus og vis hva du kan!</p>
+    <p class="hint" id="hint">Velg modus. Kampen starter med ett trykk.</p>
   </div>
-  <script src="game.js"></script>
+  <script src="game.js?v=3"></script>
 </body>
 </html>
