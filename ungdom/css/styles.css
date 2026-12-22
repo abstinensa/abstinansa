@@ -89,7 +89,7 @@ a { color: inherit; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-img, svg { display: block; max-width: 100%; }
+img, svg, video { display: block; max-width: 100%; }
 
 :focus-visible {
   outline: 3px solid var(--ink);
@@ -313,6 +313,30 @@ html[data-theme="dark"] .player { --c: var(--mod-dark, var(--mod, #8fd0c6)); }
   border-radius: 999px;
   overflow: hidden;
   margin: 0.15rem 0 1rem;
+}
+.intro-film {
+  margin: 0 0 1rem;
+}
+.intro-film-label {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.45rem;
+}
+.intro-film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #111;
+  box-shadow: var(--shadow);
+}
+.intro-film-player {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111;
 }
 .step {
   background: var(--bg-elev);

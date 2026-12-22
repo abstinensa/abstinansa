@@ -11,6 +11,11 @@ export default {
   accent: "#6b5346",
   accentDark: "#e0c7b4",
   icon,
+  video: {
+    src: "./videos/traume.mp4",
+    title: "Kort introfilm om vonde opplevelser",
+    duration: "1 min",
+  },
   steps: [
     {
       id: "hjerne",

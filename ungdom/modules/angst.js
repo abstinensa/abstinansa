@@ -11,6 +11,11 @@ export default {
   accent: "#1f6a62",
   accentDark: "#8fd0c6",
   icon,
+  video: {
+    src: "./videos/angst.mp4",
+    title: "Kort introfilm om angst",
+    duration: "1 min",
+  },
   steps: [
     {
       id: "kroppen",
