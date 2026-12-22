@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070b18">
-  <meta name="description" content="FOPPI — Blod, svette og tårer. Straffekonkurranse med Lamine Yamal #19. Sveip for å skyte.">
+  <meta name="description" content="FOPPI — Blod, svette og tårer. Skyt som Lamine Yamal #19, stå i mål selv, eller spill straffekonk.">
   <title>FOPPI — Blod, svette og tårer</title>
   <link rel="canonical" href="https://abstinensa.no/foppi/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b18'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23f4f1ea'/%3E%3Cpath d='M32 20l6 4.4-2.3 7.1h-7.4L26 24.4z' fill='%23111'/%3E%3Cpath d='M18 14h28' stroke='%23f0c14b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -24,13 +24,14 @@
     </header>
 
     <div class="hero-row">
-      <p class="hero-name">Lamine Yamal <span>#19</span></p>
+      <p class="hero-name" id="heroName">Lamine Yamal <span>#19</span></p>
       <p class="rank-badge" id="rankBadge">Gateløve</p>
     </div>
 
     <div class="modes" role="tablist" aria-label="Spillmodus">
-      <button type="button" class="mode is-on" data-mode="five" role="tab" aria-selected="true">5 skudd</button>
-      <button type="button" class="mode" data-mode="endless" role="tab" aria-selected="false">Endeløs serie</button>
+      <button type="button" class="mode is-on" data-mode="shooter" role="tab" aria-selected="true">Skytter</button>
+      <button type="button" class="mode" data-mode="keeper" role="tab" aria-selected="false">Keeper</button>
+      <button type="button" class="mode" data-mode="shootout" role="tab" aria-selected="false">Straffekonk</button>
     </div>
 
     <div class="hud" aria-live="polite">
@@ -43,7 +44,7 @@
         <strong class="stat-value" id="progressValue">0/5</strong>
       </div>
       <div class="stat">
-        <span class="stat-label">Rekord</span>
+        <span class="stat-label" id="bestLabel">Rekord</span>
         <strong class="stat-value" id="bestValue">0</strong>
       </div>
     </div>
@@ -59,24 +60,26 @@
     </div>
 
     <div class="stage" id="stage">
-      <canvas id="pitch" aria-label="Fotballbane. Sveip mot mål for å skyte."></canvas>
+      <canvas id="pitch" aria-label="Fotballbane. Sveip for å skyte eller kaste deg som keeper."></canvas>
       <div class="banner" id="banner" hidden></div>
       <div class="overlay" id="overlay">
         <div class="card">
-          <p class="kicker">Lamine Yamal #19</p>
+          <p class="kicker" id="overlayKicker">Lamine Yamal #19</p>
           <h2 id="overlayTitle">FOPPI</h2>
           <p class="tagline">Blod, svette og tårer</p>
-          <p class="lead" id="overlayLead">Sveip mot mål med fingeren. Jo lenger sveip, jo hardere skudd. Tre mål på rad gir gull-finten!</p>
+          <p class="lead" id="overlayLead">Velg rolle. Skyt som Yamal, stå i mål selv, eller spill straffekonk med begge deler.</p>
           <p class="best-line" id="overlayBest"></p>
-          <div class="overlay-actions">
-            <button type="button" class="play" id="startFive">Spill 5 skudd</button>
-            <button type="button" class="play ghost" id="startEndless">Endeløs serie</button>
+          <div class="overlay-actions" id="overlayActions">
+            <button type="button" class="play" id="startPrimary">Spill 5 skudd</button>
+            <button type="button" class="play ghost" id="startSecondary">Endeløs serie</button>
+            <button type="button" class="play ghost" id="startTertiary">Keepermodus</button>
+            <button type="button" class="play ghost" id="startQuaternary">Straffekonk</button>
           </div>
         </div>
       </div>
     </div>
 
-    <p class="hint" id="hint">Sveip fra ballen mot mål — du klarer det!</p>
+    <p class="hint" id="hint">Velg modus og vis hva du kan!</p>
   </div>
   <script src="game.js"></script>
 </body>
