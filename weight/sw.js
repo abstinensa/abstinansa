@@ -1,5 +1,5 @@
 // Vektreisen service worker — offline-first cache
-const CACHE = 'vektreisen-v4';
+const CACHE = 'vektreisen-v5';
 const ASSETS = [
   './',
   './index.html',

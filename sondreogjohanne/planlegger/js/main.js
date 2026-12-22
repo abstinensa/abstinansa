@@ -1,6 +1,6 @@
 import { requirePassword } from '../../auth.js';
 
-if (!await requirePassword({ key: 'planlegger', hash: 'cbf5a8a3bc535135da3e21cd25ef99fc65b8798a36f819182ce2f5ce5813c782', redirectOnCancel: '../' })) {
+if (!await requirePassword({ key: 'planlegger', hash: '2a123b24b5b9e172341992531a565c07b8e242e0a0daa2b63656f7c9ca1f32d1', redirectOnCancel: '../' })) {
   throw new Error('auth failed');
 }
 document.querySelector('main').style.display = 'block';
