@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="nb" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fullstack-utvikler — portefølje og CV</title>
+  <meta name="description" content="Portefølje og interaktiv CV. Nesten sju år som fullstack-utvikler i et byrå, med PHP, JavaScript, TypeScript, REST-API, dashbord, SSO, WordPress og WooCommerce.">
+  <link rel="canonical" href="https://abstinensa.no/utvikler/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nb_NO">
+  <meta property="og:title" content="Fullstack-utvikler — portefølje og CV">
+  <meta property="og:description" content="Nesten sju år som fullstack-utvikler i et byrå. PHP, JavaScript, TypeScript, REST-API, dashbord, SSO, WordPress og WooCommerce.">
+  <meta property="og:url" content="https://abstinensa.no/utvikler/">
+  <meta id="theme-color" name="theme-color" content="#f3efe6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3efe6'/%3E%3Cpath d='M10 16h12M16 10v12' stroke='%231d4f4a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    document.documentElement.classList.replace("no-js", "js");
+    (function () {
+      try {
+        var theme = localStorage.getItem("abstinensa-utvikler-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+        var dark = theme === "dark" || (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var meta = document.getElementById("theme-color");
+        if (meta) meta.setAttribute("content", dark ? "#121614" : "#f3efe6");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innhold</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top">
+        <span class="brand-kicker">abstinensa.no</span>
+        <span class="brand-name">Utvikler</span>
+      </a>
+      <nav class="site-nav" aria-label="På denne siden">
+        <a href="#kompetanse">Kompetanse</a>
+        <a href="#erfaring">Erfaring</a>
+        <a href="#opplaering">Opplæring</a>
+        <a href="#fritid">Fritid</a>
+      </nav>
+      <div class="bar-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Bytt til mørkt utseende">
+          <span class="when-light" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M15.2 3.6a7.6 7.6 0 1 0 5.2 13.1A7.4 7.4 0 0 1 15.2 3.6z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="when-dark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M6.1 6.1l1.5 1.5M16.4 16.4l1.5 1.5M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          </span>
+        </button>
+        <button type="button" class="btn btn-print" id="print-cv">Skriv ut / Lagre CV som PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="innhold">
+    <section class="hero" id="top" aria-labelledby="hero-tittel">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="kicker">Portefølje og interaktiv CV</p>
+          <h1 id="hero-tittel">Fullstack-utvikler</h1>
+          <p class="lead">I nesten sju år jobbet jeg som fullstack-utvikler i et byrå. Jeg har bygget klientløsninger i PHP, JavaScript og TypeScript: REST-API-integrasjoner, dashbord, SSO-innlogging og skreddersydde utvidelser for WordPress og WooCommerce.</p>
+          <div class="hero-ctas">
+            <a class="btn" href="#kompetanse">Se kompetansen</a>
+            <button type="button" class="btn btn-ghost" id="print-cv-hero">Skriv ut / Lagre CV som PDF</button>
+            <a class="textlink" href="#erfaring">Les erfaringen</a>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="Kort oversikt">
+          <dl class="facts">
+            <div>
+              <dt>Byrå</dt>
+              <dd>Nesten sju år som fullstack-utvikler</dd>
+            </div>
+            <div>
+              <dt>Før det</dt>
+              <dd>Frilanser og webansvarlig</dd>
+            </div>
+            <div>
+              <dt>Database</dt>
+              <dd>SQL siden universitetet, mest MySQL og MariaDB</dd>
+            </div>
+            <div>
+              <dt>Hverdagen</dt>
+              <dd>Docker og Git, og opplæring av nyansatte</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="kompetanse" aria-labelledby="kompetanse-tittel">
+      <div class="wrap">
+        <p class="num">01 — Kompetanse</p>
+        <h2 id="kompetanse-tittel">Teknologi og fokusområder</h2>
+        <p class="section-lead">Filtrer kortene etter det du vil se. Alt her bygger på arbeidet i byrået, tiden som frilanser og webansvarlig, og det jeg lager på fritiden.</p>
+
+        <div class="filters" role="toolbar" aria-label="Filtrer kompetanse">
+          <button type="button" class="chip is-active" data-filter="alle" aria-pressed="true">Alle</button>
+          <button type="button" class="chip" data-filter="backend" aria-pressed="false">Backend &amp; API</button>
+          <button type="button" class="chip" data-filter="frontend" aria-pressed="false">Frontend &amp; Dashbord</button>
+          <button type="button" class="chip" data-filter="wordpress" aria-pressed="false">WordPress &amp; WooCommerce</button>
+          <button type="button" class="chip" data-filter="database" aria-pressed="false">Database &amp; DevOps</button>
+          <button type="button" class="chip" data-filter="fritid" aria-pressed="false">Fritidsprosjekter</button>
+        </div>
+        <p class="filter-status" id="filter-status" aria-live="polite">Viser alle kompetansekort.</p>
+
+        <ul class="cards" id="kompetanse-kort">
+          <li class="card" data-tags="backend">
+            <p class="card-kicker">Backend &amp; API</p>
+            <h3>REST-API-integrasjoner</h3>
+            <p>Koblet klientløsninger mot eksterne tjenester gjennom REST-API, som en del av fullstack-arbeidet i byrået.</p>
+          </li>
+          <li class="card" data-tags="backend">
+            <p class="card-kicker">Backend &amp; API</p>
+            <h3>SSO-innlogging</h3>
+            <p>Bygget innlogging med SSO, slik at brukere kommer inn i løsningene med eksisterende identitet.</p>
+          </li>
+          <li class="card" data-tags="backend wordpress">
+            <p class="card-kicker">PHP</p>
+            <h3>PHP i klientprosjekter</h3>
+            <p>PHP har vært et av hovedspråkene i byråarbeidet, både i egne løsninger og i utvidelser for WordPress og WooCommerce.</p>
+          </li>
+          <li class="card" data-tags="frontend">
+            <p class="card-kicker">Frontend &amp; Dashbord</p>
+            <h3>Dashbord</h3>
+            <p>Laget dashbord som samler og viser data for klientene, som en synlig del av fullstack-leveransene.</p>
+          </li>
+          <li class="card" data-tags="frontend backend">
+            <p class="card-kicker">JavaScript og TypeScript</p>
+            <h3>JavaScript og TypeScript</h3>
+            <p>Brukt JavaScript og TypeScript i klientløsningene, sammen med PHP, i nesten sju år i byrået.</p>
+          </li>
+          <li class="card" data-tags="wordpress">
+            <p class="card-kicker">WordPress</p>
+            <h3>Skreddersydde WordPress-utvidelser</h3>
+            <p>Utviklet tilpassede utvidelser for WordPress når standardfunksjonaliteten ikke dekket klientens behov.</p>
+          </li>
+          <li class="card" data-tags="wordpress">
+            <p class="card-kicker">WooCommerce</p>
+            <h3>Skreddersydde WooCommerce-utvidelser</h3>
+            <p>Bygget tilpassede utvidelser for WooCommerce, i samme spor som WordPress-arbeidet for klienter.</p>
+          </li>
+          <li class="card" data-tags="database">
+            <p class="card-kicker">Database</p>
+            <h3>SQL, MySQL og MariaDB</h3>
+            <p>Har jobbet med SQL siden universitetet. I praksis har det mest vært MySQL og MariaDB.</p>
+          </li>
+          <li class="card" data-tags="database">
+            <p class="card-kicker">DevOps</p>
+            <h3>Docker</h3>
+            <p>Docker er en del av den daglige arbeidsflyten, sammen med Git.</p>
+          </li>
+          <li class="card" data-tags="database">
+            <p class="card-kicker">DevOps</p>
+            <h3>Git</h3>
+            <p>Git brukes hver dag i arbeidet, fra byråleveranser til egne prosjekter.</p>
+          </li>
+          <li class="card" data-tags="fritid">
+            <p class="card-kicker">Fritidsprosjekter</p>
+            <h3>Skrivebordsapper i C#</h3>
+            <p>På fritiden bygger jeg skrivebordsapper i C#.</p>
+          </li>
+          <li class="card" data-tags="fritid">
+            <p class="card-kicker">Fritidsprosjekter</p>
+            <h3>Egne npm-pakker</h3>
+            <p>Publiserer egne npm-pakker som en del av arbeidet på si.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="erfaring" aria-labelledby="erfaring-tittel">
+      <div class="wrap">
+        <p class="num">02 — Erfaring</p>
+        <h2 id="erfaring-tittel">Karriere og bakgrunn</h2>
+        <p class="section-lead">Fra byråarbeidet og bakover: fullstack-utvikler, deretter frilanser og webansvarlig, og SQL fra studietiden.</p>
+
+        <ol class="timeline">
+          <li>
+            <p class="when">Siste periode · nesten sju år</p>
+            <h3>Fullstack-utvikler i et byrå</h3>
+            <p>I nesten sju år jobbet jeg som fullstack-utvikler i et byrå. Jeg bygget klientløsninger i PHP, JavaScript og TypeScript: REST-API-integrasjoner, dashbord, SSO-innlogging og skreddersydde utvidelser for WordPress og WooCommerce.</p>
+          </li>
+          <li>
+            <p class="when">Før byrået</p>
+            <h3>Frilanser og webansvarlig</h3>
+            <p>Før byråjobben arbeidet jeg som frilanser og webansvarlig.</p>
+          </li>
+          <li>
+            <p class="when">Studietiden</p>
+            <h3>Studier og SQL</h3>
+            <p>SQL har fulgt meg siden universitetet. Databasene jeg har brukt mest, er MySQL og MariaDB.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="opplaering" aria-labelledby="opplaering-tittel">
+      <div class="wrap split">
+        <div>
+          <p class="num">03 — Opplæring</p>
+          <h2 id="opplaering-tittel">Lært opp nyansatte</h2>
+          <p class="section-lead">Ved siden av utviklingen har jeg lært opp nyansatte. Docker og Git hører med i den samme hverdagen: det er verktøyene jeg selv bruker, og som nye kolleger må inn i.</p>
+        </div>
+        <ul class="note-list">
+          <li>
+            <strong>Onboarding</strong>
+            <span>Har lært opp nyansatte i arbeidet.</span>
+          </li>
+          <li>
+            <strong>Felles flyt</strong>
+            <span>Docker og Git er en del av den daglige arbeidsflyten.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="fritid" aria-labelledby="fritid-tittel">
+      <div class="wrap">
+        <p class="num">04 — Fritid</p>
+        <h2 id="fritid-tittel">Det jeg lager på si</h2>
+        <p class="section-lead">Utenom klientarbeidet bygger jeg skrivebordsapper i C# og publiserer egne npm-pakker.</p>
+        <div class="hobby-grid">
+          <article class="hobby">
+            <p class="card-kicker">C#</p>
+            <h3>Skrivebordsapper</h3>
+            <p>På fritiden lager jeg skrivebordsapper i C#.</p>
+          </article>
+          <article class="hobby">
+            <p class="card-kicker">npm</p>
+            <h3>Egne pakker</h3>
+            <p>Jeg publiserer egne npm-pakker.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section print-cta no-print" aria-labelledby="cv-tittel">
+      <div class="wrap cv-box">
+        <div>
+          <p class="num">CV</p>
+          <h2 id="cv-tittel">Skriv ut eller lagre som PDF</h2>
+          <p>Utskriften viser en ryddig CV-visning med kompetanse, erfaring, opplæring og fritidsprosjekter. Filtre og knapper blir med vilje borte på papir.</p>
+        </div>
+        <button type="button" class="btn" id="print-cv-bottom">Skriv ut / Lagre CV som PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <p>Fullstack-utvikler · portefølje og CV</p>
+      <p><a href="https://abstinensa.no/">Tilbake til abstinensa.no</a></p>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="wrap noscript">Filtrering og temabytte trenger JavaScript. Innholdet på siden kan leses likevel, og CV-en kan skrives ut fra nettleseren.</p>
+  </noscript>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
