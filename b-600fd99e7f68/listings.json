@@ -1,6 +1,6 @@
 {
-  "count": 50,
-  "date": "2026-12-22",
+  "count": 48,
+  "date": "2026-12-23",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -503,53 +503,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Røahagan 1 P, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/9/vertical-2/23/4/471/417/444_eb3dfdb8-0f9f-44b7-8957-f6d49cb77610.jpg",
-      "bra": 106,
-      "bra_til": null,
-      "bydeler": [
-        "Røa"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 0,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "471417444",
-      "kvm_pris": 103679,
-      "lat": 59.9473,
-      "lng": 10.6475,
-      "lokalomrade": "Røa sentrum / Røahagan",
-      "megler": "Belèven Eiendomsmegling",
-      "ny": false,
-      "omrade": "Røa sentrum / Røahagan · Røa",
-      "overskrift": "Innholdsrikt rekkehus med gjennomgående god standard, herlige uteplasser i hver etasje, hage og 2 p-plasser!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 10990000,
-          "totalpris": 11265840
-        }
-      ],
-      "prisantydning": 10990000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-09-21T11:12:56+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 11265840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=471417444",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Øverliveien 78, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/07/0/471/862/980_c7291eb6-1dc8-495f-8816-ae3cf5631281.jpg",
@@ -971,7 +924,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-22T12:56:35+00:00",
+      "publisert": "2026-12-22T13:00:08+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
@@ -1323,53 +1276,6 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478020033",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
-      "address": "Frostveien 18 B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/10/0/478/247/340_7dcf3a3e-7ae0-4dc5-9733-961d8dccccd1.jpg",
-      "bra": 142,
-      "bra_til": null,
-      "bydeler": [
-        "Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 2813,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "478247340",
-      "kvm_pris": 64789,
-      "lat": 59.85745,
-      "lng": 10.82057,
-      "lokalomrade": "Munkerud | Nordstrand",
-      "megler": "PrivatMegleren Stensrud, Norheim & Partnere",
-      "ny": false,
-      "omrade": "Munkerud | Nordstrand · Nordstrand",
-      "overskrift": "Familievennlig rekkehus fra 2012 | Oppgradert standard | 4-5 soverom | Stor terrasse og veranda | Dobbelgarasje m/lading",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 9200000,
-          "totalpris": 9431390
-        }
-      ],
-      "prisantydning": 9200000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-10-10T19:29:11+00:00",
-      "soverom": 4,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 9431390,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478247340",
       "visning": null,
       "visning_i_dag": false
     },
@@ -2387,7 +2293,7 @@
       "publisert": "2026-12-12T17:07:21+00:00",
       "soverom": 4,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 3635816,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2445,5 +2351,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-22T11:57:06.932700+01:00"
+  "updated_at": "2026-12-23T12:06:08.877030+01:00"
 }
