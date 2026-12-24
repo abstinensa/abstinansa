@@ -1,6 +1,6 @@
 {
   "count": 48,
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -255,7 +255,7 @@
     {
       "address": "Nordengveien 73, Oslo",
       "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/item/461027042/50990234-c084-4315-9e9f-bc4a085c71cb",
+      "bilde": "https://images.finncdn.no/dynamic/960w/item/461027042/4e4a53d2-9ae7-47cc-9932-b96a48f25cf6",
       "bra": null,
       "bra_til": null,
       "bydeler": [
@@ -288,7 +288,7 @@
       "prisendring_felt": null,
       "prisfall": false,
       "privat": false,
-      "publisert": "2026-11-24T09:10:09+00:00",
+      "publisert": "2026-12-24T09:13:31+00:00",
       "soverom": 5,
       "soverom_til": null,
       "status": "kommer_for_salg",
@@ -2351,5 +2351,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-23T12:06:08.877030+01:00"
+  "updated_at": "2026-12-24T12:07:19.273866+01:00"
 }
