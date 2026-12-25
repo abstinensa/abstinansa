@@ -1,6 +1,6 @@
 {
-  "count": 48,
-  "date": "2026-12-24",
+  "count": 47,
+  "date": "2026-12-25",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -1280,58 +1280,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Hellerudfaret 24B, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/10/vertical-2/27/2/478/553/782_6cec8aea-2fa7-4032-8f39-063e6ad849c0.jpg",
-      "bra": 124,
-      "bra_til": null,
-      "bydeler": [
-        "Hellerud"
-      ],
-      "eierform": "Andel",
-      "felleskost": 7012,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 8500000,
-      "forrige_totalpris": 8808689,
-      "id": "478553782",
-      "kvm_pris": 66048,
-      "lat": 59.9042,
-      "lng": 10.8527,
-      "lokalomrade": "Oppsal/Trasop",
-      "megler": "Notar Oslo",
-      "ny": false,
-      "omrade": "Oppsal/Trasop · Hellerud",
-      "overskrift": "Spennende oppussingsobjekt med attraktiv og barnevennlig beliggenhet. Umiddelbar nærhet til marka. Utbyggingsmuligheter!",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 8500000,
-          "totalpris": 8808689
-        },
-        {
-          "date": "2026-11-28",
-          "prisantydning": 8190000,
-          "totalpris": 8498689
-        }
-      ],
-      "prisantydning": 8190000,
-      "prisantydning_til": null,
-      "prisendring": -310000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-11-27T15:55:52+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 8498689,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=478553782",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Lusetjernveien 32A, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/17/1/478/562/921_876044f0-51c0-4967-8506-1c752d14e0c1.jpg",
@@ -2351,5 +2299,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-24T12:07:19.273866+01:00"
+  "updated_at": "2026-12-25T12:16:31.234739+01:00"
 }
