@@ -1,0 +1,38 @@
+# count<TAB>path<TAB>source line
+# Line numbers are omitted so an edit above an existing use does not fail the check.
+# A new or repeated innerHTML line fails until this file is regenerated after review.
+1	bergen-events.html	card.innerHTML = `
+2	bergen-events.html	document.getElementById('dateBadge').innerHTML =
+1	bergen-events.html	grid.innerHTML = '';
+1	modenhet/index.html	btn.innerHTML = `<span class="marker">${String.fromCharCode(97 + idx)}.</span><span class="text">${opt.t}</span>`;
+1	modenhet/index.html	dlist.innerHTML = '';
+1	modenhet/index.html	document.getElementById('level-art').innerHTML = levelArt[level.level];
+1	modenhet/index.html	document.getElementById('level-name').innerHTML = `<em>${level.level}</em>.`;
+1	modenhet/index.html	g.innerHTML = lines.join('');
+1	modenhet/index.html	item.innerHTML = `<span class="name">${q.dim}</span><span class="bar" style="--w: 0%"></span><span class="val">${scores[i]}/4</span>`;
+1	modenhet/index.html	li.innerHTML = `<span class="num">${pad(i + 1)}</span><span class="text">${a}</span>`;
+2	modenhet/index.html	list.innerHTML = '';
+1	modenhet/index.html	row.innerHTML = '';
+1	modenhet/index.html	svg.innerHTML = html;
+1	sondreogjohanne/planlegger/js/crud-table.js	tableEl.innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
+3	sparebanken/index.html	msg.innerHTML = `
+1	stord/index.html	list.innerHTML = "";
+1	stord/index.html	row.innerHTML = '<span><span class="t"></span><span class="d"></span></span><span class="arr"></span>';
+1	takk/index.html	overlay.innerHTML =
+1	taktstokk/js/app.js	if (state.view !== 'home') stage.innerHTML = viewMarkup(state.view);
+1	taktstokk/js/app.js	themeButton.innerHTML = theme === 'dark' ? sunIcon() : moonIcon();
+1	taktstokk/js/i18n.js	if (value) el.innerHTML = value[active] ?? value.nb;
+1	weight/index.html	$('insight-summary').innerHTML=sum;
+1	weight/index.html	$('log-feedback').innerHTML=`Sist logget: <strong>${fmt(w)} kg</strong> (${new Date(d).toLocaleDateString('no-NO')}).`+left;
+1	weight/index.html	box.innerHTML='<p class="sub">Fyll inn startvekt, målvekt og uker under innstillinger.</p>';
+1	weight/index.html	const box=$('badges'); box.innerHTML='';
+1	weight/index.html	const box=$('insights'); box.innerHTML='';
+1	weight/index.html	const box=$('quests'); box.innerHTML='';
+1	weight/index.html	const box=$('weeks'); box.innerHTML='';
+1	weight/index.html	const ul=$('hist'); ul.innerHTML='';
+1	weight/index.html	el.innerHTML=`<div class="em">${b.em}</div><div class="nm">${b.nm}</div>`;
+1	weight/index.html	el.innerHTML=`<div class="ic">${q.ic}</div>
+1	weight/index.html	el.innerHTML=`<div class="iv">${c.v}</div><div class="il">${c.l}</div><div class="ih">${c.h}</div>`;
+1	weight/index.html	el.innerHTML=`<div class="iv">${fmt(best)}</div><div class="il">beste veiing (kg)</div><div class="ih">din rekord</div>`;
+1	weight/index.html	el.innerHTML=`<div class="wn">Uke ${i+1}</div>
+1	weight/index.html	li.innerHTML=`<span>⚖️ ${fmt(e.w)} kg <em style="color:${prev&&e.w<=prev.w?'#4f9d69':'#c4593e'};font-style:normal;font-size:.8rem">${diff}</em></span>

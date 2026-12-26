@@ -20,9 +20,9 @@ cd workers/taktstokk
 npx wrangler secret put AI_API_KEY
 ```
 
-Set `ALLOWED_ORIGIN` to the site origin, for example `https://abstinensa.no`, under `[vars]` in `wrangler.toml` or as its own secret. Requests are refused until that origin is set. The worker also refuses a browser `Origin` that does not match.
+Set `ALLOWED_ORIGIN` to the site origin, for example `https://abstinensa.no`, under `[vars]` in `wrangler.toml` or as its own secret. `POST /interview` is refused until that origin is set, and it is refused when the request `Origin` is missing or different. The API key is sent only to an https host listed in `AI_ALLOWED_HOSTS` (default `api.openai.com`).
 
-`AI_BASE_URL` defaults to `https://api.openai.com/v1`. `AI_MODEL` defaults to `gpt-4.1-mini`. Change either in `wrangler.toml` if you use another OpenAI-compatible endpoint.
+`AI_BASE_URL` defaults to `https://api.openai.com/v1`. `AI_MODEL` defaults to `gpt-4.1-mini`. Another OpenAI-compatible host has to be added to `AI_ALLOWED_HOSTS` before `AI_BASE_URL` may point at it.
 
 Do not commit `.dev.vars`, `wrangler.toml` secrets, or a key inside the static site.
 

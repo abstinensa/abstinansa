@@ -359,7 +359,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px}
 
 <div id="toast"></div>
 
-<!-- Sky-lagring: fyll inn din egen Supabase URL + anon key her (se SKY-OPPSETT.md). Tomt = ren lokal lagring. -->
+<!-- Sky-lagring is off while supabase-config.js is empty. See SKY-OPPSETT.md. -->
 <script src="supabase-config.js"></script>
 
 <script>
@@ -896,10 +896,27 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px}
 
   async function cloudLogout(){ if(sb){ try{ await sb.auth.signOut(); toast('Logget ut'); }catch(e){} } }
 
+  // Pinned build with a subresource integrity hash. A swapped CDN file will not run.
+  const SUPABASE_JS_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';
+  const SUPABASE_JS_SRI='sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7';
+  function loadSupabase(){
+    if(window.supabase&&window.supabase.createClient) return Promise.resolve(window.supabase);
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=SUPABASE_JS_SRC;
+      s.integrity=SUPABASE_JS_SRI;
+      s.crossOrigin='anonymous';
+      s.referrerPolicy='no-referrer';
+      s.onload=()=>window.supabase&&window.supabase.createClient?resolve(window.supabase):reject(new Error('supabase-js mangler'));
+      s.onerror=()=>reject(new Error('supabase-js kunne ikke lastes'));
+      document.head.appendChild(s);
+    });
+  }
+
   async function initCloud(){
     if(!CLOUD_ENABLED){ $('cloud-disabled').classList.remove('hidden'); return; }
     try{
-      const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      const m=await loadSupabase();
       sb=m.createClient(SB_CFG.url,SB_CFG.anonKey);
       const {data:{session}}=await sb.auth.getSession();
       onAuthChange(session);

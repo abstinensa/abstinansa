@@ -474,8 +474,57 @@
     });
 
     // Pokemon search
+    function pokeId(term) {
+        const id = String(term || '').trim().toLowerCase();
+        if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Ugyldig navn');
+        return id;
+    }
+
+    function spriteUrl(data) {
+        const url = data?.sprites?.other?.['official-artwork']?.front_default || data?.sprites?.front_default || '';
+        try {
+            const parsed = new URL(url);
+            if (parsed.protocol !== 'https:') return '';
+            return parsed.href;
+        } catch {
+            return '';
+        }
+    }
+
+    function message(parent, text) {
+        parent.replaceChildren();
+        const p = document.createElement('p');
+        p.className = 'message';
+        p.textContent = text;
+        parent.append(p);
+    }
+
+    function pokeCard(data) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const src = spriteUrl(data);
+        if (src) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = String(data.name || '');
+            card.append(img);
+        }
+        const h2 = document.createElement('h2');
+        h2.textContent = String(data.name || '');
+        const types = document.createElement('div');
+        types.className = 'types';
+        for (const item of data.types || []) {
+            const badge = document.createElement('span');
+            badge.className = 'type-badge';
+            badge.textContent = String(item?.type?.name || '');
+            types.append(badge);
+        }
+        card.append(h2, types);
+        return card;
+    }
+
     async function fetchPokemon(term) {
-        const url = `https://pokeapi.co/api/v2/pokemon/${term.toLowerCase().trim()}`;
+        const url = `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(pokeId(term))}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error('Fant ikke Pokemon');
         return res.json();
@@ -484,22 +533,13 @@
     document.getElementById('search').addEventListener('click', async () => {
         const query = document.getElementById('query').value;
         const results = document.getElementById('results');
-        results.innerHTML = '';
+        results.replaceChildren();
         if (!query) return;
         try {
             const data = await fetchPokemon(query);
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `
-                <img src="${data.sprites.other['official-artwork'].front_default || data.sprites.front_default}" alt="${data.name}">
-                <h2>${data.name}</h2>
-                <div class="types">
-                    ${data.types.map(t => `<span class="type-badge">${t.type.name}</span>`).join('')}
-                </div>
-            `;
-            results.appendChild(card);
+            results.appendChild(pokeCard(data));
         } catch (e) {
-            results.innerHTML = '<p class="message">Kunne ikke finne Pokemon med det navnet/ID.</p>';
+            message(results, 'Kunne ikke finne Pokemon med det navnet/ID.');
         }
     });
 
@@ -544,33 +584,53 @@
     document.getElementById('transform').addEventListener('click', async () => {
         const name = document.getElementById('nameInput').value.trim();
         const container = document.getElementById('transformResult');
-        container.innerHTML = '';
+        container.replaceChildren();
         container.classList.remove('visible');
         if (!name) return;
 
         const pokemonName = getPokemonForName(name);
         try {
             const data = await fetchPokemon(pokemonName);
-            const img = data.sprites.other['official-artwork'].front_default || data.sprites.front_default;
-            container.innerHTML = `
-                <p class="arrow-text">✨ ${name} → ${data.name} ✨</p>
-                <div class="transform-card">
-                    <img src="${img}" alt="${data.name}">
-                    <h2>${data.name}</h2>
-                    <p class="person-name">${name} sin Pokemon</p>
-                    <div class="types">
-                        ${data.types.map(t => `<span class="type-badge">${t.type.name}</span>`).join('')}
-                    </div>
-                    <div class="stats">
-                        ${data.stats.slice(0, 6).map(s => `
-                            <div class="stat"><strong>${s.base_stat}</strong> ${s.stat.name}</div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+            const lead = document.createElement('p');
+            lead.className = 'arrow-text';
+            lead.textContent = `✨ ${name} → ${data.name || ''} ✨`;
+            const card = document.createElement('div');
+            card.className = 'transform-card';
+            const src = spriteUrl(data);
+            if (src) {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = String(data.name || '');
+                card.append(img);
+            }
+            const h2 = document.createElement('h2');
+            h2.textContent = String(data.name || '');
+            const person = document.createElement('p');
+            person.className = 'person-name';
+            person.textContent = `${name} sin Pokemon`;
+            const types = document.createElement('div');
+            types.className = 'types';
+            for (const item of data.types || []) {
+                const badge = document.createElement('span');
+                badge.className = 'type-badge';
+                badge.textContent = String(item?.type?.name || '');
+                types.append(badge);
+            }
+            const stats = document.createElement('div');
+            stats.className = 'stats';
+            for (const stat of (data.stats || []).slice(0, 6)) {
+                const row = document.createElement('div');
+                row.className = 'stat';
+                const strong = document.createElement('strong');
+                strong.textContent = String(stat?.base_stat ?? '');
+                row.append(strong, document.createTextNode(` ${stat?.stat?.name || ''}`));
+                stats.append(row);
+            }
+            card.append(h2, person, types, stats);
+            container.append(lead, card);
             container.classList.add('visible');
         } catch (e) {
-            container.innerHTML = '<p class="message">Noe gikk galt med transformasjonen!</p>';
+            message(container, 'Noe gikk galt med transformasjonen!');
             container.classList.add('visible');
         }
     });

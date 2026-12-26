@@ -1,0 +1,5 @@
+{
+  "name": "taktstokk-worker",
+  "private": true,
+  "type": "module"
+}

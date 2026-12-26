@@ -4,7 +4,15 @@ Passordbeskytta bryllupsside og bryllupsplanleggar på `abstinensa.no/sondreogjo
 
 ## Tilgang
 
-Sidene har ei enkel vakt i nettlesaren. Det er berre tilsløring, ikkje ekte sikkerheit, og verdiane står ikkje i denne fila. For å byte vakt-hash, oppdater `hash` der `requirePassword` vert kalla (sjå kommentaren i `auth.js`).
+Sidene har ei enkel vakt i nettlesaren. Det er berre tilsløring, ikkje ekte sikkerheit, og verdiane står ikkje i denne fila.
+
+Passorda som tidlegare låg i klartekst i git-historikken er brende. Ikkje bruk dei om att. Lag eit nytt hash frå ein lang passfrase (minst 16 teikn) og lim det inn der `requirePassword` vert kalla:
+
+```bash
+GATE_PASSWORD='ein lang passfrase' node scripts/security/gate-hash.mjs
+```
+
+Ikkje commit passfrasen. Vakta stoppar berre tilfeldige besøkande.
 
 ## Datalagring
 
