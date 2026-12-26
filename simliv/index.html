@@ -2,12 +2,12 @@
 <html lang="nb">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#e8f6ef">
-  <meta name="description" content="SimLiv — et koselig 3D-livssimulatorspill. Styr behov, møbler huset, jobb hjemmefra og bli kjent med naboene.">
+  <meta name="description" content="SimLiv — et koselig 3D-livssimulatorspill. Styr behov, møbler huset, jobb hjemmefra, lær økonomi i SimBanken og bli kjent med naboene.">
   <title>SimLiv — et lite liv</title>
   <link rel="canonical" href="https://abstinensa.no/simliv/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
@@ -24,36 +24,50 @@
 <body>
   <div id="app">
     <header class="topbar">
-      <a class="back" href="../" aria-label="Tilbake til forsiden">Tilbake</a>
-      <div class="brand">
-        <span class="plumbob-mini" id="brandPlumbob" aria-hidden="true"></span>
-        <div>
-          <h1>SimLiv</h1>
-          <p class="tagline">Et ekte lite liv i 3D</p>
+      <div class="top-desktop">
+        <a class="back" href="../" aria-label="Tilbake til forsiden">Tilbake</a>
+        <div class="brand">
+          <span class="plumbob-mini" id="brandPlumbob" aria-hidden="true"></span>
+          <div>
+            <h1>SimLiv</h1>
+            <p class="tagline">Et ekte lite liv i 3D</p>
+          </div>
+        </div>
+        <div class="clock-block" aria-live="polite">
+          <strong id="dayLabel">Dag 1</strong>
+          <span id="timeLabel">08:00</span>
+          <span id="periodLabel" class="period">Morgen</span>
+        </div>
+        <div class="money-block">
+          <span class="money-kicker">Brukskonto</span>
+          <strong id="moneyLabel">1 800 kr</strong>
+        </div>
+        <div class="speed-block" role="group" aria-label="Tidskontroll">
+          <button type="button" class="spd" id="btnPause" aria-pressed="false" title="Pause">❚❚</button>
+          <button type="button" class="spd is-on" data-speed="1" title="Normal fart">1x</button>
+          <button type="button" class="spd" data-speed="2" title="Dobbel fart">2x</button>
+          <button type="button" class="spd" data-speed="3" title="Trippel fart">3x</button>
+        </div>
+        <div class="mode-block" role="tablist" aria-label="Spillmodus">
+          <button type="button" class="mode is-on" id="btnLive" role="tab" aria-selected="true">Spill</button>
+          <button type="button" class="mode" id="btnBuy" role="tab" aria-selected="false">Kjøp</button>
+        </div>
+        <div class="util-block">
+          <button type="button" class="icon-btn" id="btnBankTop" aria-label="Åpne SimBanken">Bank</button>
+          <button type="button" class="icon-btn" id="btnMute" aria-pressed="false" aria-label="Slå av lyd">Lyd</button>
+          <button type="button" class="icon-btn" id="btnNew" aria-label="Nytt spill">Nytt</button>
         </div>
       </div>
-      <div class="clock-block" aria-live="polite">
-        <strong id="dayLabel">Dag 1</strong>
-        <span id="timeLabel">08:00</span>
-        <span id="periodLabel" class="period">Morgen</span>
-      </div>
-      <div class="money-block">
-        <span class="money-kicker">Penger</span>
-        <strong id="moneyLabel">1 800 kr</strong>
-      </div>
-      <div class="speed-block" role="group" aria-label="Tidskontroll">
-        <button type="button" class="spd" id="btnPause" aria-pressed="false" title="Pause">❚❚</button>
-        <button type="button" class="spd is-on" data-speed="1" title="Normal fart">1x</button>
-        <button type="button" class="spd" data-speed="2" title="Dobbel fart">2x</button>
-        <button type="button" class="spd" data-speed="3" title="Trippel fart">3x</button>
-      </div>
-      <div class="mode-block" role="tablist" aria-label="Spillmodus">
-        <button type="button" class="mode is-on" id="btnLive" role="tab" aria-selected="true">Spill</button>
-        <button type="button" class="mode" id="btnBuy" role="tab" aria-selected="false">Kjøp</button>
-      </div>
-      <div class="util-block">
-        <button type="button" class="icon-btn" id="btnMute" aria-pressed="false" aria-label="Slå av lyd">Lyd</button>
-        <button type="button" class="icon-btn" id="btnNew" aria-label="Nytt spill">Nytt</button>
+
+      <div class="top-mobile">
+        <div class="top-id">
+          <strong id="simNameTop">Nora</strong>
+          <span><b id="dayLabelM">Dag 1</b> · <b id="timeLabelM">08:00</b></span>
+        </div>
+        <strong class="top-money" id="moneyLabelM">1 800 kr</strong>
+        <button type="button" class="icon-btn speed-cycle" id="btnSpeedCycle" aria-label="Bytt hastighet">1x</button>
+        <button type="button" class="icon-btn" id="btnCamSheet" aria-label="Kamera">◎</button>
+        <button type="button" class="icon-btn" id="btnMenu" aria-label="Meny">☰</button>
       </div>
     </header>
 
@@ -62,74 +76,209 @@
       <div class="queue" id="queue" aria-label="Handlingskø"></div>
       <div class="people-strip" id="peopleStrip" aria-label="Folk i huset"></div>
       <div class="bubbles" id="bubbles"></div>
+      <div class="walk-ripple" id="walkRipple" hidden></div>
       <div class="action-menu" id="actionMenu" hidden></div>
       <div class="toast" id="toast" hidden></div>
-      <p class="hint" id="hint">Trykk på en person for å snakke</p>
-      <div class="cam-fabs">
-        <button type="button" class="fab" id="btnFocus">Fokus på sim</button>
-        <button type="button" class="fab ghost" id="btnFit">Hele huset</button>
+      <p class="hint" id="hint">Trykk på gulvet for å gå, eller på en person for å snakke</p>
+
+      <div class="place-pill" id="placePill" hidden>
+        <span id="placePillText">Plasser møbel — trykk i huset</span>
+        <button type="button" class="icon-btn" id="btnCancelPlacePill">Avbryt</button>
       </div>
-      <aside class="convo" id="convoPanel" hidden>
-        <div class="convo-head">
-          <canvas id="talkPortrait" width="72" height="72" aria-hidden="true"></canvas>
-          <div>
-            <strong id="convoName">Maja</strong>
-            <div class="rel-line"><span id="friendTitle">Venn</span><i><b id="friendBar"></b></i></div>
-            <div class="rel-line love"><span id="romanceTitle">Gnist</span><i><b id="romanceBar"></b></i></div>
+
+      <div class="cam-fabs" aria-label="Kamerakontroll">
+        <button type="button" class="fab fab-icon" id="btnZoomIn" aria-label="Zoom inn">+</button>
+        <button type="button" class="fab fab-icon ghost" id="btnZoomOut" aria-label="Zoom ut">−</button>
+        <button type="button" class="fab" id="btnFocus">Fokus</button>
+        <button type="button" class="fab ghost desktop-only" id="btnFit">Hele huset</button>
+      </div>
+
+      <aside class="sheet convo" id="convoPanel" hidden>
+        <div class="sheet-head">
+          <div class="convo-head">
+            <canvas id="talkPortrait" width="72" height="72" aria-hidden="true"></canvas>
+            <div>
+              <strong id="convoName">Maja</strong>
+              <div class="rel-line"><span id="friendTitle">Venn</span><i><b id="friendBar"></b></i></div>
+              <div class="rel-line love"><span id="romanceTitle">Gnist</span><i><b id="romanceBar"></b></i></div>
+            </div>
           </div>
-          <button type="button" class="icon-btn" id="btnEndTalk">Lukk</button>
+          <button type="button" class="sheet-close" id="btnEndTalk" aria-label="Lukk samtale">×</button>
         </div>
         <div class="convo-log" id="convoLog"></div>
         <div class="convo-replies" id="convoReplies"></div>
       </aside>
+
+      <aside class="sheet catalog" id="catalog" hidden>
+        <div class="sheet-head">
+          <div class="catalog-head">
+            <h2>Kjøp og bygg</h2>
+            <p>Velg en gjenstand. Arket lukkes, så du kan plassere i huset.</p>
+          </div>
+          <button type="button" class="sheet-close" id="btnCloseCatalog" aria-label="Lukk kjøp">×</button>
+        </div>
+        <div class="catalog-list" id="catalogList"></div>
+        <div class="catalog-foot">
+          <button type="button" class="hud-btn" id="btnSell" disabled>Selg valgt</button>
+          <button type="button" class="hud-btn ghost" id="btnCancelPlace">Avbryt</button>
+        </div>
+      </aside>
+
+      <aside class="sheet" id="actionsSheet" hidden>
+        <div class="sheet-head">
+          <h2>Handlinger</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk handlinger">×</button>
+        </div>
+        <div class="quick-grid" id="quickGrid"></div>
+      </aside>
+
+      <aside class="sheet" id="talkSheet" hidden>
+        <div class="sheet-head">
+          <h2>Snakk med noen</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk snakk">×</button>
+        </div>
+        <p class="sheet-lead">Velg en person. Simmen går bort og starter en prat.</p>
+        <div class="talk-list" id="talkList"></div>
+      </aside>
+
+      <aside class="sheet" id="needsSheet" hidden>
+        <div class="sheet-head">
+          <h2>Behov og liv</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk behov">×</button>
+        </div>
+        <div class="needs-sheet-body">
+          <div class="portrait-wrap sheet-portrait">
+            <canvas id="portraitSheet" width="84" height="84" aria-hidden="true"></canvas>
+            <div class="sim-meta">
+              <strong id="simNameHud">Nora</strong>
+              <span id="moodLabel">Fornøyd</span>
+              <span id="careerLabel">Praktikant</span>
+            </div>
+          </div>
+          <div class="needs" id="needs" aria-label="Behov">
+            <div class="need" data-need="hunger"><span>Sult</span><i><b></b></i></div>
+            <div class="need" data-need="energy"><span>Energi</span><i><b></b></i></div>
+            <div class="need" data-need="social"><span>Sosialt</span><i><b></b></i></div>
+            <div class="need" data-need="fun"><span>Moro</span><i><b></b></i></div>
+            <div class="need" data-need="hygiene"><span>Hygiene</span><i><b></b></i></div>
+            <div class="need" data-need="bladder"><span>Blære</span><i><b></b></i></div>
+          </div>
+          <div class="skills-mini" id="skillsMini">
+            <div><span>Matlaging</span><b id="skCook">1</b></div>
+            <div><span>Teknologi</span><b id="skTech">1</b></div>
+            <div><span>Karisma</span><b id="skChar">1</b></div>
+            <div><span>Økonomi</span><b id="skEcon">1</b></div>
+          </div>
+          <div class="hud-actions">
+            <button type="button" class="hud-btn" id="btnWork">Jobbskift</button>
+            <button type="button" class="hud-btn" id="btnInvite">Inviter nabo</button>
+            <button type="button" class="hud-btn ghost" id="btnBankNeeds">SimBanken</button>
+          </div>
+        </div>
+      </aside>
+
+      <aside class="sheet bank-sheet" id="bankSheet" hidden>
+        <div class="sheet-head">
+          <div>
+            <p class="kicker">SimBanken</p>
+            <h2>Penger, sparing og lån</h2>
+          </div>
+          <button type="button" class="sheet-close" id="btnCloseBank" aria-label="Lukk bank">×</button>
+        </div>
+        <div class="bank-tabs" role="tablist" aria-label="SimBanken">
+          <button type="button" class="bank-tab is-on" data-bank-tab="konto">Konto</button>
+          <button type="button" class="bank-tab" data-bank-tab="budsjett">Budsjett</button>
+          <button type="button" class="bank-tab" data-bank-tab="lan">Lån</button>
+          <button type="button" class="bank-tab" data-bank-tab="laer">Lær</button>
+        </div>
+        <div class="sheet-body" id="bankBody"></div>
+      </aside>
+
+      <aside class="sheet" id="menuSheet" hidden>
+        <div class="sheet-head">
+          <h2>Meny</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk meny">×</button>
+        </div>
+        <div class="menu-list">
+          <a class="menu-link" href="../">Tilbake til forsiden</a>
+          <button type="button" class="hud-btn ghost" id="btnMuteM">Lyd</button>
+          <button type="button" class="hud-btn ghost" id="btnFitM">Vis hele huset</button>
+          <button type="button" class="hud-btn ghost" id="btnNewM">Nytt spill</button>
+        </div>
+      </aside>
+
+      <aside class="sheet" id="camSheet" hidden>
+        <div class="sheet-head">
+          <h2>Kamera</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk kamera">×</button>
+        </div>
+        <div class="menu-list">
+          <button type="button" class="hud-btn" id="btnFocusM">Fokus på sim</button>
+          <button type="button" class="hud-btn ghost" id="btnFitCam">Hele huset</button>
+          <button type="button" class="hud-btn ghost" id="btnZoomInM">Zoom inn</button>
+          <button type="button" class="hud-btn ghost" id="btnZoomOutM">Zoom ut</button>
+        </div>
+      </aside>
     </div>
 
     <footer class="hud">
-      <div class="portrait-wrap">
-        <canvas id="portrait" width="84" height="84" aria-hidden="true"></canvas>
-        <div class="plumbob" id="plumbob" title="Humør"></div>
-        <div class="sim-meta">
-          <strong id="simNameHud">Nora</strong>
-          <span id="moodLabel">Fornøyd</span>
-          <span id="careerLabel">Praktikant</span>
+      <div class="hud-desktop">
+        <button type="button" class="portrait-wrap" id="btnPortraitDesk" aria-label="Vis behov">
+          <canvas id="portrait" width="84" height="84" aria-hidden="true"></canvas>
+          <div class="plumbob" id="plumbob" title="Humør"></div>
+          <div class="sim-meta">
+            <strong id="simNameHudD">Nora</strong>
+            <span id="moodLabelD">Fornøyd</span>
+            <span id="careerLabelD">Praktikant</span>
+          </div>
+        </button>
+        <div class="needs" id="needsDesk" aria-label="Behov">
+          <div class="need" data-need="hunger"><span>Sult</span><i><b></b></i></div>
+          <div class="need" data-need="energy"><span>Energi</span><i><b></b></i></div>
+          <div class="need" data-need="social"><span>Sosialt</span><i><b></b></i></div>
+          <div class="need" data-need="fun"><span>Moro</span><i><b></b></i></div>
+          <div class="need" data-need="hygiene"><span>Hygiene</span><i><b></b></i></div>
+          <div class="need" data-need="bladder"><span>Blære</span><i><b></b></i></div>
+        </div>
+        <div class="skills-mini" id="skillsDesk">
+          <div><span>Mat</span><b id="skCookD">1</b></div>
+          <div><span>Tek</span><b id="skTechD">1</b></div>
+          <div><span>Snakk</span><b id="skCharD">1</b></div>
+          <div><span>Øk</span><b id="skEconD">1</b></div>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="hud-btn" id="btnWorkD">Jobbskift</button>
+          <button type="button" class="hud-btn" id="btnBankDesk">Bank</button>
+          <button type="button" class="hud-btn ghost" id="btnInviteD">Inviter nabo</button>
         </div>
       </div>
-      <div class="needs" id="needs" aria-label="Behov">
-        <div class="need" data-need="hunger"><span>Sult</span><i><b></b></i></div>
-        <div class="need" data-need="energy"><span>Energi</span><i><b></b></i></div>
-        <div class="need" data-need="social"><span>Sosialt</span><i><b></b></i></div>
-        <div class="need" data-need="fun"><span>Moro</span><i><b></b></i></div>
-        <div class="need" data-need="hygiene"><span>Hygiene</span><i><b></b></i></div>
-        <div class="need" data-need="bladder"><span>Blære</span><i><b></b></i></div>
-      </div>
-      <div class="skills-mini" id="skillsMini">
-        <div><span>Matlaging</span><b id="skCook">1</b></div>
-        <div><span>Teknologi</span><b id="skTech">1</b></div>
-        <div><span>Karisma</span><b id="skChar">1</b></div>
-      </div>
-      <div class="hud-actions">
-        <button type="button" class="hud-btn" id="btnWork">Jobbskift</button>
-        <button type="button" class="hud-btn" id="btnInvite">Inviter nabo</button>
+
+      <div class="hud-mobile">
+        <button type="button" class="dock-sim" id="btnPortrait" aria-label="Vis behov og humør">
+          <canvas id="portraitM" width="84" height="84" aria-hidden="true"></canvas>
+          <span class="mood-dot" id="moodDot"></span>
+          <span class="need-pill" id="needPill">OK</span>
+        </button>
+        <div class="dock-btns">
+          <button type="button" class="dock-btn" id="btnActions">Handlinger</button>
+          <button type="button" class="dock-btn" id="btnTalk">Snakk</button>
+          <button type="button" class="dock-btn" id="btnBank">Bank</button>
+          <button type="button" class="dock-btn" id="btnBuyM">Kjøp</button>
+          <button type="button" class="dock-btn" id="btnMore">Mer</button>
+        </div>
       </div>
     </footer>
-
-    <aside class="catalog" id="catalog" hidden>
-      <div class="catalog-head">
-        <h2>Kjøp og bygg</h2>
-        <p>Velg en gjenstand og trykk i huset for å plassere. Trykk et møbel for å selge.</p>
-      </div>
-      <div class="catalog-list" id="catalogList"></div>
-      <div class="catalog-foot">
-        <button type="button" class="hud-btn" id="btnSell" disabled>Selg valgt</button>
-        <button type="button" class="hud-btn ghost" id="btnCancelPlace">Avbryt</button>
-      </div>
-    </aside>
   </div>
 
-  <div class="modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="modal sheet-modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="modal-card">
-      <p class="kicker">Velkommen hjem</p>
-      <h2 id="startTitle">Lag din sim</h2>
+      <div class="sheet-head">
+        <div>
+          <p class="kicker">Velkommen hjem</p>
+          <h2 id="startTitle">Lag din sim</h2>
+        </div>
+      </div>
+      <div class="modal-scroll">
       <p class="lead">Velg hvem du vil være, antrekksfarge og to personlighetstrekk — eller hopp rett inn.</p>
 
       <div class="continue-row" id="continueRow" hidden>
@@ -160,6 +309,7 @@
         <div class="traits" id="traitPicks"></div>
       </div>
       <p id="traitBlurb">Velg to trekk som former hverdagen.</p>
+      </div>
 
       <div class="modal-actions">
         <button type="button" class="primary" id="btnStart">Start nytt liv</button>
