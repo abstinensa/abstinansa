@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#1a3a2a">
-  <meta name="description" content="SimLiv — et koselig livssimulatorspill. Styr behov, møbler huset, jobb hjemmefra og bli kjent med naboene.">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#e8f6ef">
+  <meta name="description" content="SimLiv — et koselig 3D-livssimulatorspill. Styr behov, møbler huset, jobb hjemmefra og bli kjent med naboene.">
   <title>SimLiv — et lite liv</title>
   <link rel="canonical" href="https://abstinensa.no/simliv/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a3a2a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
 </head>
 <body>
   <div id="app">
@@ -21,7 +29,7 @@
         <span class="plumbob-mini" id="brandPlumbob" aria-hidden="true"></span>
         <div>
           <h1>SimLiv</h1>
-          <p class="tagline">Et lite liv, et koselig hus</p>
+          <p class="tagline">Et ekte lite liv i 3D</p>
         </div>
       </div>
       <div class="clock-block" aria-live="polite">
@@ -31,7 +39,7 @@
       </div>
       <div class="money-block">
         <span class="money-kicker">Penger</span>
-        <strong id="moneyLabel">§ 1 800</strong>
+        <strong id="moneyLabel">1 800 kr</strong>
       </div>
       <div class="speed-block" role="group" aria-label="Tidskontroll">
         <button type="button" class="spd" id="btnPause" aria-pressed="false" title="Pause">❚❚</button>
@@ -52,14 +60,33 @@
     <div class="stage-wrap" id="stageWrap">
       <canvas id="world" aria-label="Huset i SimLiv"></canvas>
       <div class="queue" id="queue" aria-label="Handlingskø"></div>
+      <div class="people-strip" id="peopleStrip" aria-label="Folk i huset"></div>
+      <div class="bubbles" id="bubbles"></div>
       <div class="action-menu" id="actionMenu" hidden></div>
       <div class="toast" id="toast" hidden></div>
-      <p class="hint" id="hint">Trykk på et møbel for å velge handling</p>
+      <p class="hint" id="hint">Trykk på en person for å snakke</p>
+      <div class="cam-fabs">
+        <button type="button" class="fab" id="btnFocus">Fokus på sim</button>
+        <button type="button" class="fab ghost" id="btnFit">Hele huset</button>
+      </div>
+      <aside class="convo" id="convoPanel" hidden>
+        <div class="convo-head">
+          <canvas id="talkPortrait" width="72" height="72" aria-hidden="true"></canvas>
+          <div>
+            <strong id="convoName">Maja</strong>
+            <div class="rel-line"><span id="friendTitle">Venn</span><i><b id="friendBar"></b></i></div>
+            <div class="rel-line love"><span id="romanceTitle">Gnist</span><i><b id="romanceBar"></b></i></div>
+          </div>
+          <button type="button" class="icon-btn" id="btnEndTalk">Lukk</button>
+        </div>
+        <div class="convo-log" id="convoLog"></div>
+        <div class="convo-replies" id="convoReplies"></div>
+      </aside>
     </div>
 
     <footer class="hud">
       <div class="portrait-wrap">
-        <canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas>
+        <canvas id="portrait" width="84" height="84" aria-hidden="true"></canvas>
         <div class="plumbob" id="plumbob" title="Humør"></div>
         <div class="sim-meta">
           <strong id="simNameHud">Nora</strong>
@@ -83,14 +110,13 @@
       <div class="hud-actions">
         <button type="button" class="hud-btn" id="btnWork">Jobbskift</button>
         <button type="button" class="hud-btn" id="btnInvite">Inviter nabo</button>
-        <button type="button" class="hud-btn ghost" id="btnFit">Tilpass</button>
       </div>
     </footer>
 
     <aside class="catalog" id="catalog" hidden>
       <div class="catalog-head">
         <h2>Kjøp og bygg</h2>
-        <p>Velg en gjenstand, trykk i huset for å plassere. Trykk et møbel for å flytte eller selge.</p>
+        <p>Velg en gjenstand og trykk i huset for å plassere. Trykk et møbel for å selge.</p>
       </div>
       <div class="catalog-list" id="catalogList"></div>
       <div class="catalog-foot">
@@ -104,7 +130,7 @@
     <div class="modal-card">
       <p class="kicker">Velkommen hjem</p>
       <h2 id="startTitle">Lag din sim</h2>
-      <p class="lead">Velg navn, utseende og to personlighetstrekk — eller hopp rett inn.</p>
+      <p class="lead">Velg hvem du vil være, antrekksfarge og to personlighetstrekk — eller hopp rett inn.</p>
 
       <div class="continue-row" id="continueRow" hidden>
         <button type="button" class="primary" id="btnContinue">Fortsett lagret spill</button>
@@ -122,31 +148,18 @@
       </div>
 
       <div class="pick-block">
-        <span class="pick-label">Hår</span>
-        <div class="swatches" id="hairStyles"></div>
+        <span class="pick-label">Person</span>
+        <div class="model-picks" id="modelPicks"></div>
       </div>
       <div class="pick-block">
-        <span class="pick-label">Hårfarge</span>
-        <div class="swatches" id="hairColors"></div>
-      </div>
-      <div class="pick-block">
-        <span class="pick-label">Antrekk</span>
+        <span class="pick-label">Antrekksfarge</span>
         <div class="swatches" id="outfitColors"></div>
       </div>
-      <div class="pick-block">
-        <span class="pick-label">Hudtone</span>
-        <div class="swatches" id="skinTones"></div>
-      </div>
-
       <div class="pick-block">
         <span class="pick-label">Personlighet <em id="traitCount">0/2</em></span>
         <div class="traits" id="traitPicks"></div>
       </div>
-
-      <div class="preview-row">
-        <canvas id="createPreview" width="96" height="112" aria-hidden="true"></canvas>
-        <p id="traitBlurb">Velg to trekk som former hverdagen.</p>
-      </div>
+      <p id="traitBlurb">Velg to trekk som former hverdagen.</p>
 
       <div class="modal-actions">
         <button type="button" class="primary" id="btnStart">Start nytt liv</button>
@@ -155,6 +168,13 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <div class="load-screen" id="loadScreen" hidden>
+    <div class="load-card">
+      <div class="plumbob-mini"></div>
+      <p id="loadText">Laster hus og mennesker…</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
 </body>
 </html>
