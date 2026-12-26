@@ -54,6 +54,15 @@ export const PEOPLE = [
     personality: "flirt",
     blurb: "Sjarmerende nabo som fort blir personlig.",
     tint: "#8b3a3a"
+  },
+  {
+    id: "karoline",
+    name: "Karoline",
+    model: "ingrid",
+    gender: "f",
+    personality: "warm",
+    blurb: "Varm nabo med tealfarget genser. Liker ærlige samtaler, kveldsturer og å passe på folk rundt seg.",
+    tint: "#1f8a78"
   }
 ];
 
@@ -91,7 +100,10 @@ export const SOCIAL_CATS = [
       { id: "kiss", name: "Kysse", anim: "Talk", expr: "Kiss", friend: 4, romance: 14, mins: 10, minRomance: 25, milestone: 25 },
       { id: "propose", name: "Fri (Foreslå ekteskap) 💍", anim: "Cheer", expr: "Excited", friend: 6, romance: 12, mins: 14, minRomance: 55, milestone: 55 },
       { id: "wedding", name: "Arranger bryllup! 💒", anim: "Cheer", expr: "Excited", friend: 8, romance: 8, mins: 20, needsEngaged: true },
-      { id: "baby", name: "Få barn 👶", anim: "Cheer", expr: "Excited", friend: 6, romance: 6, mins: 16, needsBaby: true }
+      { id: "baby", name: "Prøv å få barn / Få barn 👶", anim: "Cheer", expr: "Excited", friend: 6, romance: 6, mins: 16, needsBaby: true },
+      { id: "tellpreg", name: "Fortell om graviditeten 🤰", anim: "Cheer", expr: "Excited", friend: 5, romance: 6, mins: 12, needsPregnant: true },
+      { id: "belly", name: "La partner kjenne på magen 🤍", anim: "Talk", expr: "Smile", friend: 4, romance: 7, mins: 12, needsPregnant: true },
+      { id: "babynames", name: "Snakk om babynavn", anim: "Talk", expr: "Smile", friend: 5, romance: 4, mins: 14, needsPregnant: true }
     ]
   },
   {
@@ -163,6 +175,9 @@ const LINES = {
     propose: ["Ja! Jeg vil gifte meg med deg.", "Oi… ja. Tusen ganger ja."],
     wedding: ["Jeg er så glad. Nå er vi gift.", "Dette er den fineste dagen."],
     baby: ["Vi skal ha barn. Jeg gleder meg.", "Et lite menneske. Sammen."],
+    tellpreg: ["Er det sant? Jeg blir helt varm. Kom hit!", "En baby. Med deg. Jeg smiler så det gjør vondt."],
+    belly: ["Oi… var det et spark? Jeg kjente det!", "Så liten, og allerede så ekte."],
+    babynames: ["Hva med Sofie? Eller noe helt vårt?", "Jeg liker navn som kjennes milde."],
     future: ["Jeg vil ha et liv som kjennes mitt. Ikke bare travelt.", "Om fem år håper jeg vi fortsatt snakker sånn her."],
     advice: ["Pust først. Så tar vi én ting om gangen.", "Du trenger ikke å ha alt klart i dag."],
     life: ["Livet er mer små øyeblikk enn store planer, tror jeg.", "Det viktigste er hvem som sitter ved bordet."],
@@ -191,6 +206,9 @@ const LINES = {
     propose: ["Ja. Jeg later som jeg er rolig. Jeg er det ikke.", "OK. Ja. Absolutt ja."],
     wedding: ["Vi klarte det. Jeg smiler. Ikke si det til noen.", "Gift. Det høres riktig ut."],
     baby: ["Et barn. Jeg må visst lære meg vuggesang.", "Jeg er klar. Tror jeg."],
+    tellpreg: ["Gravid. OK. Jeg trenger et sekund. …gratulerer. Til oss.", "Jeg later som jeg er rolig. Jeg er det ikke."],
+    belly: ["Jeg kjente det. Notert. Jeg er offisielt imponert.", "Magen din. Vår. Merkelig og fint."],
+    babynames: ["Kan vi unngå navn som rimer på Henrik?", "Jeg stemmer for noe kort. Og sterkt."],
     future: ["Jeg vil ha færre møter og mer tid som faktisk teller.", "Fremtiden er usikker. Pizza er det ikke."],
     advice: ["Skriv det ned. Hjernen lyver når den er trøtt.", "Ikke optimaliser livet før du har spist."],
     life: ["Folk later som de har kontroll. Det har de ikke. Det er greit.", "Mening kommer ofte etterpå, ikke før."],
@@ -219,6 +237,9 @@ const LINES = {
     propose: ["JA! Jeg visste det! Eller håpet. Samme det!", "Jeg sier ja før du rekker å angre!"],
     wedding: ["Vi er gift! Jeg skal danse hele kvelden!", "Beste dagen. Og jeg har hatt mange gode."],
     baby: ["En baby! Jeg har allerede tre navneforslag.", "Jeg skal synge. Mye."],
+    tellpreg: ["NEI! Jeg skal strikke! Jeg kan ikke strikke, men jeg skal!", "Baby! Jeg må ringe alle. Etter klemmen."],
+    belly: ["Den sparket! Jeg sverger! Eller så lo magen. Samme det!", "Kan jeg si hei inn dit? Hei, lille venn!"],
+    babynames: ["Jeg har en liste. Den er lang. Og søt.", "Hva med et navn som låter som solskinn?"],
     future: ["Jeg vil ha et liv med mer latter enn stress.", "Kanskje vi lager planer som ikke bare er 'en dag'."],
     advice: ["Ring en venn. Spis noe. Gå en tur. I den rekkefølgen.", "Du er sterkere enn du tror i kveld."],
     life: ["Livet er kort. Derfor tar jeg den ekstra kaka.", "Det som betyr noe, er hvem som får deg til å le."],
@@ -247,6 +268,9 @@ const LINES = {
     propose: ["Ja. Jeg vil bygge et rolig liv med deg.", "Ja. Takk for at du spurte så fint."],
     wedding: ["Nå er vi gift. Jeg tar det inn, stille og glad.", "Dette kjennes sant."],
     baby: ["Et barn. Vi tar det i vårt tempo.", "Jeg gleder meg til de små dagene."],
+    tellpreg: ["Så fint. Jeg er her, hele veien.", "Vi tar det rolig. Og glad."],
+    belly: ["Jeg kjenner varmen. Takk for at jeg fikk.", "Så stille, og likevel så mye liv."],
+    babynames: ["Vi finner et navn som kjennes hjemme.", "Kanskje et navn bestemor ville likt."],
     future: ["Jeg vil velge mer av det som gir ro, og mindre av det som bare fyller kalenderen.", "Fremtiden trenger ikke være stor for å være god."],
     advice: ["Spør deg hva du trenger, ikke hva du burde.", "Det er lov å vente til i morgen."],
     life: ["Livet blir lettere når vi slutter å late som vi alltid vet.", "Det dype ligger ofte i det vanlige."],
@@ -275,6 +299,9 @@ const LINES = {
     propose: ["JA! Endelig en scene verdig meg. Og deg.", "Jeg sier ja med hele orkesteret."],
     wedding: ["Gift! Noen må kaste blomster. Jeg tar det.", "For en forestilling. Beste slutt."],
     baby: ["En baby! Jeg synger vuggesang som en premiere.", "Familien vår får hovedrollen."],
+    tellpreg: ["En baby! Applaus! Jeg tar imot blomster på vegne av magen.", "Dette er første akt. Jeg elsker det."],
+    belly: ["Et spark! Stående applaus fra meg.", "Magen har allerede mer scene-nærvær enn meg."],
+    babynames: ["Navnet må kunne ropes fra bakerste rad.", "Jeg har tre dramatiske forslag. Og ett vanlig."],
     future: ["Jeg vil ha et liv med mer scene og mindre venting.", "Om fem år skal vi le av dette. Eller lage teater av det."],
     advice: ["Gjør det som føles sant, ikke det som ser pent ut på papiret.", "Hvis du er i tvil, ta den modige versjonen."],
     life: ["Livet er for kort for kjedelige samtaler.", "Vi er alle litt i en rolle. Velg en du liker."],
@@ -303,6 +330,9 @@ const LINES = {
     propose: ["Ja. Jeg har ventet på at du skulle spørre.", "Ja. Jeg vil ha dette, med deg."],
     wedding: ["Gift. Jeg holder hånden din hele dagen.", "Nå er det oss. Offisielt."],
     baby: ["Et barn med deg. Jeg er klar.", "Vi blir en familie. Det kjennes riktig."],
+    tellpreg: ["Jeg er så glad. Kom, la meg holde deg.", "En baby med deg. Jeg smiler allerede."],
+    belly: ["Jeg kjente det. Hei, lille en.", "Takk for at jeg fikk kjenne."],
+    babynames: ["Jeg liker navn som kjennes som oss.", "Vi kan hviske navn til magen i kveld."],
     future: ["Jeg vil ha mer av det som kjennes ekte. Kanskje med deg i bildet.", "Fremtiden er åpen. Jeg liker den bedre når vi snakker sånn."],
     advice: ["Ikke gjør deg mindre enn du er.", "Hvis noe gnager, si det. Jeg tåler ærlighet."],
     life: ["Livet blir bedre når man tør å mene noe om det.", "Jeg tror på folk mer enn på planer."],

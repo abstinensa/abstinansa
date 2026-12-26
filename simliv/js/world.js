@@ -17,9 +17,19 @@ const EXPRESSIONS = {
   Angry: { browDownLeft: 0.9, browDownRight: 0.9, eyeSquintLeft: 0.4, eyeSquintRight: 0.4, noseSneerLeft: 0.45, noseSneerRight: 0.45, mouthPressLeft: 0.5, mouthPressRight: 0.5 },
   Sad: { browInnerUp: 0.8, mouthFrownLeft: 0.6, mouthFrownRight: 0.6, eyeSquintLeft: 0.15, eyeSquintRight: 0.15 },
   Wink: { eyeBlinkLeft: 1, mouthSmileLeft: 0.45, mouthSmileRight: 0.45, cheekSquintLeft: 0.4 },
-  Kiss: { eyeBlinkLeft: 1, eyeBlinkRight: 1, mouthSmileLeft: 0.55, mouthSmileRight: 0.55, cheekSquintLeft: 0.45, cheekSquintRight: 0.45 },
+  Kiss: { eyeBlinkLeft: 1, eyeBlinkRight: 1, mouthSmileLeft: 0.42, mouthSmileRight: 0.42, cheekSquintLeft: 0.5, cheekSquintRight: 0.5, mouthPucker: 0.72, mouthClose: 0.35 },
   Sleep: { eyeBlinkLeft: 1, eyeBlinkRight: 1, mouthSmileLeft: 0.18, mouthSmileRight: 0.18, cheekSquintLeft: 0.12, cheekSquintRight: 0.12 }
 };
+
+function findBone(root, mixamoName) {
+  if (!root) return null;
+  const stripped = mixamoName.replace(":", "");
+  const underscored = mixamoName.replace(/\s/g, "_").replace(/:/g, "");
+  return root.getObjectByName(mixamoName) ||
+    root.getObjectByName(stripped) ||
+    root.getObjectByName(underscored) ||
+    root.getObjectByName(mixamoName.replace("mixamorig:", "mixamorig"));
+}
 
 function mat(color, extras = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.04, ...extras });
@@ -160,7 +170,10 @@ export class SimWorld {
     this.toddlerRoot = null;
     this.forceCutaway = false;
     this.kissLean = {};
+    this.kissShot = false;
+    this.kissHeartsT = 0;
     this.bankGroup = null;
+    this.bumps = new Map();
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -172,7 +185,7 @@ export class SimWorld {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9fd0ea);
-    this.scene.fog = new THREE.Fog(0x9fd0ea, 28, 55);
+    this.scene.fog = new THREE.Fog(0x9fd0ea, 36, 78);
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.08, 80);
     this.camera.position.set(12.2, 8.4, 13.6);
@@ -182,7 +195,7 @@ export class SimWorld {
     this.controls.dampingFactor = 0.08;
     this.controls.target.set(6, 0.9, 5.2);
     this.controls.minDistance = 1.4;
-    this.controls.maxDistance = 28;
+    this.controls.maxDistance = 42;
     this.controls.maxPolarAngle = Math.PI * 0.48;
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
@@ -236,9 +249,9 @@ export class SimWorld {
   buildWorld() {
     const grass = grassTexture();
     grass.repeat.set(10, 10);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95 }));
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(6, -0.02, 6);
+    ground.position.set(6, -0.02, 10);
     ground.receiveShadow = true;
     this.scene.add(ground);
 
@@ -342,6 +355,7 @@ export class SimWorld {
     this.addPatio();
     this.addFence();
     this.addBankBranch();
+    this.addNeighborhood();
 
     const path = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.4), mat(0xcfc3ae, { roughness: 0.9 }));
     path.rotation.x = -Math.PI / 2;
@@ -528,6 +542,136 @@ export class SimWorld {
       p.position.set(x, 0.35, 14.1);
       this.scene.add(p);
     }
+  }
+
+  addNeighborhood() {
+    const asphalt = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 4.4),
+      new THREE.MeshStandardMaterial({ color: 0x4d545c, roughness: 0.92 })
+    );
+    asphalt.rotation.x = -Math.PI / 2;
+    asphalt.position.set(6, 0.012, 17.3);
+    asphalt.receiveShadow = true;
+    this.scene.add(asphalt);
+
+    const line = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xe8d56a, roughness: 0.7 })
+    );
+    line.rotation.x = -Math.PI / 2;
+    line.position.set(6, 0.02, 17.3);
+    this.scene.add(line);
+
+    const sidewalk = (z) => {
+      const walk = new THREE.Mesh(
+        new THREE.PlaneGeometry(46, 1.15),
+        new THREE.MeshStandardMaterial({ color: 0xcfc6b6, roughness: 0.88 })
+      );
+      walk.rotation.x = -Math.PI / 2;
+      walk.position.set(6, 0.018, z);
+      walk.receiveShadow = true;
+      this.scene.add(walk);
+    };
+    sidewalk(14.85);
+    sidewalk(19.75);
+
+    const curb = (z) => {
+      const c = box(46, 0.1, 0.16, 0xb7b0a4);
+      c.position.set(6, 0.05, z);
+      this.scene.add(c);
+    };
+    curb(15.48);
+    curb(19.12);
+
+    const mailbox = new THREE.Group();
+    const post = box(0.08, 0.9, 0.08, 0x6a4a2a);
+    post.position.y = 0.45;
+    const boxm = box(0.38, 0.24, 0.22, 0x3a5f9a);
+    boxm.position.set(0, 0.98, 0);
+    mailbox.add(post, boxm);
+    mailbox.position.set(2.15, 0, 14.55);
+    this.scene.add(mailbox);
+
+    const lampPost = (x, z) => {
+      const g = new THREE.Group();
+      const pole = cyl(0.05, 0.07, 2.6, 0x3a4048, 8);
+      pole.position.y = 1.3;
+      const head = cyl(0.16, 0.12, 0.18, 0xf3e2b8, 10);
+      head.position.y = 2.62;
+      const light = new THREE.PointLight(0xffd9a0, 0.05, 7, 2);
+      light.position.set(0, 2.5, 0);
+      g.add(pole, head, light);
+      g.position.set(x, 0, z);
+      this.scene.add(g);
+      this.lamps.push(light);
+    };
+    [-4, 1.2, 6.4, 11.6, 16.4].forEach((x) => {
+      lampPost(x, 14.7);
+      lampPost(x + 1.4, 19.9);
+    });
+
+    const hedge = (x, z, w) => {
+      const h = box(w, 0.7, 0.42, 0x2f7a38);
+      h.position.set(x, 0.35, z);
+      this.scene.add(h);
+    };
+    hedge(-2.4, 14.7, 2.2);
+    hedge(14.6, 14.7, 2.4);
+    hedge(3.2, 20.3, 3.4);
+    hedge(10.4, 20.3, 3.2);
+
+    this.addTree(-3.4, 12.6);
+    this.addTree(15.2, 12.2);
+    this.addTree(-2.8, 20.6);
+    this.addTree(15.6, 21.2);
+    this.addTree(6.2, 24.8);
+
+    this.addNeighborHouse(-3.6, 23.4, 0xe7d3b0, 0x8b4a3a, "Lindeveien 4");
+    this.addNeighborHouse(6.1, 24.2, 0xd9e4ea, 0x3d5f7a, "Lindeveien 6");
+    this.addNeighborHouse(15.4, 23.2, 0xf0d8c8, 0x6b4a3a, "Lindeveien 8");
+  }
+
+  addNeighborHouse(x, z, wall, roof, label) {
+    const g = new THREE.Group();
+    const body = box(4.4, 2.3, 3.4, wall);
+    body.position.y = 1.15;
+    const roofMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(3.3, 1.35, 4),
+      mat(roof, { roughness: 0.7 })
+    );
+    roofMesh.position.y = 2.9;
+    roofMesh.rotation.y = Math.PI / 4;
+    const door = box(0.55, 1.15, 0.08, 0x6a4428);
+    door.position.set(0, 0.58, -1.72);
+    const winL = box(0.7, 0.55, 0.06, 0xb9e0f5, { roughness: 0.2, metalness: 0.15 });
+    winL.position.set(-1.2, 1.35, -1.72);
+    const winR = winL.clone();
+    winR.position.x = 1.2;
+    g.add(body, roofMesh, door, winL, winR);
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#1d3340";
+    ctx.font = "bold 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, 128, 42);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.32),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })
+    );
+    plate.position.set(0, 1.85, -1.74);
+    g.add(plate);
+    g.position.set(x, 0, z);
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    this.scene.add(g);
   }
 
   furnitureMesh(type) {
@@ -768,7 +912,21 @@ export class SimWorld {
       expression: "Neutral",
       move: "Idle",
       nextBlink: 1 + Math.random() * 2,
-      head: root.getObjectByName("mixamorigHead"),
+      head: findBone(root, "mixamorig:Head"),
+      nose: findBone(root, "Bip01 MNose") || findBone(root, "Bip01_MNose"),
+      bones: {
+        hips: findBone(root, "mixamorig:Hips"),
+        spine: findBone(root, "mixamorig:Spine"),
+        spine1: findBone(root, "mixamorig:Spine1"),
+        spine2: findBone(root, "mixamorig:Spine2"),
+        neck: findBone(root, "mixamorig:Neck"),
+        head: findBone(root, "mixamorig:Head"),
+        leftArm: findBone(root, "mixamorig:LeftArm"),
+        rightArm: findBone(root, "mixamorig:RightArm"),
+        leftForeArm: findBone(root, "mixamorig:LeftForeArm"),
+        rightForeArm: findBone(root, "mixamorig:RightForeArm")
+      },
+      hipsRest: null,
       bubble: null
     };
     root.position.set(opts.x, 0, opts.z);
@@ -777,6 +935,7 @@ export class SimWorld {
     this.scene.add(root);
     this.playMove(person, "Idle", 0);
     mixer.update(0);
+    if (person.bones.hips) person.hipsRest = person.bones.hips.position.clone();
     this.people.set(opts.id, person);
     return person;
   }
@@ -784,6 +943,7 @@ export class SimWorld {
   removePerson(id) {
     const p = this.people.get(id);
     if (!p) return;
+    this.clearBump(id);
     this.scene.remove(p.root);
     this.people.delete(id);
   }
@@ -801,6 +961,139 @@ export class SimWorld {
 
   setExpression(person, name) {
     if (person) person.expression = EXPRESSIONS[name] ? name : "Neutral";
+  }
+
+  aimBoneToward(bone, target, weight) {
+    if (!bone || !bone.parent || weight <= 0) return;
+    const bonePos = new THREE.Vector3();
+    const parentQuat = new THREE.Quaternion();
+    const worldQuat = new THREE.Quaternion();
+    bone.getWorldPosition(bonePos);
+    bone.parent.getWorldQuaternion(parentQuat);
+    bone.getWorldQuaternion(worldQuat);
+    const currentDir = new THREE.Vector3(0, 1, 0).applyQuaternion(worldQuat).normalize();
+    const desired = target.clone().sub(bonePos);
+    if (desired.lengthSq() < 0.0001) return;
+    desired.normalize();
+    const swing = new THREE.Quaternion().setFromUnitVectors(currentDir, desired);
+    const nextWorld = swing.multiply(worldQuat);
+    const nextLocal = parentQuat.clone().invert().multiply(nextWorld);
+    bone.quaternion.slerp(nextLocal, Math.min(1, weight));
+  }
+
+  applyPoseOverrides(person, actor, t) {
+    const bones = person.bones || {};
+    const kiss = actor.kissT || 0;
+    const preg = actor.pregPose || 0;
+    const belly = actor.bellyFeel || 0;
+    if (kiss > 0.01) {
+      const tilt = (actor.kissTilt || 1) * 8 * Math.PI / 180 * kiss;
+      if (bones.spine1) bones.spine1.rotateX(0.2 * kiss);
+      if (bones.spine2) bones.spine2.rotateX(0.24 * kiss);
+      if (bones.neck) bones.neck.rotateX(0.26 * kiss);
+      if (bones.head) {
+        bones.head.rotateX(0.28 * kiss);
+        bones.head.rotateZ(tilt);
+      }
+      if (actor.embraceX != null) {
+        const chest = new THREE.Vector3(actor.embraceX, 1.18, actor.embraceZ);
+        this.aimBoneToward(bones.leftArm, chest, 0.9 * kiss);
+        this.aimBoneToward(bones.rightArm, chest, 0.9 * kiss);
+        this.aimBoneToward(bones.leftForeArm, chest, 0.75 * kiss);
+        this.aimBoneToward(bones.rightForeArm, chest, 0.75 * kiss);
+      }
+    } else if (belly > 0.01) {
+      if (bones.spine1) bones.spine1.rotateX(0.06 * belly);
+      if (bones.head) bones.head.rotateX(0.08 * belly);
+      if (actor.bellyReach) {
+        if (bones.rightArm) {
+          bones.rightArm.rotateZ(0.85 * belly);
+          bones.rightArm.rotateX(0.55 * belly);
+        }
+        if (bones.rightForeArm) bones.rightForeArm.rotateY(-0.7 * belly);
+      }
+    }
+    if (preg > 0.01) {
+      const sway = Math.sin(t * 2.1) * 0.03 * preg;
+      if (bones.spine) bones.spine.rotateX(-0.08 * preg);
+      if (bones.spine1) bones.spine1.rotateX(-0.05 * preg);
+      if (bones.spine2) bones.spine2.rotateZ(sway);
+    }
+  }
+
+  bumpScaleFor(progress) {
+    if (progress < 0.3) return 0.42 + progress * 0.5;
+    if (progress < 0.675) return 0.72 + (progress - 0.3) * 0.7;
+    return 1.02 + (progress - 0.675) * 0.55;
+  }
+
+  ensureBump(personId, tint) {
+    if (this.bumps.has(personId)) return this.bumps.get(personId);
+    const color = new THREE.Color(tint || "#c45c6a");
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.13, 18, 14),
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.62,
+        metalness: 0.02
+      })
+    );
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = "babyBump";
+    this.scene.add(mesh);
+    this.bumps.set(personId, mesh);
+    return mesh;
+  }
+
+  clearBump(personId) {
+    const mesh = this.bumps.get(personId);
+    if (!mesh) return;
+    this.scene.remove(mesh);
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+    this.bumps.delete(personId);
+  }
+
+  updateBump(person, actor) {
+    const progress = actor.pregnancy || 0;
+    if (progress <= 0.02 || (actor.lieT || 0) > 0.55) {
+      const existing = this.bumps.get(person.id);
+      if (existing) existing.visible = false;
+      return;
+    }
+    const bump = this.ensureBump(person.id, actor.tint);
+    bump.visible = true;
+    const s = this.bumpScaleFor(progress);
+    bump.scale.set(0.92 * s, 0.78 * s, 1.05 * s);
+    const spine = (person.bones && (person.bones.spine1 || person.bones.spine)) || person.root;
+    const pos = new THREE.Vector3();
+    spine.getWorldPosition(pos);
+    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(person.root.quaternion);
+    const lie = actor.lieT || 0;
+    if (lie > 0.01) {
+      forward.set(0, 1, 0);
+    }
+    bump.position.copy(pos).add(forward.multiplyScalar(0.11 + 0.05 * s)).add(new THREE.Vector3(0, -0.04, 0));
+    bump.quaternion.copy(person.root.quaternion);
+  }
+
+  updateKissHearts(dt) {
+    if (!this.kissShot) {
+      this.kissHeartsT = 0;
+      return;
+    }
+    this.kissHeartsT -= dt;
+    if (this.kissHeartsT > 0) return;
+    this.kissHeartsT = 0.18;
+    const shot = this.convoShot;
+    if (!shot) return;
+    const a = this.people.get(shot.aId);
+    const b = this.people.get(shot.bId);
+    if (!a || !b) return;
+    const x = (a.root.position.x + b.root.position.x) / 2;
+    const z = (a.root.position.z + b.root.position.z) / 2;
+    this.burstFx(x, 1.62, z, Math.random() > 0.45 ? "hearts" : "pinkhearts", 2);
   }
 
   updateFace(person, t, dt) {
@@ -845,8 +1138,15 @@ export class SimWorld {
       if (a.move && a.move !== p.move) this.playMove(p, a.move);
       if (a.expression) this.setExpression(p, a.expression);
       p.mixer.update(dt);
+      if (p.bones && p.bones.hips && p.hipsRest) {
+        p.bones.hips.position.x = p.hipsRest.x;
+        p.bones.hips.position.z = p.hipsRest.z;
+      }
+      this.applyPoseOverrides(p, a, t);
+      this.updateBump(p, a);
       this.updateFace(p, t, dt);
     });
+    this.updateKissHearts(dt);
     const player = actors.find((a) => a.player);
     if (player) {
       const bob = Math.sin(t * 2.2) * 0.05;
@@ -898,7 +1198,7 @@ export class SimWorld {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
     if (this.convoShot && w <= 768) {
-      const shift = Math.round(h * 0.22);
+      const shift = Math.round(h * (this.kissShot ? 0.16 : 0.22));
       this.camera.setViewOffset(w, h, 0, shift, w, h);
     } else {
       this.camera.clearViewOffset();
@@ -1021,11 +1321,11 @@ export class SimWorld {
   fitHouse() {
     this.endConversationShot(false);
     const portrait = (this.camera.aspect || 1) < 1;
-    if (portrait) this.camera.position.set(13.8, 12.6, 17.4);
-    else this.camera.position.set(12.2, 8.4, 13.6);
-    this.camera.fov = portrait ? 54 : 42;
+    if (portrait) this.camera.position.set(18.8, 17.6, 31.2);
+    else this.camera.position.set(17.4, 13.4, 29.6);
+    this.camera.fov = portrait ? 56 : 44;
     this.camera.updateProjectionMatrix();
-    this.controls.target.set(6, 0.85, 5.0);
+    this.controls.target.set(6.0, 0.8, 14.2);
     this.controls.update();
   }
 
@@ -1063,8 +1363,8 @@ export class SimWorld {
     const z = p.root.position.z;
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(p.root.quaternion);
     const spot = this.cameraSpot(x, z, forward);
-    this.controls.target.set(x, 1.48, z);
-    this.camera.position.set(spot.x, 1.78, spot.z);
+    this.controls.target.set(x, 1.35, z);
+    this.camera.position.set(spot.x, 1.62, spot.z);
     this.controls.update();
   }
 
@@ -1108,26 +1408,32 @@ export class SimWorld {
       return h;
     });
     const mobile = (this.canvas.clientWidth || window.innerWidth) <= 768;
-    const dist = mobile ? 2.85 : 2.45;
+    const kiss = !!this.kissShot;
+    const dist = kiss ? (mobile ? 2.7 : 2.35) : (mobile ? 2.85 : 2.45);
     const candidates = [];
     [1, -1].forEach((sign) => {
-      const view = m.side.clone().multiplyScalar(sign).add(m.dir.clone().multiplyScalar(0.38)).normalize();
-      candidates.push({
-        x: m.midX + view.x * dist,
-        z: m.midZ + view.z * dist,
-        score: 0
-      });
+      if (!kiss) {
+        const view = m.side.clone().multiplyScalar(sign).add(m.dir.clone().multiplyScalar(0.38)).normalize();
+        candidates.push({
+          x: m.midX + view.x * dist,
+          z: m.midZ + view.z * dist,
+          score: 0
+        });
+      }
       candidates.push({
         x: m.midX + m.side.x * sign * dist,
         z: m.midZ + m.side.z * sign * dist,
-        score: 0
+        score: kiss ? 2 : 0
       });
     });
     candidates.forEach((c) => { c.score = this.cameraClearScore(c.x, c.z, heads); });
     candidates.sort((a, b) => b.score - a.score);
     const spot = candidates[0] || { x: m.midX + 1.8, z: m.midZ + 1.6 };
-    const pos = new THREE.Vector3(spot.x, mobile ? 1.62 : 1.68, spot.z);
-    const target = new THREE.Vector3(m.midX, mobile ? 1.38 : 1.46, m.midZ);
+    spot.x = Math.max(0.7, Math.min(11.3, spot.x));
+    spot.z = Math.max(0.7, Math.min(12.8, spot.z));
+    const faceY = heads.length === 2 ? (heads[0].y + heads[1].y) / 2 : 1.52;
+    const pos = new THREE.Vector3(spot.x, kiss ? faceY + 0.12 : (mobile ? 1.62 : 1.68), spot.z);
+    const target = new THREE.Vector3(m.midX, kiss ? faceY - 0.04 : (mobile ? 1.38 : 1.46), m.midZ);
     this.camTween = { pos, target };
     this.forceCutaway = true;
     this.applyViewOffset();
@@ -1150,8 +1456,15 @@ export class SimWorld {
     this.frameConversation(false);
   }
 
+  setKissShot(on) {
+    this.kissShot = !!on;
+    if (on) this.kissHeartsT = 0;
+    if (this.convoShot) this.frameConversation(true);
+  }
+
   endConversationShot(restore = true) {
     this.convoShot = null;
+    this.kissShot = false;
     this.forceCutaway = false;
     this.applyViewOffset();
     this.walls.forEach((g) => this.setWallCut(g, false));
@@ -1175,8 +1488,8 @@ export class SimWorld {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d");
-    if (kind === "heart") {
-      g.fillStyle = "#e23b6a";
+    if (kind === "heart" || kind === "pinkheart") {
+      g.fillStyle = kind === "pinkheart" ? "#f2a0c0" : "#e23b6a";
       g.beginPath();
       g.moveTo(64, 104);
       g.bezierCurveTo(20, 74, 18, 38, 46, 34);
@@ -1212,7 +1525,7 @@ export class SimWorld {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: tex, transparent: true, depthTest: false
     }));
-    sprite.scale.set(0.32, 0.32, 1);
+    sprite.scale.set(this.kissShot ? 0.18 : 0.32, this.kissShot ? 0.18 : 0.32, 1);
     sprite.renderOrder = 10;
     return sprite;
   }
@@ -1227,20 +1540,21 @@ export class SimWorld {
             side: THREE.DoubleSide, transparent: true
           })
         )
-        : this.makeIconSprite(kind === "hearts" ? "heart" : kind === "sparkle" ? "spark" : kind);
-      mesh.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.4);
+        : this.makeIconSprite(kind === "hearts" ? "heart" : kind === "pinkhearts" ? "pinkheart" : kind === "sparkle" ? "spark" : kind);
+      mesh.position.set(x + (Math.random() - 0.5) * 0.55, y, z + (Math.random() - 0.5) * 0.55);
       this.scene.add(mesh);
+      const kissHeart = kind === "hearts" || kind === "pinkhearts";
       this.fx.push({
         mesh,
         vel: {
-          x: (Math.random() - 0.5) * 0.7,
-          y: 0.7 + Math.random() * 0.8,
-          z: (Math.random() - 0.5) * 0.7
+          x: (Math.random() - 0.5) * 0.55,
+          y: (kissHeart ? 0.42 : 0.7) + Math.random() * 0.55,
+          z: (Math.random() - 0.5) * 0.55
         },
-        gravity: kind === "confetti" ? -1.4 : -0.15,
+        gravity: kind === "confetti" ? -1.4 : -0.08,
         spin: kind === "confetti" ? (Math.random() - 0.5) * 8 : 0,
-        life: 1.4 + Math.random() * 0.8,
-        maxLife: 2.1
+        life: kissHeart ? 2.4 + Math.random() * 0.8 : 1.4 + Math.random() * 0.8,
+        maxLife: kissHeart ? 3.1 : 2.1
       });
     }
   }
@@ -1504,10 +1818,38 @@ export class SimWorld {
     const pos = new THREE.Vector3();
     if (head) head.getWorldPosition(pos);
     else pos.copy(p.root.position).add(new THREE.Vector3(0, 1.55, 0));
-    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(p.root.quaternion);
-    cam.position.copy(pos).add(forward.multiplyScalar(0.78)).add(new THREE.Vector3(0, 0.03, 0));
-    cam.lookAt(pos.x, pos.y + 0.02, pos.z);
+    const face = new THREE.Vector3(0, 0, 1);
+    if (p.nose && head) {
+      const nose = new THREE.Vector3();
+      p.nose.getWorldPosition(nose);
+      face.copy(nose).sub(pos);
+    } else {
+      face.applyQuaternion(p.root.quaternion);
+    }
+    if (face.lengthSq() < 0.0001) face.set(0, 0, 1);
+    face.normalize();
+    cam.position.copy(pos).add(face.multiplyScalar(0.62)).add(new THREE.Vector3(0, 0.03, 0));
+    cam.lookAt(pos.x, pos.y + 0.01, pos.z);
+    const hidden = [];
+    this.walls.forEach((w) => {
+      hidden.push([w, w.visible]);
+      w.visible = false;
+    });
+    this.furniture.forEach((m) => {
+      hidden.push([m, m.visible]);
+      m.visible = false;
+    });
+    this.people.forEach((other) => {
+      if (other.id === personId) return;
+      hidden.push([other.root, other.root.visible]);
+      other.root.visible = false;
+    });
+    if (this.plumbob) {
+      hidden.push([this.plumbob, this.plumbob.visible]);
+      this.plumbob.visible = false;
+    }
     renderer.render(this.scene, cam);
+    hidden.forEach(([obj, vis]) => { obj.visible = vis; });
   }
 
   projectBubble(personId) {

@@ -10,6 +10,8 @@ import {
 
 const SAVE_KEY = "simliv-save-v3";
 const SAVE_KEY_V2 = "simliv-save-v2";
+const PROFILE_KEY = "simliv-profiles-v1";
+const ACTIVE_PROFILE_KEY = "simliv-active-profile";
 const NEED_KEYS = ["hunger", "energy", "social", "fun", "hygiene", "bladder"];
 const NEED_LABELS = {
   hunger: "Sult", energy: "Energi", social: "Sosialt", fun: "Moro", hygiene: "Hygiene", bladder: "Blære"
@@ -27,7 +29,8 @@ const SHEET_IDS = {
   object: "actionMenu",
   family: "familySheet",
   baby: "babySheet",
-  wedding: "weddingSheet"
+  wedding: "weddingSheet",
+  profile: "profileSheet"
 };
 const NEED_THOUGHTS = {
   hunger: "Jeg er skikkelig sulten…",
@@ -160,6 +163,8 @@ let selectedObj = null;
 let audioCtx = null;
 let objSeq = 1;
 let convo = null;
+let weddingKiss = null;
+let birthReady = false;
 let pointer = { down: false, x: 0, y: 0, t: 0, moved: false };
 let createSim = defaultSim();
 let activeSheet = null;
@@ -213,7 +218,16 @@ function defaultRel() {
   rel.henrik = { friend: 22, romance: 6 };
   rel.maja = { friend: 28, romance: 8 };
   rel.ingrid = { friend: 20, romance: 5 };
+  rel.karoline = { friend: 18, romance: 4 };
   return rel;
+}
+
+function ensureRelPeople() {
+  if (!state.rel) state.rel = defaultRel();
+  PEOPLE.forEach((p) => {
+    if (p.id === "nora") return;
+    if (!state.rel[p.id]) state.rel[p.id] = { friend: 16, romance: 4 };
+  });
 }
 
 function newState(sim) {
@@ -246,9 +260,12 @@ function defaultFamily() {
     partnerId: null,
     status: "single",
     weddingStyle: null,
-    baby: null
+    baby: null,
+    pregnancy: null
   };
 }
+
+const PREG_MINUTES = 1.25 * 24 * 60;
 
 function displayName(name) {
   return name === "Henrik" ? "Einar" : name;
@@ -284,6 +301,7 @@ function openSheet(name) {
     state.mode = "live";
   }
   closeAllSheets();
+  if (name === "talk") renderTalkList();
   const id = SHEET_IDS[name];
   const el = id && document.getElementById(id);
   if (el) el.hidden = false;
@@ -430,10 +448,85 @@ function sfx(freq, dur) {
   o.stop(audioCtx.currentTime + dur);
 }
 
+function profileSaveKey(id) {
+  return SAVE_KEY + ":" + id;
+}
+
+function readProfiles() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+
+function writeProfiles(list) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(list));
+}
+
+function activeProfileId() {
+  return localStorage.getItem(ACTIVE_PROFILE_KEY) || "";
+}
+
+function setActiveProfile(id) {
+  localStorage.setItem(ACTIVE_PROFILE_KEY, id);
+}
+
+function migrateProfiles() {
+  const profiles = readProfiles();
+  if (profiles.length) return;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY_V2);
+    if (!raw) return;
+    const dump = JSON.parse(raw);
+    const name = (dump.sim && dump.sim.name) || "Spiller";
+    const id = "p" + Date.now().toString(36);
+    writeProfiles([{ id, name, updated: Date.now() }]);
+    setActiveProfile(id);
+    localStorage.setItem(profileSaveKey(id), raw);
+  } catch (e) {}
+}
+
+function upsertProfile(name) {
+  const clean = (name || "").trim().slice(0, 16) || "Spiller";
+  const profiles = readProfiles();
+  let found = profiles.find((p) => p.name.toLowerCase() === clean.toLowerCase());
+  if (!found) {
+    found = { id: "p" + Date.now().toString(36), name: clean, updated: Date.now() };
+    profiles.push(found);
+  } else {
+    found.updated = Date.now();
+  }
+  writeProfiles(profiles);
+  setActiveProfile(found.id);
+  return found;
+}
+
+function exportSaveCode() {
+  const id = activeProfileId();
+  const profiles = readProfiles();
+  const profile = profiles.find((p) => p.id === id) || { id, name: (state && state.sim && state.sim.name) || "Spiller" };
+  const raw = (id && localStorage.getItem(profileSaveKey(id))) || localStorage.getItem(SAVE_KEY) || "";
+  if (!raw) return "";
+  const payload = JSON.stringify({ v: 1, profile: { name: profile.name }, save: JSON.parse(raw) });
+  return "SIMLIV1." + btoa(unescape(encodeURIComponent(payload)));
+}
+
+function importSaveCode(code) {
+  const text = (code || "").trim();
+  if (!text.startsWith("SIMLIV1.")) throw new Error("Ugyldig lagringskode");
+  const json = decodeURIComponent(escape(atob(text.slice(8))));
+  const payload = JSON.parse(json);
+  if (!payload || !payload.save) throw new Error("Ugyldig lagringskode");
+  const profile = upsertProfile((payload.profile && payload.profile.name) || "Spiller");
+  localStorage.setItem(profileSaveKey(profile.id), JSON.stringify(payload.save));
+  return profile;
+}
+
 function save() {
   if (!state) return;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
+    const blob = JSON.stringify({
       sim: state.sim,
       needs: state.needs,
       money: state.money,
@@ -450,13 +543,30 @@ function save() {
       bank: state.bank,
       family: state.family,
       objSeq
-    }));
+    });
+    let id = activeProfileId();
+    if (!id) {
+      const profile = upsertProfile(state.sim && state.sim.name);
+      id = profile.id;
+    } else {
+      const profiles = readProfiles();
+      const current = profiles.find((p) => p.id === id);
+      if (current) {
+        current.updated = Date.now();
+        if (state.sim && state.sim.name) current.name = state.sim.name;
+        writeProfiles(profiles);
+      }
+    }
+    localStorage.setItem(profileSaveKey(id), blob);
+    localStorage.setItem(SAVE_KEY, blob);
   } catch (e) {}
 }
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY_V2);
+    migrateProfiles();
+    const id = activeProfileId();
+    const raw = (id && localStorage.getItem(profileSaveKey(id))) || localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY_V2);
     return raw ? migrateSave(JSON.parse(raw)) : null;
   } catch (e) { return null; }
 }
@@ -482,7 +592,13 @@ function makeActor(person, x, z, player) {
     move: "Idle",
     expression: "Smile",
     speech: null,
-    wander: 8 + Math.random() * 10
+    wander: 8 + Math.random() * 10,
+    kissT: 0,
+    kissTilt: 1,
+    pregnancy: 0,
+    pregPose: 0,
+    bellyFeel: 0,
+    bellyReach: false
   };
 }
 
@@ -505,9 +621,11 @@ async function spawnCast() {
   const starters = [
     { id: "henrik", x: 8.8, z: 3.3 },
     { id: "maja", x: 4.2, z: 3.4 },
-    { id: "ingrid", x: 6.4, z: 6.6 }
+    { id: "ingrid", x: 6.4, z: 6.6 },
+    { id: "karoline", x: 9.5, z: 6.3 }
   ];
   for (const s of starters) {
+    if (state.sim.model === s.id) continue;
     const def = personById(s.id);
     const actor = makeActor(def, s.x, s.z, false);
     state.actors.push(actor);
@@ -550,6 +668,12 @@ function decayNeeds(gameMins) {
   state.needs.fun = clamp(state.needs.fun - 4.4 * h, 0, 100);
   state.needs.hygiene = clamp(state.needs.hygiene - (hasTrait("tidy") ? 2.2 : 3.2) * h, 0, 100);
   state.needs.bladder = clamp(state.needs.bladder - 6.0 * h, 0, 100);
+  if (state.family && state.family.pregnancy) {
+    const tri = pregnancyTrimester(state.family.pregnancy);
+    state.needs.hunger = clamp(state.needs.hunger - (tri >= 2 ? 2.4 : 1.6) * h, 0, 100);
+    state.needs.bladder = clamp(state.needs.bladder - (tri >= 2 ? 2.8 : 1.8) * h, 0, 100);
+    if (tri >= 2) state.needs.energy = clamp(state.needs.energy - 0.8 * h, 0, 100);
+  }
 }
 
 function addXp(skill, amount) {
@@ -594,6 +718,7 @@ function walkTo(actor, x, z) {
 
 function startNextAction() {
   const actor = playerActor();
+  if (convo || weddingKiss) return;
   if (!state.queue.length || actor.action || actor.path.length || actor.pending) return;
   const item = state.queue[0];
   if (item.kind === "object") {
@@ -683,15 +808,28 @@ function finishAction(actor) {
   save();
 }
 
+function conversationLocked(actor) {
+  if (!actor) return false;
+  if (weddingKiss && (actor.player || actor.id === weddingKiss.partnerId)) return true;
+  if (!convo) return false;
+  if (actor.player || actor.id === convo.npcId) return true;
+  return false;
+}
+
 function updateActor(actor, dt, gameMins) {
   if (actor.speech) {
     actor.speech.t -= dt;
     if (actor.speech.t <= 0) actor.speech = null;
   }
+  if (conversationLocked(actor) && ((convo && !convo.waitingWalk) || weddingKiss)) {
+    actor.path = [];
+    return;
+  }
   if (actor.path.length) {
     actor.move = "Walk";
     const next = actor.path[0];
-    const spd = (state.paused ? 0 : 1.7 * (state.speed || 1));
+    const pregSlow = actor.player && state.family && state.family.pregnancy ? 0.78 : 1;
+    const spd = (state.paused ? 0 : 1.7 * (state.speed || 1) * pregSlow);
     const dx = next.x - actor.x;
     const dz = next.z - actor.z;
     const dist = Math.hypot(dx, dz);
@@ -738,6 +876,7 @@ function updateNpcs(dt, gameMins) {
     updateActor(n, dt, gameMins);
     if (convo && (convo.npcId === n.id)) return;
     if (n.id === "arve") return;
+    if (weddingKiss) return;
     if (state.paused) return;
     n.wander -= gameMins;
     if (!n.path.length && n.wander <= 0) {
@@ -754,6 +893,77 @@ function faceEachOther(a, b) {
   b.rot = Math.atan2(a.x - b.x, a.z - b.z);
 }
 
+function startKissMoment(player, npc) {
+  if (!player || !npc) return;
+  player.lean = 0; npc.lean = 0;
+  player.kissTilt = 1; npc.kissTilt = -1;
+  player.expression = "Kiss"; npc.expression = "Kiss";
+  player.move = "Idle"; npc.move = "Idle";
+  if (convo) {
+    convo.kissing = true;
+    convo.kissT = 0;
+    convo.kissStarted = performance.now();
+    convo.gap = 0.42;
+  }
+  world.setKissShot(true);
+  document.getElementById("convoPanel").classList.add("kiss-shot");
+  burstAtPair("hearts", 8);
+  burstAtPair("pinkhearts", 6);
+}
+
+function kissAmount(t) {
+  if (t < 0.55) return t / 0.55;
+  if (t < 2.55) return 1;
+  if (t < 3.25) return 1 - (t - 2.55) / 0.7;
+  return 0;
+}
+
+function updateKissMoment(dt) {
+  const player = playerActor();
+  if (weddingKiss) {
+    const partner = actorById(weddingKiss.partnerId);
+    weddingKiss.t = (performance.now() - weddingKiss.started) / 1000;
+    const amt = kissAmount(weddingKiss.t);
+    if (player) player.kissT = amt;
+    if (partner) partner.kissT = amt;
+    if (player && partner) holdPairFacing(player, partner, 0.42);
+    if (weddingKiss.t > 1.1 && !weddingKiss.hearts) {
+      weddingKiss.hearts = true;
+      world.burstFx(6.3, 1.7, 11.15, "hearts", 8);
+      world.burstFx(6.3, 1.7, 11.15, "pinkhearts", 6);
+    }
+    if (weddingKiss.t >= 3.3) {
+      if (player) { player.kissT = 0; player.expression = "Smile"; player.move = "Idle"; }
+      if (partner) { partner.kissT = 0; partner.expression = "Smile"; partner.move = "Idle"; }
+      world.setKissShot(false);
+      weddingKiss = null;
+    }
+    return;
+  }
+  if (!convo || !convo.kissing) {
+    if (player) player.kissT = 0;
+    return;
+  }
+  const npc = actorById(convo.npcId);
+  convo.kissT = (performance.now() - (convo.kissStarted || performance.now())) / 1000;
+  const amt = window.SimLivHoldKiss ? 1 : kissAmount(convo.kissT);
+  if (player) {
+    player.kissT = amt;
+    player.expression = amt > 0.2 ? "Kiss" : "Smile";
+  }
+  if (npc) {
+    npc.kissT = amt;
+    npc.expression = amt > 0.2 ? "Kiss" : "Smile";
+  }
+  if (!window.SimLivHoldKiss && convo.kissT >= 3.25) {
+    convo.kissing = false;
+    world.setKissShot(false);
+    document.getElementById("convoPanel").classList.remove("kiss-shot");
+    if (player) { player.kissT = 0; player.expression = "Smile"; player.move = "Talk"; }
+    if (npc) { npc.kissT = 0; npc.expression = "Smile"; npc.move = "Talk"; }
+  }
+}
+
 function relStatus(id) {
   if (!state.family) return "single";
   if (state.family.partnerId === id) return state.family.status;
@@ -764,6 +974,7 @@ function canHaveBaby(id) {
   const rel = relOf(id);
   const status = relStatus(id);
   if (state.family && state.family.baby) return false;
+  if (state.family && state.family.pregnancy) return false;
   if (status === "married") return true;
   return rel.romance >= 75;
 }
@@ -774,28 +985,74 @@ function actionLocked(act, npcId) {
   if (act.minRomance && rel.romance < act.minRomance) return "Romanse " + act.minRomance;
   if (act.needsEngaged && relStatus(npcId) !== "engaged" && relStatus(npcId) !== "married") return "forlovelse";
   if (act.needsBaby && !canHaveBaby(npcId)) return "Gift eller Romanse 75";
+  if (act.needsPregnant && !(state.family && state.family.pregnancy)) return "graviditet";
+  if (act.id === "baby" && state.family && state.family.pregnancy) return "allerede gravid";
   if (act.id === "wedding" && relStatus(npcId) === "married") return "allerede gift";
   return null;
 }
 
+function pairAxis(player, npc) {
+  let dx = npc.x - player.x;
+  let dz = npc.z - player.z;
+  let len = Math.hypot(dx, dz);
+  if (len < 0.08) {
+    dx = 1;
+    dz = 0;
+    len = 1;
+  }
+  return { nx: dx / len, nz: dz / len };
+}
+
+function spotsAlong(mx, mz, nx, nz, gap) {
+  const half = gap / 2;
+  return {
+    ax: mx - nx * half,
+    az: mz - nz * half,
+    bx: mx + nx * half,
+    bz: mz + nz * half,
+    mx, mz, gap
+  };
+}
+
 function findMeetingPair(player, npc, close) {
-  const gap = close ? 0.42 : 0.6;
+  const gap = close ? 0.42 : 0.68;
+  const axis = pairAxis(player, npc);
   const spots = [
     [(player.x + npc.x) / 2, (player.z + npc.z) / 2],
     [6.4, 3.7], [9.6, 3.6], [3.0, 3.1], [6.6, 5.7], [9.3, 6.2], [6.2, 11.0], [8.4, 11.2]
   ];
   for (const [mx, mz] of spots) {
-    const ax = mx - gap, az = mz;
-    const bx = mx + gap, bz = mz;
-    if (!blocked(ax, az) && !blocked(bx, bz) && !blocked(mx, mz)) {
-      return { ax, az, bx, bz, mx, mz };
-    }
-    const az2 = mz - gap, bz2 = mz + gap;
-    if (!blocked(mx, az2) && !blocked(mx, bz2)) {
-      return { ax: mx, az: az2, bx: mx, bz: bz2, mx, mz };
-    }
+    const pair = spotsAlong(mx, mz, axis.nx, axis.nz, gap);
+    if (!blocked(pair.ax, pair.az) && !blocked(pair.bx, pair.bz) && !blocked(mx, mz)) return pair;
+    const alt = spotsAlong(mx, mz, 1, 0, gap);
+    if (!blocked(alt.ax, alt.az) && !blocked(alt.bx, alt.bz)) return alt;
+    const altZ = spotsAlong(mx, mz, 0, 1, gap);
+    if (!blocked(altZ.ax, altZ.az) && !blocked(altZ.bx, altZ.bz)) return altZ;
   }
-  return { ax: 6.0, az: 11.0, bx: 7.2, bz: 11.0, mx: 6.6, mz: 11.0 };
+  return spotsAlong(6.6, 11.0, 1, 0, gap);
+}
+
+function holdPairFacing(player, npc, gap) {
+  if (!player || !npc) return;
+  player.path = [];
+  npc.path = [];
+  if (gap) {
+    const axis = pairAxis(player, npc);
+    const mx = (player.x + npc.x) / 2;
+    const mz = (player.z + npc.z) / 2;
+    const pair = spotsAlong(mx, mz, axis.nx, axis.nz, gap);
+    const snap = gap <= 0.46;
+    const k = snap ? 1 : 0.18;
+    player.x += (pair.ax - player.x) * k;
+    player.z += (pair.az - player.z) * k;
+    npc.x += (pair.bx - npc.x) * k;
+    npc.z += (pair.bz - npc.z) * k;
+  }
+  player.embraceX = npc.x;
+  player.embraceZ = npc.z;
+  npc.embraceX = player.x;
+  npc.embraceZ = player.z;
+  faceEachOther(player, npc);
 }
 
 function burstAtPair(kind, count) {
@@ -815,10 +1072,10 @@ function reactTurn(replyId) {
   player.bounce = false;
   npc.bounce = false;
   if (convo.actionId === "kiss" || replyId === "kiss") {
-    player.lean = 1; npc.lean = 1;
-    player.expression = "Kiss"; npc.expression = "Kiss";
-    player.move = "Talk"; npc.move = "Talk";
-    burstAtPair("hearts", 12);
+    startKissMoment(player, npc);
+  } else if (convo.actionId === "belly") {
+    player.bellyFeel = 1; npc.bellyFeel = 1;
+    burstAtPair("hearts", 8);
   } else if (replyId === "laugh" || convo.act.anim === "Laugh") {
     player.move = "Laugh"; npc.move = "Laugh";
     player.expression = "Big laugh"; npc.expression = "Big laugh";
@@ -860,6 +1117,8 @@ function openSocialMenu(npcId, sx, sy) {
     wrap.className = "social-cat";
     wrap.innerHTML = "<h3>" + cat.name + "</h3>";
     cat.actions.forEach((act) => {
+      if (act.needsPregnant && !(state.family && state.family.pregnancy)) return;
+      if (act.id === "baby" && state.family && state.family.pregnancy) return;
       const lock = actionLocked(act, npcId);
       const b = document.createElement("button");
       b.type = "button";
@@ -897,7 +1156,7 @@ async function startConversation(npcId, actionId) {
 
   player.path = [];
   npc.path = [];
-  const close = found.act.id === "kiss" || found.act.id === "hands";
+  const close = found.act.id === "kiss" || found.act.id === "hands" || found.act.id === "belly";
   const spot = findMeetingPair(player, npc, close);
   walkTo(player, spot.ax, spot.az);
   walkTo(npc, spot.bx, spot.bz);
@@ -911,7 +1170,11 @@ async function startConversation(npcId, actionId) {
     waitingWalk: true,
     waitT: 0,
     spot,
-    applied: false
+    applied: false,
+    kissT: 0,
+    kissing: false,
+    gap: close ? 0.42 : 0.68,
+    waitStarted: performance.now()
   };
   openSheet("convo");
   document.getElementById("convoName").textContent = npc.name;
@@ -926,6 +1189,10 @@ function beginTalk() {
   const npc = actorById(convo.npcId);
   const player = playerActor();
   const def = personById(convo.npcId);
+  if (convo.spot) {
+    player.x = convo.spot.ax; player.z = convo.spot.az;
+    npc.x = convo.spot.bx; npc.z = convo.spot.bz;
+  }
   world.syncPeople(state.actors, 0.016);
   faceEachOther(player, npc);
   player.move = convo.act.anim;
@@ -933,8 +1200,17 @@ function beginTalk() {
   player.expression = convo.act.expr;
   npc.expression = convo.act.expr === "Angry" ? "Angry" : convo.act.expr === "Kiss" ? "Kiss" : "Smile";
   if (convo.actionId === "kiss") {
-    player.lean = 1; npc.lean = 1;
-    burstAtPair("hearts", 14);
+    startKissMoment(player, npc);
+  } else if (convo.actionId === "belly") {
+    player.bellyFeel = 1; npc.bellyFeel = 1;
+    player.bellyReach = true; npc.bellyReach = false;
+    player.expression = "Smile"; npc.expression = "Smile";
+    burstAtPair("hearts", 10);
+  } else if (convo.actionId === "tellpreg" || convo.actionId === "babynames") {
+    player.move = "Cheer"; npc.move = "Cheer";
+    player.expression = "Excited"; npc.expression = "Excited";
+    player.bounce = true; npc.bounce = true;
+    burstAtPair("hearts", 12);
   } else if (convo.actionId === "propose") {
     player.move = "Cheer"; npc.move = "Cheer";
     burstAtPair("sparkle", 10);
@@ -976,7 +1252,10 @@ function playerOpenLine(act) {
     kiss: "Kan jeg kysse deg?",
     propose: "Vil du gifte deg med meg?",
     wedding: "Skal vi gifte oss i dag?",
-    baby: "Skal vi få barn sammen?",
+    baby: "Skal vi prøve å få barn sammen?",
+    tellpreg: "Jeg må fortelle deg noe fint… jeg er gravid!",
+    belly: "Vil du kjenne på magen?",
+    babynames: "Har du tenkt på babynavn?",
     future: "Hva ser du for deg fremover?",
     advice: "Kan jeg spørre deg om råd?",
     life: "Hva tenker du egentlig om livet?",
@@ -993,8 +1272,11 @@ function addLog(who, text, mine) {
   const p = document.createElement("p");
   p.className = mine ? "me" : "them";
   p.innerHTML = "<strong>" + who + "</strong> " + text;
-  document.getElementById("convoLog").appendChild(p);
-  document.getElementById("convoLog").scrollTop = 9999;
+  const log = document.getElementById("convoLog");
+  log.appendChild(p);
+  requestAnimationFrame(() => {
+    log.scrollTop = log.scrollHeight;
+  });
 }
 
 function renderReplies() {
@@ -1062,9 +1344,11 @@ function endConversation(keepSheets) {
   if (!convo) return;
   const npc = actorById(convo.npcId);
   const player = playerActor();
-  if (npc) { npc.move = "Idle"; npc.expression = "Smile"; npc.lean = 0; npc.bounce = false; }
-  if (player) { player.move = "Idle"; player.expression = "Smile"; player.lean = 0; player.bounce = false; }
+  if (npc) { npc.move = "Idle"; npc.expression = "Smile"; npc.lean = 0; npc.bounce = false; npc.kissT = 0; npc.bellyFeel = 0; npc.bellyReach = false; }
+  if (player) { player.move = "Idle"; player.expression = "Smile"; player.lean = 0; player.bounce = false; player.kissT = 0; player.bellyFeel = 0; player.bellyReach = false; }
   convo = null;
+  world.setKissShot(false);
+  document.getElementById("convoPanel").classList.remove("kiss-shot");
   document.getElementById("convoPanel").hidden = true;
   if (!keepSheets && activeSheet === "convo") activeSheet = null;
   world.endConversationShot(true);
@@ -1127,7 +1411,7 @@ function checkBankArrival() {
 
 function inviteNeighbor() {
   const present = new Set(state.actors.map((a) => a.id));
-  const pick = PEOPLE.find((p) => p.id !== "nora" && p.id !== state.sim.model && !present.has(p.id));
+  const pick = PEOPLE.find((p) => p.id !== state.sim.model && p.model !== state.sim.model && !present.has(p.id));
   if (!pick) { toast("Alle er allerede her."); return; }
   const actor = makeActor(pick, 3.1, 12.4, false);
   state.actors.push(actor);
@@ -1237,8 +1521,14 @@ function openWeddingSheet(npcId) {
 }
 
 function openBabySheet(npcId) {
-  if (npcId) state.family.partnerId = state.family.partnerId || npcId;
-  openSheet("baby");
+  if (state.family && state.family.pregnancy && pregnancyWeek(state.family.pregnancy) >= 40) {
+    openBirthModal();
+    return;
+  }
+  startPregnancy(npcId);
+}
+
+function fillBabyNamePicks() {
   const picks = document.getElementById("babyNamePicks");
   picks.innerHTML = "";
   BABY_NAMES.forEach((n) => {
@@ -1250,6 +1540,126 @@ function openBabySheet(npcId) {
   });
 }
 
+function pregnancyWeek(preg) {
+  if (!preg) return 0;
+  return Math.max(1, Math.min(40, Math.round(1 + (preg.progress || 0) * 39)));
+}
+
+function pregnancyTrimester(preg) {
+  const week = pregnancyWeek(preg);
+  if (week <= 12) return 1;
+  if (week <= 27) return 2;
+  return 3;
+}
+
+function startPregnancy(npcId) {
+  if (!state.family) state.family = defaultFamily();
+  if (state.family.baby) { toast("Dere har allerede barn."); return; }
+  if (state.family.pregnancy) { toast("Du er allerede gravid."); openFamily(); return; }
+  const partnerId = npcId || state.family.partnerId;
+  if (!partnerId || !canHaveBaby(partnerId)) {
+    toast("Bli gift, eller kjærester med Romanse 75, for å få barn.");
+    return;
+  }
+  state.family.partnerId = partnerId;
+  state.family.pregnancy = {
+    partnerId,
+    progress: 0.02,
+    startedDay: state.day,
+    trimester: 1,
+    toldKick: false,
+    toldBirthSoon: false
+  };
+  closeAllSheets();
+  showBanner("Gratulerer! Du er gravid!");
+  toast("1. trimester · magen begynner så vidt å synes.");
+  applyNeeds({ fun: 10, social: 8 });
+  save();
+  refreshHud();
+  renderPregCard();
+}
+
+function skipPregnancy() {
+  const preg = state.family && state.family.pregnancy;
+  if (!preg) return;
+  const tri = pregnancyTrimester(preg);
+  if (tri === 1) preg.progress = 12 / 39;
+  else if (tri === 2) preg.progress = 27 / 39;
+  else preg.progress = 1;
+  tickPregnancy(0, true);
+  save();
+  refreshHud();
+}
+
+function openBirthModal() {
+  birthReady = true;
+  fillBabyNamePicks();
+  const title = document.querySelector("#babySheet h2");
+  if (title) title.textContent = "Fødselen er i gang! 🎉";
+  const lead = document.querySelector("#babySheet .sheet-lead");
+  if (lead) lead.textContent = "Babyen er klar. Velg et navn, eller skriv ditt eget.";
+  const btn = document.getElementById("btnConfirmBaby");
+  if (btn) btn.textContent = "Velkommen, lille venn";
+  openSheet("baby");
+}
+
+function tickPregnancy(gameMins, force) {
+  const preg = state.family && state.family.pregnancy;
+  const player = playerActor();
+  if (!preg) {
+    if (player) { player.pregnancy = 0; player.pregPose = 0; }
+    renderPregCard();
+    return;
+  }
+  if (!state.paused || force) preg.progress = Math.min(1, (preg.progress || 0) + (gameMins || 0) / PREG_MINUTES);
+  const week = pregnancyWeek(preg);
+  const tri = pregnancyTrimester(preg);
+  if (player) {
+    player.pregnancy = preg.progress;
+    player.pregPose = tri === 1 ? 0.25 : tri === 2 ? 0.6 : 1;
+  }
+  if (tri !== preg.trimester) {
+    preg.trimester = tri;
+    if (tri === 2) {
+      showBanner("2. trimester · babymagen synes godt!");
+      toast("Klærne sitter annerledes. Du kjenner små spark snart.");
+    } else if (tri === 3) {
+      showBanner("3. trimester · snart tid for fødsel!");
+      toast("Babyen sparker! 🤰");
+      preg.toldKick = true;
+    }
+    save();
+  }
+  if (tri === 3 && week >= 34 && !preg.toldBirthSoon) {
+    preg.toldBirthSoon = true;
+    toast("Snart tid for fødsel!");
+  } else if (tri === 3 && week >= 30 && !preg.toldKick) {
+    preg.toldKick = true;
+    toast("Babyen sparker!");
+  }
+  renderPregCard();
+  if (preg.progress >= 1 && !birthReady && document.getElementById("babySheet").hidden) {
+    openBirthModal();
+  }
+}
+
+function renderPregCard() {
+  const card = document.getElementById("pregCard");
+  if (!card) return;
+  const preg = state && state.family && state.family.pregnancy;
+  if (!preg) {
+    card.hidden = true;
+    return;
+  }
+  const week = pregnancyWeek(preg);
+  const tri = pregnancyTrimester(preg);
+  card.hidden = false;
+  document.getElementById("pregTitle").textContent = "Gravid · " + tri + ". trimester (Uke " + week + ")";
+  document.getElementById("pregBar").style.width = Math.round((preg.progress || 0) * 100) + "%";
+  const skip = document.getElementById("btnPregSkip");
+  skip.textContent = tri >= 3 ? "Fødsel nå" : "Neste trimester";
+}
+
 function renderFamilySheet() {
   const body = document.getElementById("familyBody");
   const fam = state.family || defaultFamily();
@@ -1257,7 +1667,12 @@ function renderFamilySheet() {
   let html = "<p class='sheet-lead'>Status: " + (fam.status === "married" ? "Gift 💍" : fam.status === "engaged" ? "Forlovet 💍" : fam.status === "dating" ? "Kjærester" : "Singel") +
     " · Partner: " + displayName(partner || "Ingen ennå") + "</p>";
   if (fam.status === "engaged") html += "<button type='button' class='hud-btn' id='btnFamilyWedding'>Arranger bryllup! 💒</button>";
-  if (fam.baby) {
+  if (fam.pregnancy) {
+    const week = pregnancyWeek(fam.pregnancy);
+    const tri = pregnancyTrimester(fam.pregnancy);
+    html += "<p><strong>Gravid · " + tri + ". trimester (Uke " + week + ")</strong></p>";
+    html += "<button type='button' class='hud-btn' id='btnFamilyPregSkip'>" + (tri >= 3 ? "Fødsel nå" : "Neste trimester") + "</button>";
+  } else if (fam.baby) {
     html += "<p><strong>" + fam.baby.name + "</strong> · " + (fam.baby.stage === "toddler" ? "Småbarn" : "Baby") + " · humør " + Math.round(fam.baby.mood) + "</p>";
     if (fam.baby.stage !== "toddler") {
       html += "<div class='quick-grid'>" +
@@ -1296,8 +1711,11 @@ async function runWedding(style) {
   state.family.weddingStyle = style;
   partner.household = true;
   world.showWeddingArch(6.3, 11.35);
-  walkTo(player, 5.85, 11.15);
-  walkTo(partner, 6.75, 11.15);
+  player.path = [];
+  partner.path = [];
+  player.x = 5.85; player.z = 11.15;
+  partner.x = 6.75; partner.z = 11.15;
+  faceEachOther(player, partner);
   state.actors.filter((a) => !a.player && a.id !== partnerId).forEach((n, i) => {
     n.path = [];
     walkTo(n, 4.6 + i * 1.1, 12.3);
@@ -1306,9 +1724,10 @@ async function runWedding(style) {
   });
   world.burstFx(6.3, 2.2, 11.35, "confetti", style === "dream" ? 28 : 16);
   world.burstFx(6.3, 1.9, 11.35, "hearts", 14);
-  world.controls.target.set(6.3, 1.1, 11.35);
-  world.camera.position.set(8.6, 2.6, 13.4);
-  world.controls.update();
+  world.beginConversationShot("player", partnerId);
+  world.setKissShot(true);
+  weddingKiss = { partnerId, t: 0, started: performance.now(), hearts: false };
+  startKissMoment(player, partner);
   showBanner(state.sim.name + " og " + partner.name + " er gift! 💍");
   toast("Gratulerer! " + partner.name + " flytter inn.");
   applyNeeds({ social: 24, fun: 22 });
@@ -1317,6 +1736,10 @@ async function runWedding(style) {
 }
 
 function confirmBabyName() {
+  if (!(state.family && state.family.pregnancy) && !birthReady) {
+    toast("Fødselen har ikke startet ennå.");
+    return;
+  }
   const name = (document.getElementById("babyNameInput").value || "").trim() || "Sofie";
   state.family.baby = {
     name: name.slice(0, 16),
@@ -1325,6 +1748,11 @@ function confirmBabyName() {
     mood: 74,
     stage: "baby"
   };
+  state.family.pregnancy = null;
+  birthReady = false;
+  const player = playerActor();
+  if (player) { player.pregnancy = 0; player.pregPose = 0; }
+  world.clearBump("player");
   world.showCrib(4.15, 5.85);
   closeAllSheets();
   showBanner("Velkommen, " + state.family.baby.name + "! 👶");
@@ -1606,6 +2034,7 @@ function handleTap(sx, sy) {
     return;
   }
   if (hit.kind === "ground") {
+    if (convo || weddingKiss) return;
     const actor = playerActor();
     actor.pending = null;
     walkTo(actor, hit.x, hit.z);
@@ -1886,14 +2315,18 @@ async function startGame(sim, fromSave) {
       bank: Object.assign(defaultBank(), fromSave.bank || {}),
       family: Object.assign(defaultFamily(), fromSave.family || {})
     });
+    if (state.family && state.family.pregnancy && state.family.baby) state.family.pregnancy = null;
     if (state.sim && state.sim.name === "Henrik") state.sim.name = "Einar";
+    ensureRelPeople();
   } else {
     state = newState(sim);
+    upsertProfile(sim && sim.name);
   }
   try {
     await spawnCast();
     await ensurePartnerHome();
     restoreFamilyWorld();
+    tickPregnancy(0, true);
   } catch (err) {
     document.getElementById("loadText").textContent = "Kunne ikke laste 3D-menneskene. Last siden på nytt.";
     console.error(err);
@@ -1985,9 +2418,49 @@ function bindUi() {
   document.getElementById("btnStart").addEventListener("click", () => {
     createSim.name = document.getElementById("nameInput").value.trim() || "Nora";
     if (createSim.traits.length < 2) createSim.traits = ["social", "foodie"];
+    upsertProfile(createSim.name);
     startGame({ ...createSim, traits: createSim.traits.slice() });
   });
-  document.getElementById("btnQuick").addEventListener("click", () => startGame(defaultSim()));
+  document.getElementById("btnQuick").addEventListener("click", () => {
+    upsertProfile(defaultSim().name);
+    startGame(defaultSim());
+  });
+  document.getElementById("btnProfileStart").addEventListener("click", openProfileSheet);
+  document.getElementById("btnProfileM").addEventListener("click", openProfileSheet);
+  document.getElementById("btnProfileLogin").addEventListener("click", () => {
+    const name = document.getElementById("profileNameInput").value;
+    const profile = upsertProfile(name);
+    const dump = loadSave();
+    closeAllSheets();
+    document.getElementById("startModal").hidden = true;
+    if (dump) startGame(dump.sim || defaultSim(), dump);
+    else {
+      createSim.name = profile.name;
+      document.getElementById("nameInput").value = profile.name;
+      openStart(false);
+      toast("Ny profil: " + profile.name + ". Lag din sim.");
+    }
+  });
+  document.getElementById("btnExportSave").addEventListener("click", async () => {
+    if (state) save();
+    const code = exportSaveCode();
+    const box = document.getElementById("saveCodeBox");
+    box.value = code || "";
+    if (!code) { toast("Ingen lagring å eksportere ennå."); return; }
+    try { await navigator.clipboard.writeText(code); toast("Lagringskoden er kopiert."); }
+    catch (e) { toast("Kopier koden fra feltet."); }
+  });
+  document.getElementById("btnImportSave").addEventListener("click", () => {
+    try {
+      const profile = importSaveCode(document.getElementById("saveCodeBox").value);
+      const dump = loadSave();
+      closeAllSheets();
+      if (dump) startGame(dump.sim || defaultSim(), dump);
+      toast("Importerte profilen " + profile.name + ".");
+    } catch (e) {
+      toast("Kunne ikke lese lagringskoden.");
+    }
+  });
   document.getElementById("btnContinue").addEventListener("click", () => {
     const dump = loadSave();
     if (dump) startGame(null, dump);
@@ -2010,7 +2483,12 @@ function bindUi() {
   document.getElementById("btnMuteM").addEventListener("click", muteToggle);
   const newGame = () => {
     if (confirm("Starte et nytt spill? Lagret fremgang blir overskrevet.")) {
-      try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V2); } catch (e) {}
+      try {
+        const id = activeProfileId();
+        if (id) localStorage.removeItem(profileSaveKey(id));
+        localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem(SAVE_KEY_V2);
+      } catch (e) {}
       closeAllSheets();
       openStart(false);
     }
@@ -2048,6 +2526,7 @@ function bindUi() {
   document.getElementById("btnFamilyM").addEventListener("click", familyOpen);
   document.getElementById("btnFamilyD").addEventListener("click", familyOpen);
   document.getElementById("btnConfirmBaby").addEventListener("click", () => { if (state) confirmBabyName(); });
+  document.getElementById("btnPregSkip").addEventListener("click", () => { if (state) skipPregnancy(); });
   document.getElementById("weddingBody").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-wedding]");
     if (btn && state) runWedding(btn.getAttribute("data-wedding"));
@@ -2056,6 +2535,7 @@ function bindUi() {
     if (!state) return;
     if (e.target.closest("#btnFamilyWedding")) openWeddingSheet(state.family.partnerId);
     if (e.target.closest("#btnFamilyBaby")) openBabySheet(state.family.partnerId);
+    if (e.target.closest("#btnFamilyPregSkip")) skipPregnancy();
     const care = e.target.closest("[data-baby]");
     if (care) careBaby(care.getAttribute("data-baby"));
   });
@@ -2138,13 +2618,14 @@ function loop(ts) {
       checkConsequences();
     }
     startNextAction();
+    tickPregnancy(gameMins);
     updateActor(playerActor(), dt, gameMins);
     updateNpcs(dt, gameMins);
     checkBankArrival();
     if (convo && convo.waitingWalk) {
       const p = playerActor();
       const n = actorById(convo.npcId);
-      convo.waitT = (convo.waitT || 0) + dt;
+      convo.waitT = (performance.now() - (convo.waitStarted || performance.now())) / 1000;
       if (p && n && convo.spot && convo.waitT > 2.2) {
         p.path = [];
         n.path = [];
@@ -2154,6 +2635,12 @@ function loop(ts) {
       if (p && n && !p.path.length && !n.path.length) beginTalk();
       else world.syncPeople(state.actors, dt);
     }
+    if (convo && !convo.waitingWalk) {
+      const p = playerActor();
+      const n = actorById(convo.npcId);
+      holdPairFacing(p, n, convo.kissing ? 0.30 : (convo.gap || 0.68));
+    }
+    updateKissMoment(dt);
     world.syncPeople(state.actors, dt);
     if (state.family && state.family.baby && state.family.baby.stage === "toddler") {
       const kid = state.actors.find((a) => a.id === "child") || { x: 6.5 + Math.sin(performance.now() / 1400) * 0.8, z: 5.7, rot: 0, path: [] };
@@ -2178,7 +2665,40 @@ function loop(ts) {
   world.render();
 }
 
+function renderProfileSheet() {
+  const list = document.getElementById("profileList");
+  if (!list) return;
+  const profiles = readProfiles();
+  const active = activeProfileId();
+  list.innerHTML = "";
+  if (!profiles.length) {
+    list.innerHTML = "<p class='sheet-lead'>Ingen profiler ennå. Skriv et spillernavn og logg inn.</p>";
+  }
+  profiles.forEach((p) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hud-btn" + (p.id === active ? "" : " ghost");
+    b.textContent = p.name + (p.id === active ? " · aktiv" : "");
+    b.addEventListener("click", () => {
+      setActiveProfile(p.id);
+      const dump = loadSave();
+      closeAllSheets();
+      if (dump) startGame(dump.sim || defaultSim(), dump);
+      else openStart(false);
+    });
+    list.appendChild(b);
+  });
+}
+
+function openProfileSheet() {
+  openSheet("profile");
+  renderProfileSheet();
+  const input = document.getElementById("profileNameInput");
+  if (input && state && state.sim) input.value = state.sim.name;
+}
+
 function boot() {
+  migrateProfiles();
   buildCreator();
   bindUi();
   world.resize();
@@ -2208,7 +2728,17 @@ window.SimLiv = {
   careBaby,
   confirmBabyName,
   celebrateBirthday,
-  walkToBank: () => walkToBank(false)
+  walkToBank: () => walkToBank(false),
+  startPregnancy,
+  skipPregnancy,
+  tickPregnancy,
+  setPregnantProgress: (n) => {
+    if (!state.family.pregnancy) startPregnancy(state.family.partnerId || "henrik");
+    if (state.family.pregnancy) {
+      state.family.pregnancy.progress = Math.max(0, Math.min(1, n));
+      tickPregnancy(0, true);
+    }
+  }
 };
 
 boot();
