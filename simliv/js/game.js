@@ -1,7 +1,7 @@
 import { SimWorld } from "./world.js";
 import {
-  PEOPLE, SOCIAL_CATS, friendTitle, romanceTitle, npcLine, followLine,
-  playerReplies, findAction, personById
+  PEOPLE, SOCIAL_CATS, friendTitle, romanceTitle, romanceMilestone, npcLine, followLine,
+  playerReplies, findAction, personById, BABY_NAMES
 } from "./social.js";
 import {
   defaultBank, formatKr, renderBank, transfer, buyIndex, sellIndex,
@@ -24,7 +24,10 @@ const SHEET_IDS = {
   menu: "menuSheet",
   cam: "camSheet",
   social: "actionMenu",
-  object: "actionMenu"
+  object: "actionMenu",
+  family: "familySheet",
+  baby: "babySheet",
+  wedding: "weddingSheet"
 };
 const NEED_THOUGHTS = {
   hunger: "Jeg er skikkelig sulten…",
@@ -56,14 +59,14 @@ const CATALOG = {
   coffee: { name: "Kaffemaskin", icon: "☕", price: 0, w: 0.4, d: 0.35, comfort: 1 },
   espresso: { name: "Espressomaskin", icon: "☕", price: 450, w: 0.4, d: 0.35, comfort: 3 },
   counter: { name: "Kjøkkenbenk", icon: "🪵", price: 0, w: 1.7, d: 0.7, comfort: 1 },
-  bed: { name: "Seng", icon: "🛏️", price: 0, w: 1.8, d: 2.15, comfort: 2 },
-  betterbed: { name: "Bedre seng", icon: "🛏️", price: 800, w: 1.8, d: 2.15, comfort: 6 },
+  bed: { name: "Seng", icon: "🛏️", price: 0, w: 2.45, d: 2.15, comfort: 2 },
+  betterbed: { name: "Bedre seng", icon: "🛏️", price: 800, w: 2.45, d: 2.15, comfort: 6 },
   shower: { name: "Dusj", icon: "🚿", price: 0, w: 1.05, d: 1.05, comfort: 2 },
   toilet: { name: "Toalett", icon: "🚽", price: 0, w: 0.5, d: 0.6, comfort: 1 },
   sink: { name: "Vask", icon: "🚰", price: 0, w: 0.65, d: 0.5, comfort: 1 },
   hottub: { name: "Boblebad", icon: "🛁", price: 1500, w: 1.9, d: 1.9, comfort: 8 },
-  sofa: { name: "Sofa", icon: "🛋️", price: 0, w: 2.0, d: 0.95, comfort: 3 },
-  designsofa: { name: "Designsofa", icon: "🛋️", price: 650, w: 2.0, d: 0.95, comfort: 7 },
+  sofa: { name: "Sofa", icon: "🛋️", price: 0, w: 2.15, d: 1.2, comfort: 3 },
+  designsofa: { name: "Designsofa", icon: "🛋️", price: 650, w: 2.15, d: 1.2, comfort: 7 },
   tv: { name: "TV", icon: "📺", price: 0, w: 1.15, d: 0.5, comfort: 2 },
   bigtv: { name: "Stor TV", icon: "📺", price: 900, w: 1.6, d: 0.5, comfort: 5 },
   bookshelf: { name: "Bokhylle", icon: "📚", price: 220, w: 1.0, d: 0.4, comfort: 3 },
@@ -161,6 +164,9 @@ let pointer = { down: false, x: 0, y: 0, t: 0, moved: false };
 let createSim = defaultSim();
 let activeSheet = null;
 let rippleTimer = 0;
+let bankVisit = false;
+const BANK_SPOT = { x: 10.05, z: 11.72 };
+const ADVISOR_SPOT = { x: 10.05, z: 12.55 };
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function snap(v) { return Math.round(v * 2) / 2; }
@@ -230,8 +236,29 @@ function newState(sim) {
     muted: false,
     workDoneDay: 0,
     bank: defaultBank(),
-    actors: []
+    actors: [],
+    family: defaultFamily()
   };
+}
+
+function defaultFamily() {
+  return {
+    partnerId: null,
+    status: "single",
+    weddingStyle: null,
+    baby: null
+  };
+}
+
+function displayName(name) {
+  return name === "Henrik" ? "Einar" : name;
+}
+
+function migrateSave(dump) {
+  if (!dump) return dump;
+  if (dump.sim && dump.sim.name === "Henrik") dump.sim.name = "Einar";
+  if (dump.family && dump.family.baby && dump.family.baby.name === "Henrik") dump.family.baby.name = "Einar";
+  return dump;
 }
 
 function isMobile() {
@@ -421,6 +448,7 @@ function save() {
       muted: state.muted,
       workDoneDay: state.workDoneDay,
       bank: state.bank,
+      family: state.family,
       objSeq
     }));
   } catch (e) {}
@@ -429,7 +457,7 @@ function save() {
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY_V2);
-    return raw ? JSON.parse(raw) : null;
+    return raw ? migrateSave(JSON.parse(raw)) : null;
   } catch (e) { return null; }
 }
 
@@ -444,7 +472,7 @@ function actorById(id) {
 function makeActor(person, x, z, player) {
   return {
     id: person.id,
-    name: person.name,
+    name: displayName(person.name),
     model: person.model,
     personality: person.personality,
     tint: person.tint,
@@ -485,7 +513,22 @@ async function spawnCast() {
     state.actors.push(actor);
     await world.spawnPerson({ id: def.id, model: def.model, x: s.x, z: s.z, tint: def.tint });
   }
+  await spawnAdvisor();
   world.setFurniture(state.objects);
+}
+
+async function spawnAdvisor() {
+  if (actorById("arve")) return;
+  const actor = makeActor({
+    id: "arve",
+    name: "Arve",
+    model: "jonas",
+    personality: "calm",
+    tint: "#1aa38a"
+  }, ADVISOR_SPOT.x, ADVISOR_SPOT.z, false);
+  actor.wander = 9999;
+  state.actors.push(actor);
+  await world.spawnPerson({ id: "arve", model: "jonas", x: actor.x, z: actor.z, tint: actor.tint });
 }
 
 function applyNeeds(delta, scale = 1) {
@@ -544,7 +587,9 @@ function enqueueObjectAction(objId, actionId) {
 }
 
 function walkTo(actor, x, z) {
-  actor.path = findPath(actor.x, actor.z, x, z).slice(1);
+  const path = findPath(actor.x, actor.z, x, z);
+  actor.path = path.length > 1 ? path.slice(1) : [{ x, z }];
+  if (Math.hypot(actor.x - x, actor.z - z) < 0.08) actor.path = [];
 }
 
 function startNextAction() {
@@ -579,17 +624,51 @@ function beginPerform(actor) {
     renderQueue();
     return;
   }
-  actor.action = { ...act, left: act.mins };
+  actor.action = { ...act, left: act.mins, bedId: o.id };
   actor.move = act.move || (act.sleep ? "Idle" : "Idle");
-  actor.expression = act.sleep ? "Neutral" : "Smile";
-  if (act.sleep) say(actor, "Zzz", 2);
+  actor.expression = act.sleep ? "Sleep" : "Smile";
+  if (act.sleep) lieInBed(actor, o);
   sfx(300, 0.1);
+}
+
+function lieInBed(actor, bed) {
+  actor.lying = true;
+  actor.waking = false;
+  actor.lieT = 0;
+  actor.bedId = bed.id;
+  actor.standX = bed.x;
+  actor.standZ = bed.z + 1.2;
+  actor.x = bed.x;
+  actor.z = bed.z + 0.18;
+  actor.rot = (bed.rot || 0) + Math.PI;
+  actor.expression = "Sleep";
+  actor.zzz = 0.2;
+  world.setBedTucked(bed.id, true);
+}
+
+function wakeFromBed(actor) {
+  if (!actor || !actor.lying) return;
+  actor.waking = true;
+  actor.lying = false;
+  if (actor.bedId) world.setBedTucked(actor.bedId, false);
+}
+
+function finishWake(actor) {
+  actor.waking = false;
+  actor.lieT = 0;
+  actor.x = actor.standX != null ? actor.standX : actor.x;
+  actor.z = actor.standZ != null ? actor.standZ : actor.z;
+  actor.rot = 0;
+  actor.expression = "Smile";
+  actor.move = "Idle";
+  actor.bedId = null;
 }
 
 function finishAction(actor) {
   const act = actor.action;
   actor.action = null;
   actor.move = "Idle";
+  if (act && act.sleep) wakeFromBed(actor);
   if (!act) return;
   applyNeeds(act.needs || {});
   if (act.pay) {
@@ -628,8 +707,22 @@ function updateActor(actor, dt, gameMins) {
     return;
   }
   if (actor.pending) beginPerform(actor);
+  if (actor.lying || actor.waking) {
+    const target = actor.waking ? 0 : 1;
+    actor.lieT = actor.lieT || 0;
+    actor.lieT += (target - actor.lieT) * Math.min(1, dt * 4.2);
+    if (actor.waking && actor.lieT < 0.04) finishWake(actor);
+    if (actor.lying) {
+      actor.expression = "Sleep";
+      actor.zzz = (actor.zzz || 0) - dt;
+      if (actor.zzz <= 0) {
+        actor.zzz = 1.15;
+        world.spawnZzz(actor.x + 0.15, 1.15, actor.z - 0.55);
+      }
+    }
+  }
   if (actor.action) {
-    actor.move = actor.action.move || "Idle";
+    actor.move = actor.action.sleep ? "Idle" : (actor.action.move || "Idle");
     if (!state.paused) {
       actor.action.left -= gameMins;
       if (actor.action.sleep) state.needs.energy = clamp(state.needs.energy + gameMins * 0.22, 0, 100);
@@ -644,6 +737,7 @@ function updateNpcs(dt, gameMins) {
   state.actors.filter((a) => !a.player).forEach((n) => {
     updateActor(n, dt, gameMins);
     if (convo && (convo.npcId === n.id)) return;
+    if (n.id === "arve") return;
     if (state.paused) return;
     n.wander -= gameMins;
     if (!n.path.length && n.wander <= 0) {
@@ -660,6 +754,92 @@ function faceEachOther(a, b) {
   b.rot = Math.atan2(a.x - b.x, a.z - b.z);
 }
 
+function relStatus(id) {
+  if (!state.family) return "single";
+  if (state.family.partnerId === id) return state.family.status;
+  return "single";
+}
+
+function canHaveBaby(id) {
+  const rel = relOf(id);
+  const status = relStatus(id);
+  if (state.family && state.family.baby) return false;
+  if (status === "married") return true;
+  return rel.romance >= 75;
+}
+
+function actionLocked(act, npcId) {
+  const rel = relOf(npcId);
+  if (act.minFriend && rel.friend < act.minFriend) return "Vennskap " + act.minFriend;
+  if (act.minRomance && rel.romance < act.minRomance) return "Romanse " + act.minRomance;
+  if (act.needsEngaged && relStatus(npcId) !== "engaged" && relStatus(npcId) !== "married") return "forlovelse";
+  if (act.needsBaby && !canHaveBaby(npcId)) return "Gift eller Romanse 75";
+  if (act.id === "wedding" && relStatus(npcId) === "married") return "allerede gift";
+  return null;
+}
+
+function findMeetingPair(player, npc, close) {
+  const gap = close ? 0.42 : 0.6;
+  const spots = [
+    [(player.x + npc.x) / 2, (player.z + npc.z) / 2],
+    [6.4, 3.7], [9.6, 3.6], [3.0, 3.1], [6.6, 5.7], [9.3, 6.2], [6.2, 11.0], [8.4, 11.2]
+  ];
+  for (const [mx, mz] of spots) {
+    const ax = mx - gap, az = mz;
+    const bx = mx + gap, bz = mz;
+    if (!blocked(ax, az) && !blocked(bx, bz) && !blocked(mx, mz)) {
+      return { ax, az, bx, bz, mx, mz };
+    }
+    const az2 = mz - gap, bz2 = mz + gap;
+    if (!blocked(mx, az2) && !blocked(mx, bz2)) {
+      return { ax: mx, az: az2, bx: mx, bz: bz2, mx, mz };
+    }
+  }
+  return { ax: 6.0, az: 11.0, bx: 7.2, bz: 11.0, mx: 6.6, mz: 11.0 };
+}
+
+function burstAtPair(kind, count) {
+  const p = playerActor();
+  const n = convo ? actorById(convo.npcId) : null;
+  const x = n ? (p.x + n.x) / 2 : p.x;
+  const z = n ? (p.z + n.z) / 2 : p.z;
+  world.burstFx(x, 1.7, z, kind, count || 8);
+}
+
+function reactTurn(replyId) {
+  const npc = actorById(convo.npcId);
+  const player = playerActor();
+  if (!npc || !player) return;
+  player.lean = 0;
+  npc.lean = 0;
+  player.bounce = false;
+  npc.bounce = false;
+  if (convo.actionId === "kiss" || replyId === "kiss") {
+    player.lean = 1; npc.lean = 1;
+    player.expression = "Kiss"; npc.expression = "Kiss";
+    player.move = "Talk"; npc.move = "Talk";
+    burstAtPair("hearts", 12);
+  } else if (replyId === "laugh" || convo.act.anim === "Laugh") {
+    player.move = "Laugh"; npc.move = "Laugh";
+    player.expression = "Big laugh"; npc.expression = "Big laugh";
+    burstAtPair("laugh", 4);
+  } else if (replyId === "more") {
+    player.move = "Talk"; npc.move = "Wave";
+    burstAtPair("sparkle", 5);
+  } else if (convo.cat.id === "romance") {
+    player.move = "Talk"; npc.move = "Talk";
+    player.expression = "Wink"; npc.expression = "Smile";
+    burstAtPair("hearts", 5);
+  } else if (convo.act.anim === "Cheer") {
+    player.move = "Cheer"; npc.move = "Cheer";
+    player.bounce = true; npc.bounce = true;
+    burstAtPair("sparkle", 7);
+  } else {
+    player.move = "Talk"; npc.move = "Talk";
+    burstAtPair("talk", 3);
+  }
+}
+
 function relOf(id) {
   if (!state.rel[id]) state.rel[id] = { friend: 12, romance: 2 };
   return state.rel[id];
@@ -673,18 +853,18 @@ function openSocialMenu(npcId, sx, sy) {
   menu.innerHTML = "";
   const head = document.createElement("div");
   head.className = "social-head";
-  head.innerHTML = "<strong>" + npc.name + "</strong><span>" + friendTitle(rel.friend) + " · " + romanceTitle(rel.romance) + "</span>";
+  head.innerHTML = "<strong>" + npc.name + "</strong><span>" + friendTitle(rel.friend) + " · " + romanceTitle(rel.romance, relStatus(npcId)) + "</span>";
   menu.appendChild(head);
   SOCIAL_CATS.forEach((cat) => {
     const wrap = document.createElement("div");
     wrap.className = "social-cat";
     wrap.innerHTML = "<h3>" + cat.name + "</h3>";
     cat.actions.forEach((act) => {
-      const locked = (act.minFriend && rel.friend < act.minFriend) || (act.minRomance && rel.romance < act.minRomance);
+      const lock = actionLocked(act, npcId);
       const b = document.createElement("button");
       b.type = "button";
-      b.disabled = locked;
-      b.textContent = act.name + (locked ? " 🔒" : "");
+      b.disabled = !!lock;
+      b.textContent = lock ? act.name.replace(/ 💍| 💒| 👶/g, "") + " (krever " + lock + ")" : act.name;
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
         hideMenu();
@@ -710,15 +890,17 @@ async function startConversation(npcId, actionId) {
   const player = playerActor();
   if (!found || !npc || !player) return;
   const rel = relOf(npcId);
-  if (found.act.minFriend && rel.friend < found.act.minFriend) { toast("Bli bedre kjent først."); return; }
-  if (found.act.minRomance && rel.romance < found.act.minRomance) { toast("Romansen må vokse litt først."); return; }
+  const lock = actionLocked(found.act, npcId);
+  if (lock) { toast("Låst opp ved " + lock + "."); return; }
+  if (found.act.id === "wedding") { openWeddingSheet(npcId); return; }
+  if (found.act.id === "baby") { openBabySheet(npcId); return; }
 
   player.path = [];
   npc.path = [];
-  const midX = (player.x + npc.x) / 2;
-  const midZ = (player.z + npc.z) / 2;
-  walkTo(player, midX - 0.35, midZ);
-  walkTo(npc, midX + 0.35, midZ);
+  const close = found.act.id === "kiss" || found.act.id === "hands";
+  const spot = findMeetingPair(player, npc, close);
+  walkTo(player, spot.ax, spot.az);
+  walkTo(npc, spot.bx, spot.bz);
 
   convo = {
     npcId,
@@ -727,6 +909,8 @@ async function startConversation(npcId, actionId) {
     act: found.act,
     turn: 0,
     waitingWalk: true,
+    waitT: 0,
+    spot,
     applied: false
   };
   openSheet("convo");
@@ -734,6 +918,7 @@ async function startConversation(npcId, actionId) {
   document.getElementById("convoLog").innerHTML = "<p class='sys'>Dere går mot hverandre…</p>";
   document.getElementById("convoReplies").innerHTML = "";
   refreshRelBars();
+  world.beginConversationShot("player", npcId);
   floatText("Samtale i gang", "good");
 }
 
@@ -741,11 +926,21 @@ function beginTalk() {
   const npc = actorById(convo.npcId);
   const player = playerActor();
   const def = personById(convo.npcId);
+  world.syncPeople(state.actors, 0.016);
   faceEachOther(player, npc);
   player.move = convo.act.anim;
-  npc.move = convo.act.anim === "Argue" ? "Argue" : convo.act.anim === "Laugh" ? "Laugh" : "Talk";
+  npc.move = convo.act.anim === "Argue" ? "Argue" : convo.act.anim === "Laugh" ? "Laugh" : convo.act.anim === "Cheer" ? "Cheer" : "Talk";
   player.expression = convo.act.expr;
-  npc.expression = convo.act.expr === "Angry" ? "Angry" : "Smile";
+  npc.expression = convo.act.expr === "Angry" ? "Angry" : convo.act.expr === "Kiss" ? "Kiss" : "Smile";
+  if (convo.actionId === "kiss") {
+    player.lean = 1; npc.lean = 1;
+    burstAtPair("hearts", 14);
+  } else if (convo.actionId === "propose") {
+    player.move = "Cheer"; npc.move = "Cheer";
+    burstAtPair("sparkle", 10);
+  } else {
+    reactTurn("more");
+  }
   const line = npcLine(def, convo.actionId, 0);
   const playerOpen = playerOpenLine(convo.act, state.sim.name);
   say(player, playerOpen, 3.2);
@@ -758,7 +953,8 @@ function beginTalk() {
   convo.turn = 1;
   renderReplies();
   applyConvoGain();
-  world.focusPair("player", convo.npcId);
+  world.beginConversationShot("player", convo.npcId);
+  world.frameConversation(true);
 }
 
 function playerOpenLine(act) {
@@ -778,6 +974,9 @@ function playerOpenLine(act) {
     dinner: "Har du lyst på middag sammen senere?",
     hands: "Kan jeg holde hånden din?",
     kiss: "Kan jeg kysse deg?",
+    propose: "Vil du gifte deg med meg?",
+    wedding: "Skal vi gifte oss i dag?",
+    baby: "Skal vi få barn sammen?",
     future: "Hva ser du for deg fremover?",
     advice: "Kan jeg spørre deg om råd?",
     life: "Hva tenker du egentlig om livet?",
@@ -824,15 +1023,11 @@ function chooseReply(replyId) {
     addLog(npc.name, theirs, false);
   }, 500);
   convo.turn += 1;
-  if (replyId === "laugh") {
-    player.move = "Laugh"; npc.move = "Laugh";
-    player.expression = "Big laugh"; npc.expression = "Big laugh";
-  } else if (replyId === "end" || convo.turn >= 3) {
+  reactTurn(replyId);
+  if (replyId === "end" || convo.turn >= 3) {
     applyConvoGain();
     setTimeout(endConversation, 1400);
     document.getElementById("convoReplies").innerHTML = "";
-  } else {
-    player.move = "Talk"; npc.move = "Talk";
   }
 }
 
@@ -849,6 +1044,16 @@ function applyConvoGain() {
   addXp("charisma", 8);
   if (f) floatText((f > 0 ? "+" : "") + f + " Vennskap", f > 0 ? "good" : "bad");
   if (r) floatText((r > 0 ? "+" : "") + r + " Romanse ♥", r > 0 ? "love" : "bad");
+  if (convo.actionId === "propose" && rel.romance >= 55) {
+    state.family.partnerId = convo.npcId;
+    state.family.status = "engaged";
+    toast(actorById(convo.npcId).name + " sa ja! Dere er forlovet 💍");
+    burstAtPair("hearts", 12);
+  }
+  if (rel.romance >= 75 && state.family.status === "single") {
+    state.family.partnerId = convo.npcId;
+    state.family.status = "dating";
+  }
   refreshRelBars();
   save();
 }
@@ -857,11 +1062,12 @@ function endConversation(keepSheets) {
   if (!convo) return;
   const npc = actorById(convo.npcId);
   const player = playerActor();
-  if (npc) { npc.move = "Idle"; npc.expression = "Smile"; }
-  if (player) { player.move = "Idle"; player.expression = "Smile"; }
+  if (npc) { npc.move = "Idle"; npc.expression = "Smile"; npc.lean = 0; npc.bounce = false; }
+  if (player) { player.move = "Idle"; player.expression = "Smile"; player.lean = 0; player.bounce = false; }
   convo = null;
   document.getElementById("convoPanel").hidden = true;
   if (!keepSheets && activeSheet === "convo") activeSheet = null;
+  world.endConversationShot(true);
 }
 
 function refreshRelBars() {
@@ -870,37 +1076,53 @@ function refreshRelBars() {
   document.getElementById("friendBar").style.width = rel.friend + "%";
   document.getElementById("romanceBar").style.width = rel.romance + "%";
   document.getElementById("friendTitle").textContent = friendTitle(rel.friend) + " · " + Math.round(rel.friend);
-  document.getElementById("romanceTitle").textContent = romanceTitle(rel.romance) + " · " + Math.round(rel.romance);
+  document.getElementById("romanceTitle").textContent = romanceTitle(rel.romance, relStatus(convo.npcId)) + " · " + Math.round(rel.romance);
+  const mile = document.getElementById("romanceMile");
+  if (mile) mile.textContent = romanceMilestone(rel.romance, relStatus(convo.npcId));
 }
 
 function talkToAdvisor() {
+  walkToBank(true);
+}
+
+async function walkToBank(openLesson) {
+  if (!state) return;
   closeAllSheets();
-  let actor = actorById("siri");
+  await spawnAdvisor();
   const player = playerActor();
-  const openLesson = () => {
-    toast("Siri: Buffer først, så fond. Dyrt forbrukslån sist.");
-    addXp("economy", 4);
-    openBank("laer");
-  };
-  if (actor) {
-    walkTo(player, actor.x - 0.6, actor.z);
-    openLesson();
-    return;
+  const arve = actorById("arve");
+  if (arve) {
+    arve.x = ADVISOR_SPOT.x;
+    arve.z = ADVISOR_SPOT.z;
+    arve.path = [];
   }
-  actor = makeActor({
-    id: "siri",
-    name: "Siri",
-    model: "ingrid",
-    personality: "calm",
-    tint: "#1aa38a"
-  }, 3.2, 12.1, false);
-  state.actors.push(actor);
-  world.spawnPerson({ id: "siri", model: "ingrid", x: actor.x, z: actor.z, tint: actor.tint }).then(() => {
-    walkTo(actor, 6.1, 8.6);
-    walkTo(player, 5.6, 8.2);
-    say(actor, "Hei! Jeg er Siri fra SimBanken.", 3.2);
-    openLesson();
-  });
+  player.pending = null;
+  walkTo(player, BANK_SPOT.x, BANK_SPOT.z);
+  bankVisit = openLesson ? "learn" : "konto";
+  toast("Du går til SimBanken…");
+}
+
+function checkBankArrival() {
+  if (!bankVisit || !state) return;
+  const player = playerActor();
+  if (!player || player.path.length) return;
+  if (Math.hypot(player.x - BANK_SPOT.x, player.z - BANK_SPOT.z) > 0.55) return;
+  const tab = bankVisit === "learn" ? "laer" : "konto";
+  bankVisit = false;
+  const arve = actorById("arve");
+  if (arve) {
+    faceEachOther(player, arve);
+    player.move = "Talk";
+    arve.move = "Wave";
+    say(arve, "Hei! Jeg er Arve. Velkommen til SimBanken.", 3.4);
+    say(player, "Hei Arve, jeg vil se på økonomien.", 2.8);
+  }
+  addXp("economy", 4);
+  world.controls.target.set(10.05, 1.25, 12.15);
+  world.camera.position.set(7.4, 2.45, 9.85);
+  world.controls.update();
+  openBank(tab);
+  toast("Arve: Buffer først, så fond. Dyrt forbrukslån sist.");
 }
 
 function inviteNeighbor() {
@@ -944,6 +1166,228 @@ function hideMenu() {
   if (activeSheet === "social" || activeSheet === "object") activeSheet = null;
 }
 
+function payFromAccounts(cost, allowLoan) {
+  if (state.money >= cost) {
+    state.money -= cost;
+    return true;
+  }
+  if (state.money + state.bank.buffer >= cost) {
+    const rest = cost - state.money;
+    state.money = 0;
+    state.bank.buffer -= rest;
+    toast("Brukte bufferkontoen til bryllupet.");
+    return true;
+  }
+  if (allowLoan) {
+    const need = cost - state.money - state.bank.buffer;
+    state.bank.buffer = 0;
+    state.money = 0;
+    state.bank.consumerLoan += need;
+    toast("Resten ble lagt på lån. Husk den høye renta!");
+    return true;
+  }
+  return false;
+}
+
+function showBanner(text) {
+  const el = document.getElementById("celebrateBanner");
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = false;
+  setTimeout(() => { el.hidden = true; }, 4200);
+}
+
+function partnerActor() {
+  return state.family && state.family.partnerId ? actorById(state.family.partnerId) : null;
+}
+
+async function ensurePartnerHome() {
+  if (!state.family || !state.family.partnerId) return;
+  if (actorById(state.family.partnerId)) return;
+  const def = personById(state.family.partnerId);
+  if (!def) return;
+  const actor = makeActor(def, 6.4, 8.6, false);
+  actor.household = true;
+  state.actors.push(actor);
+  await world.spawnPerson({ id: def.id, model: def.model, x: actor.x, z: actor.z, tint: def.tint });
+}
+
+function restoreFamilyWorld() {
+  world.hideWeddingArch();
+  world.hideCrib();
+  world.hideToddler();
+  if (state.family && state.family.baby) {
+    if (state.family.baby.stage === "toddler") {
+      world.showToddler(6.5, 5.7, "#d4784a");
+    } else {
+      world.showCrib(4.15, 5.85);
+      world.setBabyMood(state.family.baby.mood || 70);
+    }
+  }
+}
+
+function openWeddingSheet(npcId) {
+  if (npcId) state.family.partnerId = state.family.partnerId || npcId;
+  openSheet("wedding");
+  const body = document.getElementById("weddingBody");
+  body.innerHTML =
+    "<p class='sheet-lead'>Velg bryllup. Koselig hagebryllup koster 1 800 kr. Stort drømmebryllup koster 12 000 kr og kan bruke bufferkonto eller lån.</p>" +
+    "<button type='button' class='hud-btn' data-wedding='garden'>Koselig hagebryllup · 1 800 kr</button>" +
+    "<button type='button' class='hud-btn ghost' data-wedding='dream'>Stort drømmebryllup · 12 000 kr</button>";
+}
+
+function openBabySheet(npcId) {
+  if (npcId) state.family.partnerId = state.family.partnerId || npcId;
+  openSheet("baby");
+  const picks = document.getElementById("babyNamePicks");
+  picks.innerHTML = "";
+  BABY_NAMES.forEach((n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = n;
+    b.addEventListener("click", () => { document.getElementById("babyNameInput").value = n; });
+    picks.appendChild(b);
+  });
+}
+
+function renderFamilySheet() {
+  const body = document.getElementById("familyBody");
+  const fam = state.family || defaultFamily();
+  const partner = fam.partnerId ? (personById(fam.partnerId) || {}).name : "Ingen ennå";
+  let html = "<p class='sheet-lead'>Status: " + (fam.status === "married" ? "Gift 💍" : fam.status === "engaged" ? "Forlovet 💍" : fam.status === "dating" ? "Kjærester" : "Singel") +
+    " · Partner: " + displayName(partner || "Ingen ennå") + "</p>";
+  if (fam.status === "engaged") html += "<button type='button' class='hud-btn' id='btnFamilyWedding'>Arranger bryllup! 💒</button>";
+  if (fam.baby) {
+    html += "<p><strong>" + fam.baby.name + "</strong> · " + (fam.baby.stage === "toddler" ? "Småbarn" : "Baby") + " · humør " + Math.round(fam.baby.mood) + "</p>";
+    if (fam.baby.stage !== "toddler") {
+      html += "<div class='quick-grid'>" +
+        "<button type='button' class='quick-btn' data-baby='feed'>Mate baby</button>" +
+        "<button type='button' class='quick-btn' data-baby='cuddle'>Kose & bære</button>" +
+        "<button type='button' class='quick-btn' data-baby='diaper'>Skifte bleie</button>" +
+        "<button type='button' class='quick-btn' data-baby='sing'>Synge vuggesang</button>" +
+        "<button type='button' class='quick-btn' data-baby='birthday'>Feir bursdag 🎂</button>" +
+        "</div>";
+    }
+  } else if (fam.partnerId && canHaveBaby(fam.partnerId)) {
+    html += "<button type='button' class='hud-btn' id='btnFamilyBaby'>Få barn 👶</button>";
+  } else {
+    html += "<p class='sheet-lead'>Bli gift, eller kjærester med Romanse 75, for å få barn.</p>";
+  }
+  body.innerHTML = html;
+}
+
+async function runWedding(style) {
+  const cost = style === "dream" ? 12000 : 1800;
+  if (!payFromAccounts(cost, style === "dream")) {
+    toast("Du har ikke råd til dette bryllupet ennå.");
+    return;
+  }
+  if (convo) {
+    applyConvoGain();
+    endConversation();
+  }
+  closeAllSheets();
+  const partnerId = state.family.partnerId;
+  await ensurePartnerHome();
+  const player = playerActor();
+  const partner = actorById(partnerId);
+  if (!partner) { toast("Partneren er ikke her."); return; }
+  state.family.status = "married";
+  state.family.weddingStyle = style;
+  partner.household = true;
+  world.showWeddingArch(6.3, 11.35);
+  walkTo(player, 5.85, 11.15);
+  walkTo(partner, 6.75, 11.15);
+  state.actors.filter((a) => !a.player && a.id !== partnerId).forEach((n, i) => {
+    n.path = [];
+    walkTo(n, 4.6 + i * 1.1, 12.3);
+    n.move = "Cheer";
+    n.expression = "Excited";
+  });
+  world.burstFx(6.3, 2.2, 11.35, "confetti", style === "dream" ? 28 : 16);
+  world.burstFx(6.3, 1.9, 11.35, "hearts", 14);
+  world.controls.target.set(6.3, 1.1, 11.35);
+  world.camera.position.set(8.6, 2.6, 13.4);
+  world.controls.update();
+  showBanner(state.sim.name + " og " + partner.name + " er gift! 💍");
+  toast("Gratulerer! " + partner.name + " flytter inn.");
+  applyNeeds({ social: 24, fun: 22 });
+  save();
+  refreshHud();
+}
+
+function confirmBabyName() {
+  const name = (document.getElementById("babyNameInput").value || "").trim() || "Sofie";
+  state.family.baby = {
+    name: name.slice(0, 16),
+    bornDay: state.day,
+    care: 0,
+    mood: 74,
+    stage: "baby"
+  };
+  world.showCrib(4.15, 5.85);
+  closeAllSheets();
+  showBanner("Velkommen, " + state.family.baby.name + "! 👶");
+  toast("Barnetrygd kommer inn i SimBanken. Bleier og mat koster litt hver dag.");
+  applyNeeds({ social: 12, fun: 16 });
+  save();
+  openFamily();
+}
+
+function careBaby(kind) {
+  const baby = state.family && state.family.baby;
+  if (!baby || baby.stage === "toddler") return;
+  const costs = { feed: 28, diaper: 22, cuddle: 0, sing: 0, birthday: 0 };
+  const cost = costs[kind] || 0;
+  if (cost && state.money < cost) { toast("Ikke nok på brukskontoen."); return; }
+  if (cost) state.money -= cost;
+  baby.care += 1;
+  baby.mood = clamp(baby.mood + (kind === "cuddle" || kind === "sing" ? 10 : 8), 0, 100);
+  world.setBabyMood(baby.mood);
+  world.burstFx(4.15, 1.2, 5.85, "hearts", 7);
+  const player = playerActor();
+  walkTo(player, 4.15, 6.55);
+  player.move = kind === "sing" ? "Cheer" : "Talk";
+  applyNeeds({ social: 6, fun: 8, energy: -4 });
+  const lines = {
+    feed: baby.name + " spiser og smiler.",
+    cuddle: "Du koser og bærer " + baby.name + ".",
+    diaper: "Bleien er skiftet. " + baby.name + " er fornøyd.",
+    sing: "Du synger vuggesang for " + baby.name + ".",
+    birthday: ""
+  };
+  if (kind === "birthday") {
+    celebrateBirthday();
+    return;
+  }
+  toast(lines[kind] || "Babyen har det bra.");
+  save();
+  refreshHud();
+  renderFamilySheet();
+}
+
+function celebrateBirthday() {
+  const baby = state.family && state.family.baby;
+  if (!baby) return;
+  if (baby.care < 3 && state.day - baby.bornDay < 1) {
+    toast("Stell babyen litt først, eller vent til neste dag.");
+    return;
+  }
+  baby.stage = "toddler";
+  world.hideCrib();
+  world.showToddler(6.5, 5.7, "#d4784a");
+  world.burstFx(6.5, 1.3, 5.7, "confetti", 16);
+  showBanner(baby.name + " har bursdag og blir smårolling! 🎂");
+  toast(baby.name + " går nå rundt i huset.");
+  save();
+  renderFamilySheet();
+}
+
+function openFamily() {
+  openSheet("family");
+  renderFamilySheet();
+}
+
 function onNewDay() {
   const info = advanceBankDay(state);
   if (info.unpaid) toast("Regningene ble lagt på forbrukslånet. Dyrt!");
@@ -970,7 +1414,9 @@ function renderQuickActions() {
     { label: "Gå på do", run: () => queueQuick(["toilet"], "toilet") },
     { label: "Se på TV / slappe av", run: () => queueQuick(["designsofa", "sofa", "tv"], "tv") },
     { label: "Gå på jobb", run: () => { closeAllSheets(); doWorkShift(); } },
-    { label: "Inviter nabo", run: () => { closeAllSheets(); inviteNeighbor(); } }
+    { label: "Inviter nabo", run: () => { closeAllSheets(); inviteNeighbor(); } },
+    { label: "Familie / baby", run: () => { closeAllSheets(); openFamily(); } },
+    { label: "Gå til banken", run: () => walkToBank(false) }
   ];
   grid.innerHTML = "";
   items.forEach((it) => {
@@ -998,10 +1444,11 @@ function renderTalkList() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "talk-item";
-    b.innerHTML = "<strong>" + actor.name + "</strong><span>" + (dist < 4 ? "I nærheten" : "Lenger unna") + "</span>";
+    b.innerHTML = "<strong>" + actor.name + "</strong><span>" + (actor.id === "arve" ? "Rådgiver i SimBanken" : (dist < 4 ? "I nærheten" : "Lenger unna")) + "</span>";
     b.addEventListener("click", () => {
       closeAllSheets();
-      startConversation(actor.id, "chat");
+      if (actor.id === "arve") walkToBank(false);
+      else startConversation(actor.id, "chat");
     });
     list.appendChild(b);
   });
@@ -1142,6 +1589,14 @@ function handleTap(sx, sy) {
     handleBuyTap(hit);
     return;
   }
+  if (hit.kind === "crib" || hit.kind === "toddler") {
+    openFamily();
+    return;
+  }
+  if (hit.kind === "bank" || (hit.kind === "person" && hit.id === "arve")) {
+    walkToBank(false);
+    return;
+  }
   if (hit.kind === "person" && hit.id !== "player") {
     openSocialMenu(hit.id, sx, sy);
     return;
@@ -1207,6 +1662,7 @@ function renderQueue() {
     b.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (i === 0 && playerActor().action) {
+        if (playerActor().action.sleep) wakeFromBed(playerActor());
         playerActor().action = null;
         playerActor().path = [];
       }
@@ -1346,12 +1802,16 @@ function renderPeopleStrip() {
   if (!state) return;
   el.innerHTML = "";
   state.actors.filter((a) => !a.player).forEach((a) => {
-    const rel = relOf(a.id);
+    const rel = a.id === "arve" ? null : relOf(a.id);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "person-chip";
-    b.innerHTML = "<strong>" + a.name + "</strong><span>" + friendTitle(rel.friend) + "</span>";
+    b.innerHTML = "<strong>" + displayName(a.name) + "</strong><span>" + (a.id === "arve" ? "Rådgiver" : friendTitle(rel.friend)) + "</span>";
     b.addEventListener("click", () => {
+      if (a.id === "arve") {
+        walkToBank(false);
+        return;
+      }
       world.focusPerson(a.id);
       openSocialMenu(a.id, 80, 80);
     });
@@ -1379,6 +1839,8 @@ function checkConsequences() {
     state.passedOut = true;
     actor.path = [];
     actor.action = { name: "Besvimt", mins: 180, left: 180, needs: { energy: 50 }, sleep: true };
+    const bed = findObjectByTypes(["betterbed", "bed"]);
+    if (bed) lieInBed(actor, bed);
     say(actor, "Jeg… må… sove…", 3);
     toast(state.sim.name + " besvimte av utmattelse.");
   }
@@ -1421,13 +1883,17 @@ async function startGame(sim, fromSave) {
       objects: fromSave.objects || defaultObjects(),
       muted: !!fromSave.muted,
       workDoneDay: fromSave.workDoneDay || 0,
-      bank: Object.assign(defaultBank(), fromSave.bank || {})
+      bank: Object.assign(defaultBank(), fromSave.bank || {}),
+      family: Object.assign(defaultFamily(), fromSave.family || {})
     });
+    if (state.sim && state.sim.name === "Henrik") state.sim.name = "Einar";
   } else {
     state = newState(sim);
   }
   try {
     await spawnCast();
+    await ensurePartnerHome();
+    restoreFamilyWorld();
   } catch (err) {
     document.getElementById("loadText").textContent = "Kunne ikke laste 3D-menneskene. Last siden på nytt.";
     console.error(err);
@@ -1577,6 +2043,22 @@ function bindUi() {
   document.getElementById("btnCancelPlacePill").addEventListener("click", cancelPlace);
   document.getElementById("btnCloseCatalog").addEventListener("click", () => { if (state) setMode("live"); else closeAllSheets(); });
   document.getElementById("btnEndTalk").addEventListener("click", () => { applyConvoGain(); endConversation(); closeAllSheets(); });
+  const familyOpen = () => { if (!state) return; if (activeSheet === "family") closeAllSheets(); else openFamily(); };
+  document.getElementById("btnFamilyNeeds").addEventListener("click", familyOpen);
+  document.getElementById("btnFamilyM").addEventListener("click", familyOpen);
+  document.getElementById("btnFamilyD").addEventListener("click", familyOpen);
+  document.getElementById("btnConfirmBaby").addEventListener("click", () => { if (state) confirmBabyName(); });
+  document.getElementById("weddingBody").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-wedding]");
+    if (btn && state) runWedding(btn.getAttribute("data-wedding"));
+  });
+  document.getElementById("familyBody").addEventListener("click", (e) => {
+    if (!state) return;
+    if (e.target.closest("#btnFamilyWedding")) openWeddingSheet(state.family.partnerId);
+    if (e.target.closest("#btnFamilyBaby")) openBabySheet(state.family.partnerId);
+    const care = e.target.closest("[data-baby]");
+    if (care) careBaby(care.getAttribute("data-baby"));
+  });
   document.getElementById("btnCloseBank").addEventListener("click", closeAllSheets);
   document.querySelectorAll("[data-close-sheet]").forEach((b) => b.addEventListener("click", closeAllSheets));
 
@@ -1595,6 +2077,7 @@ function bindUi() {
   document.getElementById("btnBankDesk").addEventListener("click", bankOpen);
   document.getElementById("btnBankTop").addEventListener("click", bankOpen);
   document.getElementById("btnBankNeeds").addEventListener("click", bankOpen);
+  document.getElementById("btnWalkBank").addEventListener("click", () => { if (state) walkToBank(false); });
   document.getElementById("btnMore").addEventListener("click", () => {
     if (!state) return;
     if (activeSheet === "needs") closeAllSheets();
@@ -1657,12 +2140,26 @@ function loop(ts) {
     startNextAction();
     updateActor(playerActor(), dt, gameMins);
     updateNpcs(dt, gameMins);
+    checkBankArrival();
     if (convo && convo.waitingWalk) {
       const p = playerActor();
       const n = actorById(convo.npcId);
+      convo.waitT = (convo.waitT || 0) + dt;
+      if (p && n && convo.spot && convo.waitT > 2.2) {
+        p.path = [];
+        n.path = [];
+        p.x = convo.spot.ax; p.z = convo.spot.az;
+        n.x = convo.spot.bx; n.z = convo.spot.bz;
+      }
       if (p && n && !p.path.length && !n.path.length) beginTalk();
+      else world.syncPeople(state.actors, dt);
     }
     world.syncPeople(state.actors, dt);
+    if (state.family && state.family.baby && state.family.baby.stage === "toddler") {
+      const kid = state.actors.find((a) => a.id === "child") || { x: 6.5 + Math.sin(performance.now() / 1400) * 0.8, z: 5.7, rot: 0, path: [] };
+      world.syncToddler(kid);
+    }
+    if (convo && !convo.waitingWalk) world.frameConversation(false);
     uiTick += dt;
     if (uiTick > 0.15) {
       uiTick = 0;
@@ -1704,7 +2201,14 @@ window.SimLiv = {
   closeAllSheets,
   openBank,
   setMode,
-  world
+  world,
+  setRomance: (id, n) => { relOf(id).romance = n; save(); },
+  openFamily,
+  runWedding,
+  careBaby,
+  confirmBabyName,
+  celebrateBirthday,
+  walkToBank: () => walkToBank(false)
 };
 
 boot();

@@ -20,6 +20,10 @@ export const LEARN_CARDS = [
   {
     title: "50/30/20-regelen",
     text: "En tommelfingerregel: omtrent 50 % av nettolønnen til nødvendigheter, 30 % til det som er gøy, og 20 % til sparing og nedbetaling av dyr gjeld."
+  },
+  {
+    title: "Familieøkonomi",
+    text: "Når dere får barn, kommer barnetrygd inn som fast inntekt. Sett av litt til bleier og mat først, så sparer dere resten av støtten i stedet for å bruke alt med en gang."
   }
 ];
 
@@ -202,7 +206,11 @@ export function advanceBankDay(state) {
   b.homeLoan += homeInt;
   b.consumerLoan += consInt;
 
-  const bills = dailyBills().total;
+  let bills = dailyBills().total;
+  if (state.family && state.family.baby) bills += 36;
+  if (state.family && state.family.baby && state.day % 7 === 0) {
+    state.money += 1766;
+  }
   let unpaid = false;
   if (state.money >= bills) state.money -= bills;
   else if (state.money + b.buffer >= bills) {
@@ -289,7 +297,7 @@ function renderAccounts(state) {
   return (
     '<div class="bank-card"><h3>Brukskonto</h3><div class="bank-amt">' + formatKr(state.money) +
     '</div><p class="bank-note">Daglige kjøp og regninger. Lav rente, 0,5 % i året.</p>' +
-    '<button type="button" class="hud-btn" data-advisor="1">Snakk med rådgiver</button></div>' +
+    '<button type="button" class="hud-btn" data-advisor="1">Snakk med Arve</button></div>' +
     '<div class="bank-card"><h3>Bufferkonto</h3><div class="bank-amt">' + formatKr(b.buffer) +
     '</div><p class="bank-note">Nødpenger med 3,8 % rente. Hittil opptjent ' + formatKr(b.interestEarned) +
     " i renters rente.</p>" +
@@ -321,6 +329,8 @@ function renderBudget(state, careerTitle, careerPay) {
     row("Strøm", formatKr(bills.power)) +
     row("Faste utgifter", formatKr(bills.fixed)) +
     row("Sum", formatKr(bills.total)) +
+    (state.family && state.family.baby ? row("Bleier og babymat", formatKr(36)) : "") +
+    (state.family && state.family.baby ? row("Barnetrygd hver 7. dag", "+ " + formatKr(1766)) : "") +
     row("Sparerate", savingsRate(state) + " %") +
     '<p class="bank-note">Sparerate er andelen av pengene dine som står på buffer eller i indeksfond. 50/30/20-regelen minner deg på å sette av noe før du bruker resten.</p></div>'
   );

@@ -12,7 +12,7 @@ export const PEOPLE = [
   },
   {
     id: "henrik",
-    name: "Henrik",
+    name: "Einar",
     model: "henrik",
     gender: "m",
     personality: "dry",
@@ -64,7 +64,7 @@ export const SOCIAL_CATS = [
     actions: [
       { id: "chat", name: "Småprate", anim: "Talk", expr: "Smile", friend: 6, romance: 0, mins: 16 },
       { id: "day", name: "Fortelle om dagen", anim: "Talk", expr: "Smile", friend: 7, romance: 0, mins: 18 },
-      { id: "compliment", name: "Gi kompliment", anim: "Talk", expr: "Smile", friend: 8, romance: 2, mins: 12 },
+      { id: "compliment", name: "Gi kompliment", anim: "Talk", expr: "Smile", friend: 8, romance: 10, mins: 12 },
       { id: "dreams", name: "Spørre om drømmer", anim: "Talk", expr: "Confident", friend: 8, romance: 1, mins: 20 },
       { id: "secret", name: "Dele en hemmelighet", anim: "Talk", expr: "Serious", friend: 10, romance: 2, mins: 18, minFriend: 25 },
       { id: "plan", name: "Foreslå å finne på noe", anim: "Cheer", expr: "Excited", friend: 8, romance: 1, mins: 16 }
@@ -84,11 +84,14 @@ export const SOCIAL_CATS = [
     id: "romance",
     name: "Romantisk",
     actions: [
-      { id: "flirt", name: "Flørte", anim: "Talk", expr: "Wink", friend: 3, romance: 9, mins: 16 },
-      { id: "looks", name: "Gi kompliment på utseendet", anim: "Talk", expr: "Smile", friend: 3, romance: 8, mins: 12 },
+      { id: "flirt", name: "Flørte", anim: "Talk", expr: "Wink", friend: 3, romance: 12, mins: 16 },
+      { id: "looks", name: "Gi kompliment på utseendet", anim: "Talk", expr: "Smile", friend: 3, romance: 11, mins: 12 },
       { id: "dinner", name: "Invitere på middag", anim: "Cheer", expr: "Smile", friend: 5, romance: 10, mins: 20, minRomance: 18 },
       { id: "hands", name: "Holde hender", anim: "Talk", expr: "Smile", friend: 4, romance: 11, mins: 14, minRomance: 35 },
-      { id: "kiss", name: "Kysse", anim: "Talk", expr: "Smile", friend: 4, romance: 14, mins: 10, minRomance: 55 }
+      { id: "kiss", name: "Kysse", anim: "Talk", expr: "Kiss", friend: 4, romance: 14, mins: 10, minRomance: 25, milestone: 25 },
+      { id: "propose", name: "Fri (Foreslå ekteskap) 💍", anim: "Cheer", expr: "Excited", friend: 6, romance: 12, mins: 14, minRomance: 55, milestone: 55 },
+      { id: "wedding", name: "Arranger bryllup! 💒", anim: "Cheer", expr: "Excited", friend: 8, romance: 8, mins: 20, needsEngaged: true },
+      { id: "baby", name: "Få barn 👶", anim: "Cheer", expr: "Excited", friend: 6, romance: 6, mins: 16, needsBaby: true }
     ]
   },
   {
@@ -120,13 +123,25 @@ export function friendTitle(v) {
   return "Bekjent";
 }
 
-export function romanceTitle(v) {
-  if (v >= 80) return "Kjærester";
+export function romanceTitle(v, status) {
+  if (status === "married") return "Gift 💍";
+  if (status === "engaged") return "Forlovet 💍";
+  if (v >= 75) return "Kjærester";
   if (v >= 60) return "Forelsket";
   if (v >= 40) return "Flørt";
   if (v >= 20) return "Gnist";
   return "Ingen gnist";
 }
+
+export function romanceMilestone(v, status) {
+  if (status === "married") return "Gift · klar for familie";
+  if (status === "engaged") return "Forlovet · arranger bryllup";
+  if (v >= 55) return "Fri låst opp ved Romanse 55";
+  if (v >= 25) return "Kyss låst opp · Fri ved 55";
+  return "Kysse ved Romanse 25 · Fri ved 55";
+}
+
+export const BABY_NAMES = ["Sofie", "Liam", "Maja", "Oskar", "Emma", "Noah"];
 
 const LINES = {
   warm: {
@@ -145,6 +160,9 @@ const LINES = {
     dinner: ["Middag høres deilig ut. Jeg tar med dessert.", "Ja. Bare oss, god mat og ingen telefoner."],
     hands: ["Hånden din er varm. Jeg slipper ikke med en gang.", "Dette føles rolig. På en god måte."],
     kiss: ["Det der… kan vi gjøre igjen senere?", "Jeg smiler fortsatt."],
+    propose: ["Ja! Jeg vil gifte meg med deg.", "Oi… ja. Tusen ganger ja."],
+    wedding: ["Jeg er så glad. Nå er vi gift.", "Dette er den fineste dagen."],
+    baby: ["Vi skal ha barn. Jeg gleder meg.", "Et lite menneske. Sammen."],
     future: ["Jeg vil ha et liv som kjennes mitt. Ikke bare travelt.", "Om fem år håper jeg vi fortsatt snakker sånn her."],
     advice: ["Pust først. Så tar vi én ting om gangen.", "Du trenger ikke å ha alt klart i dag."],
     life: ["Livet er mer små øyeblikk enn store planer, tror jeg.", "Det viktigste er hvem som sitter ved bordet."],
@@ -170,6 +188,9 @@ const LINES = {
     dinner: ["Middag. Jeg kan lage pasta. Ikke døm sausen.", "Ja. Jeg tar oppvasken hvis maten blir rar."],
     hands: ["Dette er… fint. Jeg sier ikke mer, ellers blir det kleint.", "OK. Jeg holder."],
     kiss: ["Jeg trenger et sekund. Det var ikke i kalenderen.", "…ja. Det var fint."],
+    propose: ["Ja. Jeg later som jeg er rolig. Jeg er det ikke.", "OK. Ja. Absolutt ja."],
+    wedding: ["Vi klarte det. Jeg smiler. Ikke si det til noen.", "Gift. Det høres riktig ut."],
+    baby: ["Et barn. Jeg må visst lære meg vuggesang.", "Jeg er klar. Tror jeg."],
     future: ["Jeg vil ha færre møter og mer tid som faktisk teller.", "Fremtiden er usikker. Pizza er det ikke."],
     advice: ["Skriv det ned. Hjernen lyver når den er trøtt.", "Ikke optimaliser livet før du har spist."],
     life: ["Folk later som de har kontroll. Det har de ikke. Det er greit.", "Mening kommer ofte etterpå, ikke før."],
@@ -195,6 +216,9 @@ const LINES = {
     dinner: ["Middag! Jeg tar med noe søtt. Og latter.", "Ja takk. Jeg pynter bordet altfor mye."],
     hands: ["Hendene våre passer. Jeg sier det bare.", "Ikke slipp ennå."],
     kiss: ["Wow. OK. Jeg må sette meg.", "Det var… mer enn en gnist."],
+    propose: ["JA! Jeg visste det! Eller håpet. Samme det!", "Jeg sier ja før du rekker å angre!"],
+    wedding: ["Vi er gift! Jeg skal danse hele kvelden!", "Beste dagen. Og jeg har hatt mange gode."],
+    baby: ["En baby! Jeg har allerede tre navneforslag.", "Jeg skal synge. Mye."],
     future: ["Jeg vil ha et liv med mer latter enn stress.", "Kanskje vi lager planer som ikke bare er 'en dag'."],
     advice: ["Ring en venn. Spis noe. Gå en tur. I den rekkefølgen.", "Du er sterkere enn du tror i kveld."],
     life: ["Livet er kort. Derfor tar jeg den ekstra kaka.", "Det som betyr noe, er hvem som får deg til å le."],
@@ -220,6 +244,9 @@ const LINES = {
     dinner: ["Ja. Jeg liker måltider uten hastverk.", "Jeg kan komme. Bare si hva jeg skal ta med."],
     hands: ["Dette er stille og fint.", "Jeg blir her litt."],
     kiss: ["Det var ømt. Takk for at du var forsiktig.", "Jeg trenger et øyeblikk. Det var ekte."],
+    propose: ["Ja. Jeg vil bygge et rolig liv med deg.", "Ja. Takk for at du spurte så fint."],
+    wedding: ["Nå er vi gift. Jeg tar det inn, stille og glad.", "Dette kjennes sant."],
+    baby: ["Et barn. Vi tar det i vårt tempo.", "Jeg gleder meg til de små dagene."],
     future: ["Jeg vil velge mer av det som gir ro, og mindre av det som bare fyller kalenderen.", "Fremtiden trenger ikke være stor for å være god."],
     advice: ["Spør deg hva du trenger, ikke hva du burde.", "Det er lov å vente til i morgen."],
     life: ["Livet blir lettere når vi slutter å late som vi alltid vet.", "Det dype ligger ofte i det vanlige."],
@@ -245,6 +272,9 @@ const LINES = {
     dinner: ["Middag! Jeg tar med vin… eller brus, og mye stemning.", "Jeg kommer. Og jeg kommer pent kledd."],
     hands: ["Sånn. Nå er det offisielt litt romantisk.", "Ikke se bort. Jeg liker dette."],
     kiss: ["Det der fortjener applaus. Og en reprise.", "Jeg er målløs. Det skjer nesten aldri."],
+    propose: ["JA! Endelig en scene verdig meg. Og deg.", "Jeg sier ja med hele orkesteret."],
+    wedding: ["Gift! Noen må kaste blomster. Jeg tar det.", "For en forestilling. Beste slutt."],
+    baby: ["En baby! Jeg synger vuggesang som en premiere.", "Familien vår får hovedrollen."],
     future: ["Jeg vil ha et liv med mer scene og mindre venting.", "Om fem år skal vi le av dette. Eller lage teater av det."],
     advice: ["Gjør det som føles sant, ikke det som ser pent ut på papiret.", "Hvis du er i tvil, ta den modige versjonen."],
     life: ["Livet er for kort for kjedelige samtaler.", "Vi er alle litt i en rolle. Velg en du liker."],
@@ -270,6 +300,9 @@ const LINES = {
     dinner: ["Ja. Jeg tar med dessert og god tid.", "Middag høres ut som starten på noe."],
     hands: ["Hånden din passer. Jeg sier det rett ut.", "Bli sånn litt til."],
     kiss: ["Det var verdt å vente på.", "Jeg smiler. Du ser det."],
+    propose: ["Ja. Jeg har ventet på at du skulle spørre.", "Ja. Jeg vil ha dette, med deg."],
+    wedding: ["Gift. Jeg holder hånden din hele dagen.", "Nå er det oss. Offisielt."],
+    baby: ["Et barn med deg. Jeg er klar.", "Vi blir en familie. Det kjennes riktig."],
     future: ["Jeg vil ha mer av det som kjennes ekte. Kanskje med deg i bildet.", "Fremtiden er åpen. Jeg liker den bedre når vi snakker sånn."],
     advice: ["Ikke gjør deg mindre enn du er.", "Hvis noe gnager, si det. Jeg tåler ærlighet."],
     life: ["Livet blir bedre når man tør å mene noe om det.", "Jeg tror på folk mer enn på planer."],
