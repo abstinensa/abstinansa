@@ -207,11 +207,18 @@
           <button type="button" class="hud-btn ghost" id="btnMuteM">Lyd</button>
           <button type="button" class="hud-btn ghost" id="btnFitM">Vis hele huset</button>
           <button type="button" class="hud-btn ghost" id="btnFamilyM">Familie</button>
+          <button type="button" class="hud-btn ghost" id="btnProfileM">Logg inn / Spillerprofil</button>
           <button type="button" class="hud-btn ghost" id="btnNewM">Nytt spill</button>
         </div>
       </aside>
 
       <div class="celebrate" id="celebrateBanner" hidden></div>
+
+      <aside class="preg-card" id="pregCard" hidden>
+        <strong id="pregTitle">Gravid · 1. trimester (Uke 1)</strong>
+        <i class="preg-track"><b id="pregBar"></b></i>
+        <button type="button" class="hud-btn" id="btnPregSkip">Neste trimester</button>
+      </aside>
 
       <aside class="sheet" id="familySheet" hidden>
         <div class="sheet-head">
@@ -241,6 +248,26 @@
           <input type="text" id="babyNameInput" maxlength="16" value="Sofie" autocomplete="off">
         </label>
         <button type="button" class="hud-btn" id="btnConfirmBaby">Velkommen, lille venn</button>
+      </aside>
+
+      <aside class="sheet" id="profileSheet" hidden>
+        <div class="sheet-head">
+          <h2>Logg inn / Spillerprofil</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk profil">×</button>
+        </div>
+        <p class="sheet-lead">Velg et spillernavn. Hver profil har sin egen lagrede verden. Ingen passord.</p>
+        <label class="field">
+          <span>Spillernavn</span>
+          <input type="text" id="profileNameInput" maxlength="16" autocomplete="off" placeholder="F.eks. Nora">
+        </label>
+        <button type="button" class="hud-btn" id="btnProfileLogin">Logg inn / bytt profil</button>
+        <div class="menu-list" id="profileList"></div>
+        <button type="button" class="hud-btn ghost" id="btnExportSave">Eksporter lagringskode</button>
+        <button type="button" class="hud-btn ghost" id="btnImportSave">Importer lagringskode</button>
+        <label class="field">
+          <span>Lagringskode</span>
+          <textarea id="saveCodeBox" rows="3" placeholder="Lim inn koden her for å flytte familien"></textarea>
+        </label>
       </aside>
 
       <aside class="sheet" id="camSheet" hidden>
@@ -321,6 +348,7 @@
       <div class="continue-row" id="continueRow" hidden>
         <button type="button" class="primary" id="btnContinue">Fortsett lagret spill</button>
       </div>
+      <button type="button" class="ghost" id="btnProfileStart">Logg inn / Spillerprofil</button>
 
       <label class="field">
         <span>Navn</span>
@@ -331,6 +359,7 @@
         <button type="button" data-name="Einar">Einar</button>
         <button type="button" data-name="Maja">Maja</button>
         <button type="button" data-name="Oskar">Oskar</button>
+        <button type="button" data-name="Karoline">Karoline</button>
       </div>
 
       <div class="pick-block">
