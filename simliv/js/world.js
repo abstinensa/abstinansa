@@ -105,7 +105,7 @@ export class SimWorld {
     this.selectedId = null;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -133,7 +133,8 @@ export class SimWorld {
     this.sun = new THREE.DirectionalLight(0xfff3d6, 1.55);
     this.sun.position.set(8, 16, 10);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    const shadowSize = (window.innerWidth || 800) <= 768 ? 1024 : 2048;
+    this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     this.sun.shadow.camera.left = -16;
     this.sun.shadow.camera.right = 16;
     this.sun.shadow.camera.top = 16;
@@ -629,8 +630,10 @@ export class SimWorld {
   resize() {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.camera.fov = this.camera.aspect < 1 ? 54 : 42;
     this.camera.updateProjectionMatrix();
   }
 
@@ -658,8 +661,21 @@ export class SimWorld {
   }
 
   fitHouse() {
-    this.camera.position.set(12.2, 8.4, 13.6);
+    const portrait = (this.camera.aspect || 1) < 1;
+    if (portrait) this.camera.position.set(13.8, 12.6, 17.4);
+    else this.camera.position.set(12.2, 8.4, 13.6);
+    this.camera.fov = portrait ? 54 : 42;
+    this.camera.updateProjectionMatrix();
     this.controls.target.set(6, 0.85, 5.0);
+    this.controls.update();
+  }
+
+  zoomBy(factor) {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const next = offset.length() * factor;
+    if (next < this.controls.minDistance || next > this.controls.maxDistance) return;
+    offset.setLength(next);
+    this.camera.position.copy(this.controls.target).add(offset);
     this.controls.update();
   }
 
@@ -720,7 +736,18 @@ export class SimWorld {
     return hit;
   }
 
-  pick(sx, sy) {
+  projectPoint(x, y, z) {
+    const v = new THREE.Vector3(x, y, z);
+    v.project(this.camera);
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: (v.x * 0.5 + 0.5) * rect.width + rect.left,
+      y: (-v.y * 0.5 + 0.5) * rect.height + rect.top,
+      visible: v.z < 1
+    };
+  }
+
+  pick(sx, sy, pad) {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer.x = ((sx - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((sy - rect.top) / rect.height) * 2 + 1;
@@ -735,6 +762,32 @@ export class SimWorld {
       if (o && o.userData.personId) return { kind: "person", id: o.userData.personId };
       if (o && o.userData.objId) return { kind: "furniture", id: o.userData.objId };
     }
+    const slack = pad == null ? 28 : pad;
+    let bestPerson = null;
+    let bestPersonD = slack;
+    this.people.forEach((p) => {
+      const pos = p.root.position;
+      const scr = this.projectPoint(pos.x, 1.15, pos.z);
+      if (!scr.visible) return;
+      const d = Math.hypot(scr.x - sx, scr.y - sy);
+      if (d < bestPersonD) {
+        bestPersonD = d;
+        bestPerson = p.id;
+      }
+    });
+    if (bestPerson) return { kind: "person", id: bestPerson };
+    let bestFurn = null;
+    let bestFurnD = slack * 0.85;
+    this.furniture.forEach((m, id) => {
+      const scr = this.projectPoint(m.position.x, 0.6, m.position.z);
+      if (!scr.visible) return;
+      const d = Math.hypot(scr.x - sx, scr.y - sy);
+      if (d < bestFurnD) {
+        bestFurnD = d;
+        bestFurn = id;
+      }
+    });
+    if (bestFurn) return { kind: "furniture", id: bestFurn };
     const g = this.screenToGround(sx, sy);
     if (g) return { kind: "ground", x: g.x, z: g.z };
     return null;

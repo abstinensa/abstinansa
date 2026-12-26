@@ -3,9 +3,29 @@ import {
   PEOPLE, SOCIAL_CATS, friendTitle, romanceTitle, npcLine, followLine,
   playerReplies, findAction, personById
 } from "./social.js";
+import {
+  defaultBank, formatKr, renderBank, transfer, buyIndex, sellIndex,
+  takeLoan, payLoan, advanceBankDay, applyDilemma, DILEMMAS, taxOf, grossShift
+} from "./bank.js";
 
-const SAVE_KEY = "simliv-save-v2";
+const SAVE_KEY = "simliv-save-v3";
+const SAVE_KEY_V2 = "simliv-save-v2";
 const NEED_KEYS = ["hunger", "energy", "social", "fun", "hygiene", "bladder"];
+const NEED_LABELS = {
+  hunger: "Sult", energy: "Energi", social: "Sosialt", fun: "Moro", hygiene: "Hygiene", bladder: "Blære"
+};
+const SHEET_IDS = {
+  convo: "convoPanel",
+  buy: "catalog",
+  bank: "bankSheet",
+  needs: "needsSheet",
+  actions: "actionsSheet",
+  talk: "talkSheet",
+  menu: "menuSheet",
+  cam: "camSheet",
+  social: "actionMenu",
+  object: "actionMenu"
+};
 const NEED_THOUGHTS = {
   hunger: "Jeg er skikkelig sulten…",
   energy: "Jeg må sove snart…",
@@ -101,11 +121,13 @@ const ACTIONS = {
   ],
   pc: [
     { id: "work", name: "Jobb hjemmefra", icon: "💼", mins: 70, needs: { energy: -18, fun: -8, hunger: -8 }, pay: true, skill: "tech", xp: 12 },
-    { id: "game", name: "Spill spill", icon: "🎮", mins: 40, needs: { fun: 36, energy: -6 }, skill: "tech", xp: 8 }
+    { id: "game", name: "Spill spill", icon: "🎮", mins: 40, needs: { fun: 36, energy: -6 }, skill: "tech", xp: 8 },
+    { id: "bank", name: "Åpne SimBanken", icon: "🏦", mins: 8, bank: true }
   ],
   gamingpc: [
     { id: "work", name: "Jobb hjemmefra", icon: "💼", mins: 65, needs: { energy: -16, fun: -4, hunger: -8 }, pay: true, skill: "tech", xp: 14 },
-    { id: "game", name: "Spill spill", icon: "🎮", mins: 40, needs: { fun: 50, energy: -4 }, skill: "tech", xp: 10 }
+    { id: "game", name: "Spill spill", icon: "🎮", mins: 40, needs: { fun: 50, energy: -4 }, skill: "tech", xp: 10 },
+    { id: "bank", name: "Åpne SimBanken", icon: "🏦", mins: 8, bank: true }
   ],
   plant: [{ id: "garden", name: "Stell planten", icon: "🌱", mins: 18, needs: { fun: 14, hygiene: -4 } }],
   grill: [
@@ -121,6 +143,8 @@ const ACTIONS = {
 const canvas = document.getElementById("world");
 const world = new SimWorld(canvas);
 const portrait = document.getElementById("portrait");
+const portraitM = document.getElementById("portraitM");
+const portraitSheet = document.getElementById("portraitSheet");
 const talkPortrait = document.getElementById("talkPortrait");
 
 let state = null;
@@ -133,8 +157,10 @@ let selectedObj = null;
 let audioCtx = null;
 let objSeq = 1;
 let convo = null;
-let pointer = { down: false, x: 0, y: 0, moved: false };
+let pointer = { down: false, x: 0, y: 0, t: 0, moved: false };
 let createSim = defaultSim();
+let activeSheet = null;
+let rippleTimer = 0;
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function snap(v) { return Math.round(v * 2) / 2; }
@@ -195,16 +221,59 @@ function newState(sim) {
     speed: 1,
     paused: false,
     mode: "live",
-    skills: { cooking: 1, tech: 1, charisma: 1 },
-    xp: { cooking: 0, tech: 0, charisma: 0 },
+    skills: { cooking: 1, tech: 1, charisma: 1, economy: 1 },
+    xp: { cooking: 0, tech: 0, charisma: 0, economy: 0 },
     career: 0,
     rel: defaultRel(),
     objects: defaultObjects(),
     queue: [],
     muted: false,
     workDoneDay: 0,
+    bank: defaultBank(),
     actors: []
   };
+}
+
+function isMobile() {
+  return window.innerWidth <= 768;
+}
+
+function closeAllSheets() {
+  Object.keys(SHEET_IDS).forEach((k) => {
+    const el = document.getElementById(SHEET_IDS[k]);
+    if (el) el.hidden = true;
+  });
+  document.getElementById("actionMenu").hidden = true;
+  activeSheet = null;
+  document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("is-on"));
+}
+
+function openSheet(name) {
+  if (name !== "convo" && convo) {
+    applyConvoGain();
+    endConversation(true);
+  }
+  if (name !== "buy" && state && state.mode === "buy" && !placing) {
+    state.mode = "live";
+  }
+  closeAllSheets();
+  const id = SHEET_IDS[name];
+  const el = id && document.getElementById(id);
+  if (el) el.hidden = false;
+  activeSheet = name;
+  const dockMap = { actions: "btnActions", talk: "btnTalk", bank: "btnBank", buy: "btnBuyM", needs: "btnMore", menu: "btnMore" };
+  const dockId = dockMap[name];
+  if (dockId) document.getElementById(dockId).classList.add("is-on");
+}
+
+function showWalkRipple(sx, sy) {
+  const layer = document.getElementById("stageWrap");
+  const rect = layer.getBoundingClientRect();
+  const el = document.getElementById("walkRipple");
+  el.hidden = false;
+  el.style.left = (sx - rect.left) + "px";
+  el.style.top = (sy - rect.top) + "px";
+  rippleTimer = 0.7;
 }
 
 function hasTrait(id) {
@@ -300,7 +369,7 @@ function formatTime(mins) {
 }
 
 function formatMoney(n) {
-  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " kr";
+  return formatKr(n);
 }
 
 function toast(msg) {
@@ -351,6 +420,7 @@ function save() {
       objects: state.objects,
       muted: state.muted,
       workDoneDay: state.workDoneDay,
+      bank: state.bank,
       objSeq
     }));
   } catch (e) {}
@@ -358,7 +428,7 @@ function save() {
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY_V2);
     return raw ? JSON.parse(raw) : null;
   } catch (e) { return null; }
 }
@@ -447,7 +517,8 @@ function addXp(skill, amount) {
     state.xp[skill] -= need;
     state.skills[skill] += 1;
     need = state.skills[skill] * 28;
-    toast((skill === "cooking" ? "Matlaging" : skill === "tech" ? "Teknologi" : "Karisma") + " er nå nivå " + state.skills[skill] + "!");
+    const names = { cooking: "Matlaging", tech: "Teknologi", charisma: "Karisma", economy: "Økonomi" };
+    toast((names[skill] || skill) + " er nå nivå " + state.skills[skill] + "!");
   }
   maybePromote();
 }
@@ -502,6 +573,12 @@ function beginPerform(actor) {
     renderQueue();
     return;
   }
+  if (act.bank) {
+    openBank("konto");
+    state.queue.shift();
+    renderQueue();
+    return;
+  }
   actor.action = { ...act, left: act.mins };
   actor.move = act.move || (act.sleep ? "Idle" : "Idle");
   actor.expression = act.sleep ? "Neutral" : "Smile";
@@ -516,9 +593,10 @@ function finishAction(actor) {
   if (!act) return;
   applyNeeds(act.needs || {});
   if (act.pay) {
-    const pay = CAREERS[state.career].pay;
-    state.money += pay;
-    toast("Lønn: " + formatMoney(pay));
+    const gross = CAREERS[state.career].pay;
+    const net = gross - taxOf(gross);
+    state.money += net;
+    toast("Nettolønn: " + formatMoney(net));
   }
   addXp(act.skill, act.xp || 0);
   state.queue.shift();
@@ -616,12 +694,14 @@ function openSocialMenu(npcId, sx, sy) {
     });
     menu.appendChild(wrap);
   });
-  menu.hidden = false;
-  const rect = document.getElementById("stageWrap").getBoundingClientRect();
-  const mw = Math.min(280, rect.width - 16);
-  const mh = Math.min(rect.height - 16, 420);
-  menu.style.left = Math.min(rect.width - mw - 8, Math.max(8, sx - 20)) + "px";
-  menu.style.top = Math.min(rect.height - mh - 8, Math.max(8, sy - 20)) + "px";
+  openSheet("social");
+  if (!isMobile()) {
+    const rect = document.getElementById("stageWrap").getBoundingClientRect();
+    const mw = Math.min(280, rect.width - 16);
+    const mh = Math.min(rect.height - 16, 420);
+    menu.style.left = Math.min(rect.width - mw - 8, Math.max(8, sx - 20)) + "px";
+    menu.style.top = Math.min(rect.height - mh - 8, Math.max(8, sy - 20)) + "px";
+  }
 }
 
 async function startConversation(npcId, actionId) {
@@ -649,7 +729,7 @@ async function startConversation(npcId, actionId) {
     waitingWalk: true,
     applied: false
   };
-  document.getElementById("convoPanel").hidden = false;
+  openSheet("convo");
   document.getElementById("convoName").textContent = npc.name;
   document.getElementById("convoLog").innerHTML = "<p class='sys'>Dere går mot hverandre…</p>";
   document.getElementById("convoReplies").innerHTML = "";
@@ -773,7 +853,7 @@ function applyConvoGain() {
   save();
 }
 
-function endConversation() {
+function endConversation(keepSheets) {
   if (!convo) return;
   const npc = actorById(convo.npcId);
   const player = playerActor();
@@ -781,6 +861,7 @@ function endConversation() {
   if (player) { player.move = "Idle"; player.expression = "Smile"; }
   convo = null;
   document.getElementById("convoPanel").hidden = true;
+  if (!keepSheets && activeSheet === "convo") activeSheet = null;
 }
 
 function refreshRelBars() {
@@ -790,6 +871,36 @@ function refreshRelBars() {
   document.getElementById("romanceBar").style.width = rel.romance + "%";
   document.getElementById("friendTitle").textContent = friendTitle(rel.friend) + " · " + Math.round(rel.friend);
   document.getElementById("romanceTitle").textContent = romanceTitle(rel.romance) + " · " + Math.round(rel.romance);
+}
+
+function talkToAdvisor() {
+  closeAllSheets();
+  let actor = actorById("siri");
+  const player = playerActor();
+  const openLesson = () => {
+    toast("Siri: Buffer først, så fond. Dyrt forbrukslån sist.");
+    addXp("economy", 4);
+    openBank("laer");
+  };
+  if (actor) {
+    walkTo(player, actor.x - 0.6, actor.z);
+    openLesson();
+    return;
+  }
+  actor = makeActor({
+    id: "siri",
+    name: "Siri",
+    model: "ingrid",
+    personality: "calm",
+    tint: "#1aa38a"
+  }, 3.2, 12.1, false);
+  state.actors.push(actor);
+  world.spawnPerson({ id: "siri", model: "ingrid", x: actor.x, z: actor.z, tint: actor.tint }).then(() => {
+    walkTo(actor, 6.1, 8.6);
+    walkTo(player, 5.6, 8.2);
+    say(actor, "Hei! Jeg er Siri fra SimBanken.", 3.2);
+    openLesson();
+  });
 }
 
 function inviteNeighbor() {
@@ -808,21 +919,190 @@ function inviteNeighbor() {
 function doWorkShift() {
   if (state.workDoneDay === state.day) { toast("Du har allerede jobbet skiftet i dag."); return; }
   if (state.needs.energy < 18) { toast("Du er for sliten til å dra på jobb."); return; }
-  let pay = CAREERS[state.career].pay * 6;
-  if (hasTrait("ambitious")) pay = Math.round(pay * 1.15);
-  state.money += pay;
+  const gross = grossShift(CAREERS[state.career].pay, hasTrait("ambitious"));
+  const tax = taxOf(gross);
+  const net = gross - tax;
+  state.money += net;
   state.workDoneDay = state.day;
   applyNeeds({ energy: -28, fun: -12, hunger: -18, social: -8, bladder: -20, hygiene: -10 });
   addXp("tech", 16);
   addXp("charisma", 8);
+  addXp("economy", 4);
   state.minutes += 8 * 60;
-  if (state.minutes >= 24 * 60) { state.minutes -= 24 * 60; state.day += 1; }
-  toast("Skiftet er ferdig. Lønn: " + formatMoney(pay));
+  if (state.minutes >= 24 * 60) {
+    state.minutes -= 24 * 60;
+    state.day += 1;
+    onNewDay();
+  }
+  toast("Nettolønn " + formatMoney(net) + " etter skatt.");
   save();
   refreshHud();
 }
 
-function hideMenu() { document.getElementById("actionMenu").hidden = true; }
+function hideMenu() {
+  document.getElementById("actionMenu").hidden = true;
+  if (activeSheet === "social" || activeSheet === "object") activeSheet = null;
+}
+
+function onNewDay() {
+  const info = advanceBankDay(state);
+  if (info.unpaid) toast("Regningene ble lagt på forbrukslånet. Dyrt!");
+  else if (info.interest) toast("Ny dag: +" + formatMoney(info.interest) + " i rente.");
+}
+
+function findObjectByTypes(types) {
+  return state.objects.find((o) => types.indexOf(o.type) !== -1);
+}
+
+function queueQuick(types, actionId) {
+  const o = findObjectByTypes(types);
+  if (!o) { toast("Fant ikke møbelet."); return; }
+  closeAllSheets();
+  enqueueObjectAction(o.id, actionId);
+}
+
+function renderQuickActions() {
+  const grid = document.getElementById("quickGrid");
+  const items = [
+    { label: "Spise mat", run: () => queueQuick(["fridge", "stove", "counter"], "cook") },
+    { label: "Sove", run: () => queueQuick(["betterbed", "bed"], "sleep") },
+    { label: "Dusje", run: () => queueQuick(["shower"], "shower") },
+    { label: "Gå på do", run: () => queueQuick(["toilet"], "toilet") },
+    { label: "Se på TV / slappe av", run: () => queueQuick(["designsofa", "sofa", "tv"], "tv") },
+    { label: "Gå på jobb", run: () => { closeAllSheets(); doWorkShift(); } },
+    { label: "Inviter nabo", run: () => { closeAllSheets(); inviteNeighbor(); } }
+  ];
+  grid.innerHTML = "";
+  items.forEach((it) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quick-btn";
+    b.textContent = it.label;
+    b.addEventListener("click", it.run);
+    grid.appendChild(b);
+  });
+}
+
+function nearbyNpcs() {
+  const player = playerActor();
+  return state.actors.filter((a) => !a.player).map((a) => ({
+    actor: a,
+    dist: Math.hypot(a.x - player.x, a.z - player.z)
+  })).sort((a, b) => a.dist - b.dist);
+}
+
+function renderTalkList() {
+  const list = document.getElementById("talkList");
+  list.innerHTML = "";
+  nearbyNpcs().forEach(({ actor, dist }) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "talk-item";
+    b.innerHTML = "<strong>" + actor.name + "</strong><span>" + (dist < 4 ? "I nærheten" : "Lenger unna") + "</span>";
+    b.addEventListener("click", () => {
+      closeAllSheets();
+      startConversation(actor.id, "chat");
+    });
+    list.appendChild(b);
+  });
+  if (!list.children.length) {
+    list.innerHTML = "<p class='sheet-lead'>Ingen andre er hjemme. Inviter en nabo først.</p>";
+  }
+}
+
+function openBank(tab) {
+  if (!state) return;
+  if (tab) state.bank.tab = tab;
+  openSheet("bank");
+  paintBank();
+}
+
+function paintBank() {
+  if (!state) return;
+  document.querySelectorAll(".bank-tab").forEach((b) => {
+    b.classList.toggle("is-on", b.getAttribute("data-bank-tab") === (state.bank.tab || "konto"));
+  });
+  const body = document.getElementById("bankBody");
+  body.innerHTML = renderBank(state, CAREERS[state.career].title, CAREERS[state.career].pay);
+}
+
+function handleBankClick(e) {
+  const tab = e.target.closest("[data-bank-tab]");
+  if (tab) {
+    state.bank.tab = tab.getAttribute("data-bank-tab");
+    paintBank();
+    return;
+  }
+  const xfer = e.target.closest("[data-xfer]");
+  if (xfer) {
+    const kind = xfer.getAttribute("data-xfer");
+    const raw = xfer.getAttribute("data-amt");
+    let err = null;
+    if (kind === "toBuffer") err = transfer(state, "bruk", "buffer", raw === "all" ? state.money : +raw);
+    else if (kind === "toBruk") err = transfer(state, "buffer", "bruk", raw === "all" ? state.bank.buffer : +raw);
+    else if (kind === "buyIndex") err = buyIndex(state, raw === "all" ? state.money : +raw);
+    else if (kind === "sellIndex") err = sellIndex(state, raw === "all" ? state.bank.indexUnits * state.bank.indexPrice : +raw);
+    else if (kind === "payHome") err = payLoan(state, "home", raw === "all" ? state.bank.homeLoan : +raw);
+    else if (kind === "payConsumer") err = payLoan(state, "consumer", raw === "all" ? state.bank.consumerLoan : +raw);
+    if (err) toast(err);
+    else {
+      if (kind === "toBuffer" || kind === "buyIndex" || kind === "payConsumer") addXp("economy", 6);
+      toast("SimBanken er oppdatert.");
+      save();
+    }
+    paintBank();
+    refreshHud();
+    return;
+  }
+  if (e.target.closest("[data-advisor]")) {
+    talkToAdvisor();
+    return;
+  }
+  const loan = e.target.closest("[data-loan]");
+  if (loan) {
+    const err = takeLoan(state, loan.getAttribute("data-loan") === "take-home" ? "home" : "consumer");
+    if (err) toast(err);
+    else toast("Lånet er utbetalt til brukskontoen.");
+    paintBank();
+    refreshHud();
+    save();
+    return;
+  }
+  const dil = e.target.closest("[data-dilemma]");
+  if (dil) {
+    const d = DILEMMAS.find((x) => x.id === dil.getAttribute("data-dilemma"));
+    const result = applyDilemma(state, d, dil.getAttribute("data-choice"));
+    if (result.ok) {
+      addXp("economy", 10);
+      toast("Smart valg!");
+    } else toast("Det ble en dyrere løsning.");
+    paintBank();
+    refreshHud();
+    save();
+  }
+}
+
+function updatePlacePill() {
+  const pill = document.getElementById("placePill");
+  if (placing) {
+    pill.hidden = false;
+    document.getElementById("placePillText").textContent = "Plasser " + CATALOG[placing].name + " — trykk i huset";
+  } else pill.hidden = true;
+}
+
+function cycleSpeed() {
+  if (!state) return;
+  if (state.paused) {
+    state.paused = false;
+    state.speed = 1;
+  } else if (state.speed === 1) state.speed = 2;
+  else if (state.speed === 2) state.speed = 3;
+  else {
+    state.paused = true;
+    state.speed = 1;
+  }
+  refreshHud();
+}
 
 function showObjectMenu(objId, sx, sy) {
   const o = state.objects.find((x) => x.id === objId);
@@ -840,10 +1120,12 @@ function showObjectMenu(objId, sx, sy) {
     });
     menu.appendChild(b);
   });
-  menu.hidden = false;
-  const rect = document.getElementById("stageWrap").getBoundingClientRect();
-  menu.style.left = Math.min(rect.width - 220, Math.max(8, sx)) + "px";
-  menu.style.top = Math.min(rect.height - 180, Math.max(8, sy)) + "px";
+  openSheet("object");
+  if (!isMobile()) {
+    const rect = document.getElementById("stageWrap").getBoundingClientRect();
+    menu.style.left = Math.min(rect.width - 220, Math.max(8, sx)) + "px";
+    menu.style.top = Math.min(rect.height - 180, Math.max(8, sy)) + "px";
+  }
 }
 
 function canPlace(type, x, z, ignoreId) {
@@ -854,9 +1136,9 @@ function canPlace(type, x, z, ignoreId) {
 
 function handleTap(sx, sy) {
   if (!state) return;
-  const hit = world.pick(sx, sy);
+  const hit = world.pick(sx, sy, isMobile() ? 36 : 18);
   if (!hit) return;
-  if (state.mode === "buy") {
+  if (state.mode === "buy" || placing) {
     handleBuyTap(hit);
     return;
   }
@@ -873,6 +1155,8 @@ function handleTap(sx, sy) {
     actor.pending = null;
     walkTo(actor, hit.x, hit.z);
     hideMenu();
+    closeAllSheets();
+    showWalkRipple(sx, sy);
   }
 }
 
@@ -888,6 +1172,7 @@ function handleBuyTap(hit) {
     toast("Kjøpte " + CATALOG[placing].name.toLowerCase() + ".");
     placing = null;
     world.setGhost(null);
+    updatePlacePill();
     save();
     refreshHud();
     return;
@@ -943,49 +1228,92 @@ function renderCatalog() {
     b.innerHTML = "<span>" + d.icon + " " + d.name + "</span><strong>" + formatMoney(d.price) + "</strong>";
     b.addEventListener("click", () => {
       placing = type;
+      closeAllSheets();
+      if (state) state.mode = "buy";
+      updatePlacePill();
       renderCatalog();
     });
     list.appendChild(b);
   });
 }
 
+function lowestNeed() {
+  let key = NEED_KEYS[0];
+  NEED_KEYS.forEach((k) => { if (state.needs[k] < state.needs[key]) key = k; });
+  return key;
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 function refreshHud() {
   if (!state) return;
-  document.getElementById("dayLabel").textContent = "Dag " + state.day;
-  document.getElementById("timeLabel").textContent = formatTime(state.minutes);
-  document.getElementById("periodLabel").textContent = periodName(state.minutes);
-  document.getElementById("moneyLabel").textContent = formatMoney(state.money);
-  document.getElementById("simNameHud").textContent = state.sim.name;
+  const day = "Dag " + state.day;
+  const time = formatTime(state.minutes);
+  const money = formatMoney(state.money);
+  setText("dayLabel", day);
+  setText("dayLabelM", day);
+  setText("timeLabel", time);
+  setText("timeLabelM", time);
+  setText("periodLabel", periodName(state.minutes));
+  setText("moneyLabel", money);
+  setText("moneyLabelM", money);
+  setText("simNameHud", state.sim.name);
+  setText("simNameHudD", state.sim.name);
+  setText("simNameTop", state.sim.name);
   const m = moodValue();
-  document.getElementById("moodLabel").textContent = moodName(m);
-  document.getElementById("careerLabel").textContent = CAREERS[state.career].title;
-  document.getElementById("skCook").textContent = state.skills.cooking;
-  document.getElementById("skTech").textContent = state.skills.tech;
-  document.getElementById("skChar").textContent = state.skills.charisma;
+  setText("moodLabel", moodName(m));
+  setText("moodLabelD", moodName(m));
+  setText("careerLabel", CAREERS[state.career].title);
+  setText("careerLabelD", CAREERS[state.career].title);
+  setText("skCook", state.skills.cooking);
+  setText("skTech", state.skills.tech);
+  setText("skChar", state.skills.charisma);
+  setText("skEcon", state.skills.economy || 1);
+  setText("skCookD", state.skills.cooking);
+  setText("skTechD", state.skills.tech);
+  setText("skCharD", state.skills.charisma);
+  setText("skEconD", state.skills.economy || 1);
   NEED_KEYS.forEach((k) => {
-    const row = document.querySelector('.need[data-need="' + k + '"]');
-    const v = state.needs[k];
-    row.querySelector("b").style.width = v + "%";
-    row.classList.toggle("mid", v < 55 && v >= 28);
-    row.classList.toggle("low", v < 28);
+    document.querySelectorAll('.need[data-need="' + k + '"]').forEach((row) => {
+      const v = state.needs[k];
+      row.querySelector("b").style.width = v + "%";
+      row.classList.toggle("mid", v < 55 && v >= 28);
+      row.classList.toggle("low", v < 28);
+    });
   });
   const pb = document.getElementById("plumbob");
   pb.classList.toggle("mid", m < 60 && m >= 35);
   pb.classList.toggle("low", m < 35);
+  const low = lowestNeed();
+  const lowV = state.needs[low];
+  const pill = document.getElementById("needPill");
+  pill.textContent = lowV < 55 ? NEED_LABELS[low] : moodName(m);
+  pill.classList.toggle("mid", lowV < 55 && lowV >= 28);
+  pill.classList.toggle("low", lowV < 28);
+  const dot = document.getElementById("moodDot");
+  dot.classList.toggle("mid", m < 60 && m >= 35);
+  dot.classList.toggle("low", m < 35);
   document.getElementById("btnMute").textContent = state.muted ? "Stille" : "Lyd";
+  document.getElementById("btnMuteM").textContent = state.muted ? "Stille" : "Lyd";
   document.getElementById("btnPause").setAttribute("aria-pressed", state.paused ? "true" : "false");
   document.querySelectorAll(".spd[data-speed]").forEach((b) => {
     b.classList.toggle("is-on", !state.paused && +b.getAttribute("data-speed") === state.speed);
   });
+  document.getElementById("btnSpeedCycle").textContent = state.paused ? "❚❚" : state.speed + "x";
   document.getElementById("btnLive").classList.toggle("is-on", state.mode === "live");
   document.getElementById("btnBuy").classList.toggle("is-on", state.mode === "buy");
-  document.getElementById("catalog").hidden = state.mode !== "buy";
-  document.getElementById("hint").textContent = state.mode === "buy"
-    ? "Kjøp-modus: velg gjenstand og trykk i huset"
-    : "Trykk på en person for å snakke, eller et møbel for handling";
+  document.getElementById("hint").textContent = placing
+    ? "Trykk i huset for å plassere"
+    : "Trykk på gulvet for å gå, eller på en person for å snakke";
+  updatePlacePill();
   world.setMood(m);
   world.setTimeOfDay(state.minutes);
   world.renderPortrait(portrait, "player");
+  world.renderPortrait(portraitM, "player");
+  world.renderPortrait(portraitSheet, "player");
   if (convo) world.renderPortrait(talkPortrait, convo.npcId);
   updateBubbles();
   renderPeopleStrip();
@@ -1001,10 +1329,15 @@ function updateBubbles() {
     if (!pos || !pos.visible) return;
     const el = document.createElement("div");
     el.className = "bubble";
-    el.textContent = a.speech.text;
-    el.style.left = pos.x + "px";
-    el.style.top = pos.y + "px";
+    const text = a.speech.text.length > 72 ? a.speech.text.slice(0, 70) + "…" : a.speech.text;
+    el.textContent = text;
     layer.appendChild(el);
+    const bw = el.offsetWidth || 120;
+    const bh = el.offsetHeight || 36;
+    const x = Math.min(layer.clientWidth - bw / 2 - 8, Math.max(bw / 2 + 8, pos.x));
+    const y = Math.min(layer.clientHeight - 8, Math.max(bh + 10, pos.y));
+    el.style.left = x + "px";
+    el.style.top = y + "px";
   });
 }
 
@@ -1032,7 +1365,11 @@ function setMode(mode) {
   selectedObj = null;
   world.setGhost(null);
   hideMenu();
-  if (mode === "buy") renderCatalog();
+  updatePlacePill();
+  if (mode === "buy") {
+    renderCatalog();
+    openSheet("buy");
+  } else if (activeSheet === "buy") closeAllSheets();
   refreshHud();
 }
 
@@ -1059,6 +1396,7 @@ function advanceTime(gameMins) {
   while (state.minutes >= 24 * 60) {
     state.minutes -= 24 * 60;
     state.day += 1;
+    onNewDay();
     toast("Dag " + state.day + " begynner.");
   }
 }
@@ -1076,13 +1414,14 @@ async function startGame(sim, fromSave) {
       day: fromSave.day,
       minutes: fromSave.minutes,
       speed: fromSave.speed || 1,
-      skills: fromSave.skills || state.skills,
-      xp: fromSave.xp || state.xp,
+      skills: Object.assign({ cooking: 1, tech: 1, charisma: 1, economy: 1 }, fromSave.skills || {}),
+      xp: Object.assign({ cooking: 0, tech: 0, charisma: 0, economy: 0 }, fromSave.xp || {}),
       career: fromSave.career || 0,
       rel: fromSave.rel || state.rel,
       objects: fromSave.objects || defaultObjects(),
       muted: !!fromSave.muted,
-      workDoneDay: fromSave.workDoneDay || 0
+      workDoneDay: fromSave.workDoneDay || 0,
+      bank: Object.assign(defaultBank(), fromSave.bank || {})
     });
   } else {
     state = newState(sim);
@@ -1196,32 +1535,93 @@ function bindUi() {
       refreshHud();
     });
   });
+  document.getElementById("btnSpeedCycle").addEventListener("click", cycleSpeed);
   document.getElementById("btnLive").addEventListener("click", () => { if (state) setMode("live"); });
-  document.getElementById("btnBuy").addEventListener("click", () => { if (state) setMode("buy"); });
-  document.getElementById("btnMute").addEventListener("click", () => { if (state) { state.muted = !state.muted; refreshHud(); save(); } });
-  document.getElementById("btnNew").addEventListener("click", () => {
+  document.getElementById("btnBuy").addEventListener("click", () => { if (state) setMode(state.mode === "buy" ? "live" : "buy"); });
+  document.getElementById("btnBuyM").addEventListener("click", () => { if (state) setMode(activeSheet === "buy" ? "live" : "buy"); });
+  const muteToggle = () => { if (state) { state.muted = !state.muted; refreshHud(); save(); } };
+  document.getElementById("btnMute").addEventListener("click", muteToggle);
+  document.getElementById("btnMuteM").addEventListener("click", muteToggle);
+  const newGame = () => {
     if (confirm("Starte et nytt spill? Lagret fremgang blir overskrevet.")) {
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V2); } catch (e) {}
+      closeAllSheets();
       openStart(false);
     }
-  });
+  };
+  document.getElementById("btnNew").addEventListener("click", newGame);
+  document.getElementById("btnNewM").addEventListener("click", newGame);
   document.getElementById("btnWork").addEventListener("click", () => { if (state) doWorkShift(); });
+  document.getElementById("btnWorkD").addEventListener("click", () => { if (state) doWorkShift(); });
   document.getElementById("btnInvite").addEventListener("click", () => { if (state) inviteNeighbor(); });
-  document.getElementById("btnFit").addEventListener("click", () => world.fitHouse());
-  document.getElementById("btnFocus").addEventListener("click", () => world.focusPerson("player"));
+  document.getElementById("btnInviteD").addEventListener("click", () => { if (state) inviteNeighbor(); });
+  const fit = () => world.fitHouse();
+  const focus = () => world.focusPerson("player");
+  document.getElementById("btnFit").addEventListener("click", fit);
+  document.getElementById("btnFitM").addEventListener("click", fit);
+  document.getElementById("btnFitCam").addEventListener("click", fit);
+  document.getElementById("btnFocus").addEventListener("click", focus);
+  document.getElementById("btnFocusM").addEventListener("click", focus);
+  document.getElementById("btnZoomIn").addEventListener("click", () => world.zoomBy(0.82));
+  document.getElementById("btnZoomOut").addEventListener("click", () => world.zoomBy(1.22));
+  document.getElementById("btnZoomInM").addEventListener("click", () => world.zoomBy(0.82));
+  document.getElementById("btnZoomOutM").addEventListener("click", () => world.zoomBy(1.22));
   document.getElementById("btnSell").addEventListener("click", () => { if (selectedObj) sellObject(selectedObj); });
-  document.getElementById("btnCancelPlace").addEventListener("click", () => { placing = null; world.setGhost(null); renderCatalog(); });
-  document.getElementById("btnEndTalk").addEventListener("click", () => { applyConvoGain(); endConversation(); });
+  const cancelPlace = () => {
+    placing = null;
+    world.setGhost(null);
+    updatePlacePill();
+    if (state) setMode("live");
+  };
+  document.getElementById("btnCancelPlace").addEventListener("click", cancelPlace);
+  document.getElementById("btnCancelPlacePill").addEventListener("click", cancelPlace);
+  document.getElementById("btnCloseCatalog").addEventListener("click", () => { if (state) setMode("live"); else closeAllSheets(); });
+  document.getElementById("btnEndTalk").addEventListener("click", () => { applyConvoGain(); endConversation(); closeAllSheets(); });
+  document.getElementById("btnCloseBank").addEventListener("click", closeAllSheets);
+  document.querySelectorAll("[data-close-sheet]").forEach((b) => b.addEventListener("click", closeAllSheets));
+
+  document.getElementById("btnActions").addEventListener("click", () => {
+    if (!state) return;
+    if (activeSheet === "actions") closeAllSheets();
+    else { renderQuickActions(); openSheet("actions"); }
+  });
+  document.getElementById("btnTalk").addEventListener("click", () => {
+    if (!state) return;
+    if (activeSheet === "talk") closeAllSheets();
+    else { renderTalkList(); openSheet("talk"); }
+  });
+  const bankOpen = () => { if (!state) return; if (activeSheet === "bank") closeAllSheets(); else openBank(); };
+  document.getElementById("btnBank").addEventListener("click", bankOpen);
+  document.getElementById("btnBankDesk").addEventListener("click", bankOpen);
+  document.getElementById("btnBankTop").addEventListener("click", bankOpen);
+  document.getElementById("btnBankNeeds").addEventListener("click", bankOpen);
+  document.getElementById("btnMore").addEventListener("click", () => {
+    if (!state) return;
+    if (activeSheet === "needs") closeAllSheets();
+    else openSheet("needs");
+  });
+  document.getElementById("btnPortrait").addEventListener("click", () => { if (state) openSheet("needs"); });
+  document.getElementById("btnPortraitDesk").addEventListener("click", () => { if (state) openSheet("needs"); });
+  document.getElementById("btnMenu").addEventListener("click", () => {
+    if (activeSheet === "menu") closeAllSheets();
+    else openSheet("menu");
+  });
+  document.getElementById("btnCamSheet").addEventListener("click", () => {
+    if (activeSheet === "cam") closeAllSheets();
+    else openSheet("cam");
+  });
+  document.getElementById("bankSheet").addEventListener("click", (e) => { if (state) handleBankClick(e); });
 
   canvas.addEventListener("pointerdown", (e) => {
     pointer.down = true;
     pointer.moved = false;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
+    pointer.t = performance.now();
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (pointer.down && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 8) pointer.moved = true;
-    if (state && state.mode === "buy" && placing) {
+    if (pointer.down && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 10) pointer.moved = true;
+    if (state && placing) {
       const g = world.screenToGround(e.clientX, e.clientY);
       if (g) world.setGhost(placing, snap(g.x), snap(g.z), canPlace(placing, snap(g.x), snap(g.z)));
     }
@@ -1229,11 +1629,16 @@ function bindUi() {
   canvas.addEventListener("pointerup", (e) => {
     if (!pointer.down) return;
     pointer.down = false;
-    if (!pointer.moved) handleTap(e.clientX, e.clientY);
+    const dt = performance.now() - pointer.t;
+    if (!pointer.moved && dt < 300) handleTap(e.clientX, e.clientY);
   });
-  window.addEventListener("resize", () => world.resize());
+  canvas.addEventListener("pointercancel", () => { pointer.down = false; });
+  const onResize = () => { world.resize(); };
+  window.addEventListener("resize", onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", onResize);
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("#actionMenu") && !e.target.closest("#world") && !e.target.closest("#peopleStrip")) hideMenu();
+    if (!e.target.closest("#actionMenu") && !e.target.closest("#world") && !e.target.closest("#peopleStrip") && !e.target.closest(".sheet")) hideMenu();
   });
 }
 
@@ -1267,6 +1672,10 @@ function loop(ts) {
       toastTimer -= dt;
       if (toastTimer <= 0) document.getElementById("toast").hidden = true;
     }
+    if (rippleTimer > 0) {
+      rippleTimer -= dt;
+      if (rippleTimer <= 0) document.getElementById("walkRipple").hidden = true;
+    }
     if (!state.paused && Math.floor(ts / 4000) !== Math.floor((ts - dt * 1000) / 4000)) save();
   }
   world.render();
@@ -1291,6 +1700,10 @@ window.SimLiv = {
   focusSim: () => world.focusPerson("player"),
   focusPerson: (id) => world.focusPerson(id),
   fitHouse: () => world.fitHouse(),
+  openSheet,
+  closeAllSheets,
+  openBank,
+  setMode,
   world
 };
 
