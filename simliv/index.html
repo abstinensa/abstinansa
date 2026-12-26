@@ -101,6 +101,7 @@
               <strong id="convoName">Maja</strong>
               <div class="rel-line"><span id="friendTitle">Venn</span><i><b id="friendBar"></b></i></div>
               <div class="rel-line love"><span id="romanceTitle">Gnist</span><i><b id="romanceBar"></b></i></div>
+              <p class="mile-line" id="romanceMile">Kysse ved Romanse 25 · Fri ved 55</p>
             </div>
           </div>
           <button type="button" class="sheet-close" id="btnEndTalk" aria-label="Lukk samtale">×</button>
@@ -173,6 +174,7 @@
             <button type="button" class="hud-btn" id="btnWork">Jobbskift</button>
             <button type="button" class="hud-btn" id="btnInvite">Inviter nabo</button>
             <button type="button" class="hud-btn ghost" id="btnBankNeeds">SimBanken</button>
+          <button type="button" class="hud-btn ghost" id="btnFamilyNeeds">Familie</button>
           </div>
         </div>
       </aside>
@@ -191,6 +193,7 @@
           <button type="button" class="bank-tab" data-bank-tab="lan">Lån</button>
           <button type="button" class="bank-tab" data-bank-tab="laer">Lær</button>
         </div>
+        <button type="button" class="hud-btn" id="btnWalkBank">Gå til banken</button>
         <div class="sheet-body" id="bankBody"></div>
       </aside>
 
@@ -203,8 +206,41 @@
           <a class="menu-link" href="../">Tilbake til forsiden</a>
           <button type="button" class="hud-btn ghost" id="btnMuteM">Lyd</button>
           <button type="button" class="hud-btn ghost" id="btnFitM">Vis hele huset</button>
+          <button type="button" class="hud-btn ghost" id="btnFamilyM">Familie</button>
           <button type="button" class="hud-btn ghost" id="btnNewM">Nytt spill</button>
         </div>
+      </aside>
+
+      <div class="celebrate" id="celebrateBanner" hidden></div>
+
+      <aside class="sheet" id="familySheet" hidden>
+        <div class="sheet-head">
+          <h2>Familie</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk familie">×</button>
+        </div>
+        <div class="sheet-body" id="familyBody"></div>
+      </aside>
+
+      <aside class="sheet" id="weddingSheet" hidden>
+        <div class="sheet-head">
+          <h2>Arranger bryllup</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk bryllup">×</button>
+        </div>
+        <div class="sheet-body menu-list" id="weddingBody"></div>
+      </aside>
+
+      <aside class="sheet" id="babySheet" hidden>
+        <div class="sheet-head">
+          <h2>Få barn</h2>
+          <button type="button" class="sheet-close" data-close-sheet aria-label="Lukk barn">×</button>
+        </div>
+        <p class="sheet-lead">Velg et navn, eller skriv ditt eget.</p>
+        <div class="preset-row" id="babyNamePicks"></div>
+        <label class="field">
+          <span>Navn</span>
+          <input type="text" id="babyNameInput" maxlength="16" value="Sofie" autocomplete="off">
+        </label>
+        <button type="button" class="hud-btn" id="btnConfirmBaby">Velkommen, lille venn</button>
       </aside>
 
       <aside class="sheet" id="camSheet" hidden>
@@ -250,6 +286,7 @@
           <button type="button" class="hud-btn" id="btnWorkD">Jobbskift</button>
           <button type="button" class="hud-btn" id="btnBankDesk">Bank</button>
           <button type="button" class="hud-btn ghost" id="btnInviteD">Inviter nabo</button>
+          <button type="button" class="hud-btn ghost" id="btnFamilyD">Familie</button>
         </div>
       </div>
 
@@ -260,7 +297,7 @@
           <span class="need-pill" id="needPill">OK</span>
         </button>
         <div class="dock-btns">
-          <button type="button" class="dock-btn" id="btnActions">Handlinger</button>
+          <button type="button" class="dock-btn" id="btnActions">Gjør</button>
           <button type="button" class="dock-btn" id="btnTalk">Snakk</button>
           <button type="button" class="dock-btn" id="btnBank">Bank</button>
           <button type="button" class="dock-btn" id="btnBuyM">Kjøp</button>
@@ -291,7 +328,7 @@
       </label>
       <div class="preset-row" id="namePresets">
         <button type="button" data-name="Nora">Nora</button>
-        <button type="button" data-name="Henrik">Henrik</button>
+        <button type="button" data-name="Einar">Einar</button>
         <button type="button" data-name="Maja">Maja</button>
         <button type="button" data-name="Oskar">Oskar</button>
       </div>

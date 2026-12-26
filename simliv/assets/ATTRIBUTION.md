@@ -15,7 +15,7 @@ and compressed for GitHub Pages. Animation clips kept: Idle, Walk, Wave, Talk,
 Argue, Cheer, Laugh, Drink.
 
 In SimLiv the six models are used as fictional residents and visitors
-(Nora, Maja, Ingrid, Henrik, Oskar, Jonas). Those names are game characters only.
+(Nora, Maja, Ingrid, Einar, Oskar, Jonas). Those names are game characters only.
 
 ## three.js
 
