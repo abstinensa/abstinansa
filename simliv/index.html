@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a3a2a">
+  <meta name="description" content="SimLiv — et koselig livssimulatorspill. Styr behov, møbler huset, jobb hjemmefra og bli kjent med naboene.">
+  <title>SimLiv — et lite liv</title>
+  <link rel="canonical" href="https://abstinensa.no/simliv/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a3a2a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="back" href="../" aria-label="Tilbake til forsiden">Tilbake</a>
+      <div class="brand">
+        <span class="plumbob-mini" id="brandPlumbob" aria-hidden="true"></span>
+        <div>
+          <h1>SimLiv</h1>
+          <p class="tagline">Et lite liv, et koselig hus</p>
+        </div>
+      </div>
+      <div class="clock-block" aria-live="polite">
+        <strong id="dayLabel">Dag 1</strong>
+        <span id="timeLabel">08:00</span>
+        <span id="periodLabel" class="period">Morgen</span>
+      </div>
+      <div class="money-block">
+        <span class="money-kicker">Penger</span>
+        <strong id="moneyLabel">§ 1 800</strong>
+      </div>
+      <div class="speed-block" role="group" aria-label="Tidskontroll">
+        <button type="button" class="spd" id="btnPause" aria-pressed="false" title="Pause">❚❚</button>
+        <button type="button" class="spd is-on" data-speed="1" title="Normal fart">1x</button>
+        <button type="button" class="spd" data-speed="2" title="Dobbel fart">2x</button>
+        <button type="button" class="spd" data-speed="3" title="Trippel fart">3x</button>
+      </div>
+      <div class="mode-block" role="tablist" aria-label="Spillmodus">
+        <button type="button" class="mode is-on" id="btnLive" role="tab" aria-selected="true">Spill</button>
+        <button type="button" class="mode" id="btnBuy" role="tab" aria-selected="false">Kjøp</button>
+      </div>
+      <div class="util-block">
+        <button type="button" class="icon-btn" id="btnMute" aria-pressed="false" aria-label="Slå av lyd">Lyd</button>
+        <button type="button" class="icon-btn" id="btnNew" aria-label="Nytt spill">Nytt</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="world" aria-label="Huset i SimLiv"></canvas>
+      <div class="queue" id="queue" aria-label="Handlingskø"></div>
+      <div class="action-menu" id="actionMenu" hidden></div>
+      <div class="toast" id="toast" hidden></div>
+      <p class="hint" id="hint">Trykk på et møbel for å velge handling</p>
+    </div>
+
+    <footer class="hud">
+      <div class="portrait-wrap">
+        <canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas>
+        <div class="plumbob" id="plumbob" title="Humør"></div>
+        <div class="sim-meta">
+          <strong id="simNameHud">Nora</strong>
+          <span id="moodLabel">Fornøyd</span>
+          <span id="careerLabel">Praktikant</span>
+        </div>
+      </div>
+      <div class="needs" id="needs" aria-label="Behov">
+        <div class="need" data-need="hunger"><span>Sult</span><i><b></b></i></div>
+        <div class="need" data-need="energy"><span>Energi</span><i><b></b></i></div>
+        <div class="need" data-need="social"><span>Sosialt</span><i><b></b></i></div>
+        <div class="need" data-need="fun"><span>Moro</span><i><b></b></i></div>
+        <div class="need" data-need="hygiene"><span>Hygiene</span><i><b></b></i></div>
+        <div class="need" data-need="bladder"><span>Blære</span><i><b></b></i></div>
+      </div>
+      <div class="skills-mini" id="skillsMini">
+        <div><span>Matlaging</span><b id="skCook">1</b></div>
+        <div><span>Teknologi</span><b id="skTech">1</b></div>
+        <div><span>Karisma</span><b id="skChar">1</b></div>
+      </div>
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="btnWork">Jobbskift</button>
+        <button type="button" class="hud-btn" id="btnInvite">Inviter nabo</button>
+        <button type="button" class="hud-btn ghost" id="btnFit">Tilpass</button>
+      </div>
+    </footer>
+
+    <aside class="catalog" id="catalog" hidden>
+      <div class="catalog-head">
+        <h2>Kjøp og bygg</h2>
+        <p>Velg en gjenstand, trykk i huset for å plassere. Trykk et møbel for å flytte eller selge.</p>
+      </div>
+      <div class="catalog-list" id="catalogList"></div>
+      <div class="catalog-foot">
+        <button type="button" class="hud-btn" id="btnSell" disabled>Selg valgt</button>
+        <button type="button" class="hud-btn ghost" id="btnCancelPlace">Avbryt</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <p class="kicker">Velkommen hjem</p>
+      <h2 id="startTitle">Lag din sim</h2>
+      <p class="lead">Velg navn, utseende og to personlighetstrekk — eller hopp rett inn.</p>
+
+      <div class="continue-row" id="continueRow" hidden>
+        <button type="button" class="primary" id="btnContinue">Fortsett lagret spill</button>
+      </div>
+
+      <label class="field">
+        <span>Navn</span>
+        <input type="text" id="nameInput" maxlength="16" value="Nora" autocomplete="off">
+      </label>
+      <div class="preset-row" id="namePresets">
+        <button type="button" data-name="Nora">Nora</button>
+        <button type="button" data-name="Henrik">Henrik</button>
+        <button type="button" data-name="Maja">Maja</button>
+        <button type="button" data-name="Oskar">Oskar</button>
+      </div>
+
+      <div class="pick-block">
+        <span class="pick-label">Hår</span>
+        <div class="swatches" id="hairStyles"></div>
+      </div>
+      <div class="pick-block">
+        <span class="pick-label">Hårfarge</span>
+        <div class="swatches" id="hairColors"></div>
+      </div>
+      <div class="pick-block">
+        <span class="pick-label">Antrekk</span>
+        <div class="swatches" id="outfitColors"></div>
+      </div>
+      <div class="pick-block">
+        <span class="pick-label">Hudtone</span>
+        <div class="swatches" id="skinTones"></div>
+      </div>
+
+      <div class="pick-block">
+        <span class="pick-label">Personlighet <em id="traitCount">0/2</em></span>
+        <div class="traits" id="traitPicks"></div>
+      </div>
+
+      <div class="preview-row">
+        <canvas id="createPreview" width="96" height="112" aria-hidden="true"></canvas>
+        <p id="traitBlurb">Velg to trekk som former hverdagen.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="primary" id="btnStart">Start nytt liv</button>
+        <button type="button" class="ghost" id="btnQuick">Hopp rett inn</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
