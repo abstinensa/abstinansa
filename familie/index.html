@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script type="importmap">
   {
     "imports": {
@@ -70,6 +70,7 @@
           <span id="liveText">Kobler til …</span>
         </div>
         <strong class="money" id="moneyLabel">400 SK</strong>
+        <button type="button" class="places-pill" id="btnPlaces">Steder</button>
         <button type="button" class="icon-btn" id="btnSound" aria-label="Lyd">🔊</button>
         <button type="button" class="icon-btn" id="btnMenu" aria-label="Meny">☰</button>
       </div>
@@ -247,6 +248,7 @@
       <button type="button" class="sheet-close" data-close="menuSheet" aria-label="Lukk meny">×</button>
     </div>
     <button type="button" class="hud-btn" id="btnFamily">Familie-oversikt</button>
+    <button type="button" class="hud-btn" id="btnPlacesMenu">Kart / Steder</button>
     <button type="button" class="hud-btn" id="btnTogglePad">Vis tommelkontroll</button>
     <button type="button" class="hud-btn ghost" id="btnLeave">Bytt spiller</button>
     <p class="sheet-lead">WASD eller piltaster på PC. Trykk i kartet på mobil.</p>
@@ -254,7 +256,19 @@
 
   <script src="../weight/supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/net.js?v=13"></script>
-  <script type="module" src="app.js?v=13"></script>
+  <aside class="sheet" id="placesSheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="kicker">Kart</p>
+        <h2>Steder</h2>
+      </div>
+      <button type="button" class="sheet-close" data-close="placesSheet" aria-label="Lukk steder">×</button>
+    </div>
+    <p class="sheet-lead">Trykk på et hus eller et sted, så går du rett dit.</p>
+    <div id="placeList" class="place-list"></div>
+  </aside>
+
+  <script src="js/net.js?v=14"></script>
+  <script type="module" src="app.js?v=14"></script>
 </body>
 </html>
