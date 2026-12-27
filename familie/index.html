@@ -17,30 +17,34 @@
 <body>
   <div id="lobby" class="lobby">
     <div class="lobby-card">
-      <div class="brand-row">
-        <span class="plumbob" aria-hidden="true"></span>
-        <div>
-          <p class="kicker">SimLiv Familie</p>
-          <h1>Velkommen til nabolaget</h1>
+      <div class="lobby-scroll">
+        <div class="brand-row">
+          <span class="plumbob" aria-hidden="true"></span>
+          <div>
+            <p class="kicker">SimLiv Familie</p>
+            <h1>Velkommen til nabolaget</h1>
+          </div>
+        </div>
+        <p class="lead">Velg hvem du er, pynt figuren og bli med. Ingen innlogging — bare åpne lenken og spill sammen.</p>
+
+        <div class="slot-grid" id="slotGrid" role="listbox" aria-label="Velg spiller"></div>
+
+        <div class="custom-block">
+          <p class="pick-label">Farge</p>
+          <div class="swatches" id="colorSwatches" role="group" aria-label="Velg farge"></div>
+          <p class="pick-label">Stil</p>
+          <div class="style-picks" id="stylePicks" role="group" aria-label="Velg stil"></div>
+          <label class="guest-name" id="guestNameWrap" hidden>
+            Kallenavn
+            <input id="guestName" type="text" maxlength="16" autocomplete="nickname" placeholder="Gjest">
+          </label>
         </div>
       </div>
-      <p class="lead">Velg hvem du er, pynt figuren og bli med. Ingen innlogging — bare åpne lenken og spill sammen.</p>
 
-      <div class="slot-grid" id="slotGrid" role="listbox" aria-label="Velg spiller"></div>
-
-      <div class="custom-block">
-        <p class="pick-label">Farge</p>
-        <div class="swatches" id="colorSwatches" role="group" aria-label="Velg farge"></div>
-        <p class="pick-label">Stil</p>
-        <div class="style-picks" id="stylePicks" role="group" aria-label="Velg stil"></div>
-        <label class="guest-name" id="guestNameWrap" hidden>
-          Kallenavn
-          <input id="guestName" type="text" maxlength="16" autocomplete="nickname" placeholder="Gjest">
-        </label>
+      <div class="lobby-cta">
+        <button type="button" class="primary join-btn" id="btnJoin">Bli med i nabolaget</button>
+        <p class="lobby-note" id="lobbyNote">Fremgangen lagres på telefonen, og huspynt deles live når nettet er på.</p>
       </div>
-
-      <button type="button" class="primary join-btn" id="btnJoin">Bli med i nabolaget</button>
-      <p class="lobby-note" id="lobbyNote">Fremgangen lagres på telefonen, og huspynt deles live når nettet er på.</p>
     </div>
   </div>
 

@@ -969,6 +969,7 @@
     if (saved && saved.seenTx) seenTx = saved.seenTx;
     lobby.hidden = true;
     app.hidden = false;
+    document.body.classList.add("playing");
     resize();
     updateHud();
     renderChat();
@@ -992,6 +993,7 @@
     remotes = {};
     app.hidden = true;
     lobby.hidden = false;
+    document.body.classList.remove("playing");
     closeSheets();
     renderLobby();
   }
