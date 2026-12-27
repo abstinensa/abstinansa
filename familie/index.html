@@ -12,7 +12,15 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../simliv/vendor/three.module.js",
+      "three/addons/": "../simliv/vendor/addons/"
+    }
+  }
+  </script>
 </head>
 <body>
   <div id="lobby" class="lobby">
@@ -26,6 +34,7 @@
           </div>
         </div>
         <p class="lead">Velg hvem du er, pynt figuren og bli med. Ingen innlogging — bare åpne lenken og spill sammen.</p>
+        <canvas id="preview" class="preview" width="220" height="180" aria-label="Forhåndsvisning av simmen"></canvas>
 
         <div class="slot-grid" id="slotGrid" role="listbox" aria-label="Velg spiller"></div>
 
@@ -82,6 +91,7 @@
         <button type="button" class="icon-btn" id="btnCancelPlace">Avbryt</button>
       </div>
       <div class="toast" id="toast" hidden></div>
+      <div class="pie" id="pieMenu" hidden></div>
       <div class="dpad" id="dpad" hidden aria-label="Tommelkontroll">
         <button type="button" data-dir="up" aria-label="Opp">▲</button>
         <button type="button" data-dir="left" aria-label="Venstre">◀</button>
@@ -90,13 +100,16 @@
       </div>
     </div>
 
-    <nav class="dock" aria-label="Spillmeny">
-      <button type="button" class="dock-btn" id="btnChat">Prat</button>
-      <button type="button" class="dock-btn" id="btnDecor">Pynt</button>
-      <button type="button" class="dock-btn" id="btnBank">Bank</button>
-      <button type="button" class="dock-btn" id="btnReact">Reager</button>
-      <button type="button" class="dock-btn" id="btnExit" hidden>Ut</button>
-    </nav>
+    <div class="sims-hud">
+      <div class="needs" id="needsHud" aria-label="Behov"></div>
+      <nav class="dock" aria-label="Spillmeny">
+        <button type="button" class="dock-btn" id="btnChat">Prat</button>
+        <button type="button" class="dock-btn" id="btnDecor">Kjøp/Bygg</button>
+        <button type="button" class="dock-btn" id="btnBank">Bank</button>
+        <button type="button" class="dock-btn" id="btnReact">Reager</button>
+        <button type="button" class="dock-btn" id="btnExit" hidden>Ut</button>
+      </nav>
+    </div>
   </div>
 
   <aside class="sheet" id="chatSheet" hidden>
@@ -173,7 +186,7 @@
 
   <script src="../weight/supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/net.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/net.js?v=4"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
