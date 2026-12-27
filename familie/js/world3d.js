@@ -1207,8 +1207,8 @@ export class FamilieWorld {
     });
     while (this.room.children.length) this.room.remove(this.room.children[0]);
     this.cinemaScreen = null;
-    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : kind === "hospital" ? 0xf4f7f8 : kind === "fire" ? 0xe8ddd2 : kind === "cinema" ? 0x2a1c22 : kind === "library" ? 0xc9a36a : houseId === "gerd" ? 0xd8c09a : houseId === "stine" ? 0xe8e2d8 : houseId === "nusa" ? 0xd5dbe0 : 0xd7b48a;
-    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : kind === "hospital" ? 0xf7fbfc : kind === "fire" ? 0xf3e6dc : kind === "cinema" ? 0x241820 : kind === "library" ? 0xf3ead8 : houseId === "gerd" ? 0xf6efe6 : houseId === "stine" ? 0xf4f1ec : houseId === "nusa" ? 0xeef2f4 : 0xf7f3ec;
+    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : kind === "hospital" ? 0xf4f7f8 : kind === "fire" ? 0xe8ddd2 : kind === "cinema" ? 0x2a1c22 : kind === "library" ? 0xc9a36a : kind === "cafe" ? 0xd8c09a : houseId === "gerd" ? 0xd8c09a : houseId === "stine" ? 0xe8e2d8 : houseId === "nusa" ? 0xd5dbe0 : 0xd7b48a;
+    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : kind === "hospital" ? 0xf7fbfc : kind === "fire" ? 0xf3e6dc : kind === "cinema" ? 0x241820 : kind === "library" ? 0xf3ead8 : kind === "cafe" ? 0xf6efe4 : houseId === "gerd" ? 0xf6efe6 : houseId === "stine" ? 0xf4f1ec : houseId === "nusa" ? 0xeef2f4 : 0xf7f3ec;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
       new THREE.MeshStandardMaterial({ map: kind === "bank" ? null : woodTex(), color: floorColor, roughness: 0.62 })
@@ -1863,6 +1863,12 @@ export class FamilieWorld {
 
   dressStylish(person, spec) {
     if (!person || !person.root) return;
+    if (!spec || typeof spec !== "object") {
+      const stray = person.root.getObjectByName("style-outfit");
+      if (stray) person.root.remove(stray);
+      person.styleKey = "";
+      return;
+    }
     const key = JSON.stringify(spec || {});
     if (person.styleKey === key && person.root.getObjectByName("style-outfit")) return;
     const old = person.root.getObjectByName("style-outfit");
@@ -1871,36 +1877,6 @@ export class FamilieWorld {
     const s = spec || {};
     const g = new THREE.Group();
     g.name = "style-outfit";
-    const cloth = new THREE.Color(s.outfitColor || s.tint || 0x3d6b8a).getHex();
-    const shoe = s.shoe || 0x2c2420;
-    if (s.dress) {
-      const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.36, 16), mat(cloth, { roughness: 0.5 }));
-      bodice.position.y = 1.16;
-      g.add(bodice);
-      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.7, 20, 1, true), mat(cloth, { roughness: 0.52, side: THREE.DoubleSide }));
-      skirt.position.y = 0.74;
-      g.add(skirt);
-    } else if (s.jacket) {
-      const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.5, 14), mat(cloth, { roughness: 0.55 }));
-      jacket.position.y = 1.14;
-      g.add(jacket);
-      const lapel = box(0.16, 0.22, 0.03, 0xf7f1e4);
-      lapel.position.set(0, 1.2, 0.16);
-      g.add(lapel);
-    } else {
-      const sweater = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.44, 14), mat(cloth, { roughness: 0.72 }));
-      sweater.position.y = 1.14;
-      g.add(sweater);
-    }
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 8, 16), mat(s.collar || 0xf7f1e4, { roughness: 0.45 }));
-    collar.rotation.x = Math.PI / 2;
-    collar.position.y = 1.36;
-    g.add(collar);
-    [[-0.08, 0.04], [0.08, 0.04]].forEach((p) => {
-      const shoeMesh = box(0.09, 0.05, 0.16, shoe);
-      shoeMesh.position.set(p[0], 0.04, p[1]);
-      g.add(shoeMesh);
-    });
     if (s.glasses) {
       const frame = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 8, 14), mat(0x1c1c1c, { metalness: 0.4, roughness: 0.3 }));
       frame.position.set(-0.04, 1.58, 0.1);
@@ -2311,12 +2287,13 @@ export class FamilieWorld {
       const acting = p.action && p.actionUntil && p.actionUntil > performance.now();
       this.playMove(person, moving ? "Walk" : (acting ? p.action : "Idle"));
       person.mixer.update(dt);
+      person.yogaPhase = p.yogaPhase || "lotus";
       this.applyPose(person, moving ? null : p.pose, p.poseSide || 0);
       this.setBelly(person, p.preg || 0);
       this.setWedding(person, p.wedding || null);
       this.placeHeldRing(person, !!p.wedding);
-      if (p.style) this.dressStylish(person, p.style);
-      else this.placeStylish(person);
+      if (p.outfit) this.dressStylish(person, p.outfit);
+      else this.dressStylish(person, null);
       if (p.guitar) {
         this.attachGuitar(person);
         this.tickGuitar(person, performance.now() / 1000);
@@ -2325,7 +2302,8 @@ export class FamilieWorld {
       if (p.pose === "lie" && !moving) {
         person.root.position.y = 0.48;
         person.root.rotation.x = -Math.PI / 2;
-      } else if (p.pose === "sit" && !moving) person.root.position.y = this.playerZone === "kino" ? 0.18 : 0;
+      } else if (p.pose === "yoga" && !moving) person.root.position.y = (p.yogaPhase === "tree" ? 0 : -0.08);
+      else if (p.pose === "sit" && !moving) person.root.position.y = this.playerZone === "kino" ? 0.18 : 0;
       else if (p.pose === "dance" && !moving) person.root.position.y = Math.abs(Math.sin(performance.now() / 140)) * 0.08;
       else person.root.position.y = 0;
     });
@@ -3178,6 +3156,40 @@ export class FamilieWorld {
       const rArm = bone("mixamorig:RightArm");
       if (lArm) { lArm.rotation.x = -0.55; lArm.rotation.z = 0.35; }
       if (rArm) { rArm.rotation.x = -0.55; rArm.rotation.z = -0.35; }
+    } else if (pose === "yoga") {
+      const bend = (name, x, z) => {
+        const b = bone(name);
+        const bind = b && person.bindPose && person.bindPose[b.name];
+        if (!b || !bind) return;
+        b.quaternion.copy(bind.q);
+        if (x) b.rotateX(x);
+        if (z) b.rotateZ(z);
+      };
+      const raiseArms = (z) => {
+        bend("mixamorig:LeftArm", -0.25, z);
+        bend("mixamorig:RightArm", -0.25, -z);
+        bend("mixamorig:LeftForeArm", -0.2, 0);
+        bend("mixamorig:RightForeArm", -0.2, 0);
+      };
+      const phase = person.yogaPhase || "lotus";
+      const breath = Math.sin(performance.now() / 420) * 0.06;
+      const hips = bone("mixamorig:Hips");
+      const spine = bone("mixamorig:Spine");
+      if (phase === "lotus") {
+        if (hips && person.bindPose && person.bindPose[hips.name]) hips.position.y = person.bindPose[hips.name].p.y - 0.55;
+        if (spine) spine.rotation.x = 0.02 + breath;
+        bend("mixamorig:LeftUpLeg", -1.55, 1.05);
+        bend("mixamorig:RightUpLeg", -1.55, -1.05);
+        bend("mixamorig:LeftLeg", 1.7, 0);
+        bend("mixamorig:RightLeg", 1.7, 0);
+        raiseArms(1.15 + breath);
+      } else {
+        if (spine) spine.rotation.x = -0.04;
+        bend("mixamorig:LeftUpLeg", -0.12, 0);
+        bend("mixamorig:RightUpLeg", -1.2, -0.7);
+        bend("mixamorig:RightLeg", 1.45, 0);
+        raiseArms(2.35);
+      }
     }
   }
 
@@ -3226,12 +3238,15 @@ export class FamilieWorld {
       neck.position.set(0, 1.35, 0);
       g.add(neck);
     } else if (kind === "yoga") {
-      const matPad = box(0.7, 0.03, 1.5, 0x7eafc4);
-      matPad.position.y = 0.02;
+      const matPad = box(1.05, 0.04, 1.85, 0x3d8f86);
+      matPad.position.y = 0.03;
       g.add(matPad);
-      const roll = cyl(0.08, 0.08, 0.7, 0x5d8eaa, 12);
+      const edge = box(1.12, 0.02, 1.92, 0x2f6f68);
+      edge.position.y = 0.015;
+      g.add(edge);
+      const roll = cyl(0.09, 0.09, 1.05, 0x2a645e, 12);
       roll.rotation.z = Math.PI / 2;
-      roll.position.set(0, 0.1, -0.7);
+      roll.position.set(0, 0.12, -0.88);
       g.add(roll);
     } else {
       const boxA = box(0.9, 0.28, 0.38, 0xc4a574);
@@ -3276,9 +3291,10 @@ export class FamilieWorld {
     this.markPick(guitar, { type: "guitar", house: house });
     this.room.add(guitar);
     const yoga = this.makeHobby("yoga");
-    yoga.position.set(-0.2, 0, 1.55);
-    yoga.rotation.y = 0.4;
+    yoga.position.set(-2.05, 0, 4.05);
+    yoga.rotation.y = 0.15;
     this.markPick(yoga, { type: "yoga", house: house });
+    this.addHitPad(yoga, 1.2, 0.4, 1.9);
     this.room.add(yoga);
     const herbs = this.makeHobby("herbs");
     herbs.position.set(-4.6, 0, 1.7);
@@ -3517,25 +3533,138 @@ export class FamilieWorld {
       dim.position.set(0, 2.6, 0.4);
       this.room.add(dim);
     } else if (kind === "cafe") {
-      const counter = box(3.2, 1.0, 0.7, 0xc4a574);
-      counter.position.set(-0.4, 0.5, -3.2);
+      const counter = box(3.6, 0.92, 0.78, 0x8a5a32);
+      counter.position.set(-0.2, 0.46, -3.15);
       this.markPick(counter, { type: "coffee", house: house });
       this.room.add(counter);
-      const machine = box(0.55, 0.55, 0.4, 0x2c333a);
-      machine.position.set(-1.2, 1.28, -3.2);
+      const marble = box(3.75, 0.08, 0.9, 0xf4f1ea);
+      marble.position.set(-0.2, 0.96, -3.15);
+      this.room.add(marble);
+      const machine = new THREE.Group();
+      const body = box(0.72, 0.48, 0.42, 0x2c333a);
+      body.position.y = 0.24;
+      machine.add(body);
+      const top = box(0.76, 0.08, 0.46, 0xc0c6ca);
+      top.position.y = 0.52;
+      machine.add(top);
+      [-0.16, 0.16].forEach((x) => {
+        const groupHead = cyl(0.05, 0.05, 0.12, 0x8d99a0, 10);
+        groupHead.position.set(x, 0.18, 0.22);
+        machine.add(groupHead);
+      });
+      const wand = cyl(0.015, 0.015, 0.22, 0xd9dee2, 8);
+      wand.position.set(0.28, 0.28, 0.18);
+      wand.rotation.z = 0.4;
+      machine.add(wand);
+      machine.position.set(-1.15, 1.0, -3.15);
+      this.markPick(machine, { type: "coffee", house: house });
       this.room.add(machine);
-      const pastry = box(1.3, 0.7, 0.55, 0xf7f1e4, { transparent: true, opacity: 0.55 });
-      pastry.position.set(1.5, 0.85, -3.15);
+      [[-0.35, 0xf7f1e4], [-0.12, 0xf4efe6], [0.12, 0xe7d3b0]].forEach((cup) => {
+        const mug = cyl(0.055, 0.045, 0.1, cup[1], 12);
+        mug.position.set(cup[0], 1.06, -2.95);
+        this.room.add(mug);
+      });
+      const pastry = box(1.35, 0.62, 0.58, 0xd7e6ef, { transparent: true, opacity: 0.38 });
+      pastry.position.set(1.45, 1.28, -3.12);
       this.markPick(pastry, { type: "pastry", house: house });
       this.room.add(pastry);
-      [[-1.6, 0.8], [1.5, 1.1]].forEach((p) => {
-        const table = cyl(0.42, 0.42, 0.08, 0xe7d3b0, 16);
-        table.position.set(p[0], 0.72, p[1]);
+      const pastryBase = box(1.4, 0.12, 0.62, 0xc4a574);
+      pastryBase.position.set(1.45, 1.02, -3.12);
+      this.room.add(pastryBase);
+      [[1.15, 0xd4a054], [1.45, 0xc4922a], [1.75, 0xe0b15a]].forEach((bun) => {
+        const roll = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(bun[1], { roughness: 0.7 }));
+        roll.scale.set(1.15, 0.7, 0.9);
+        roll.position.set(bun[0], 1.16, -3.05);
+        this.room.add(roll);
+      });
+      const pastryGlass = box(1.38, 0.42, 0.08, 0xd7eef6, { transparent: true, opacity: 0.28 });
+      pastryGlass.position.set(1.45, 1.42, -2.84);
+      this.room.add(pastryGlass);
+      [[1.22, -3.18, 0.55], [1.52, -3.2, -0.4], [1.78, -3.16, 0.2]].forEach((croissant) => {
+        const pastry = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.028, 8, 12, Math.PI * 1.35), mat(0xd4a054, { roughness: 0.62 }));
+        pastry.rotation.x = Math.PI / 2;
+        pastry.rotation.z = croissant[2];
+        pastry.position.set(croissant[0], 1.18, croissant[1]);
+        this.room.add(pastry);
+      });
+      const shelf = box(2.4, 0.08, 0.28, 0x8a5a32);
+      shelf.position.set(-1.35, 1.85, -3.42);
+      this.room.add(shelf);
+      [-2.15, -1.7, -1.25, -0.8].forEach((x, i) => {
+        const cup = cyl(0.05, 0.042, 0.11, i % 2 ? 0xf7f1e4 : 0xe7d3b0, 12);
+        cup.position.set(x, 1.95, -3.4);
+        this.room.add(cup);
+      });
+      const hangL = cyl(0.012, 0.012, 0.42, 0xc4a574, 6);
+      hangL.position.set(-3.15, 2.78, -5.42);
+      this.room.add(hangL);
+      const hangR = hangL.clone();
+      hangR.position.x = -1.95;
+      this.room.add(hangR);
+      const board = box(1.55, 1.05, 0.06, 0x243028);
+      board.position.set(-2.55, 2.22, -5.48);
+      this.markPick(board, { type: "coffee", house: house });
+      this.room.add(board);
+      const chalk = document.createElement("canvas");
+      chalk.width = 320;
+      chalk.height = 220;
+      const cctx = chalk.getContext("2d");
+      cctx.fillStyle = "#243028";
+      cctx.fillRect(0, 0, 320, 220);
+      cctx.fillStyle = "#f4efe6";
+      cctx.font = "bold 36px sans-serif";
+      cctx.fillText("Kaffe", 108, 48);
+      cctx.font = "26px sans-serif";
+      cctx.fillText("Cappuccino  48", 62, 100);
+      cctx.fillText("Kanelbolle  36", 68, 142);
+      cctx.fillText("Filterkaffe  32", 64, 184);
+      const chalkTex = new THREE.CanvasTexture(chalk);
+      chalkTex.colorSpace = THREE.SRGBColorSpace;
+      const menu = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.94), new THREE.MeshStandardMaterial({ map: chalkTex, roughness: 0.8 }));
+      menu.position.set(-2.55, 2.22, -5.44);
+      this.room.add(menu);
+      [[-1.7, 0.7, 0xf4f1ea], [1.55, 1.15, 0xe7d3b0], [0.1, 2.35, 0xf7f1e4]].forEach((p) => {
+        const table = cyl(0.48, 0.48, 0.07, p[2], 20);
+        table.position.set(p[0], 0.74, p[1]);
         this.markPick(table, { type: "cafe", house: house });
         this.room.add(table);
-        const stem = cyl(0.05, 0.06, 0.7, 0x8a5a32, 8);
+        const stem = cyl(0.05, 0.07, 0.7, 0x8a5a32, 10);
         stem.position.set(p[0], 0.35, p[1]);
         this.room.add(stem);
+        const cup = cyl(0.045, 0.038, 0.08, 0xf7f1e4, 10);
+        cup.position.set(p[0] + 0.08, 0.82, p[1]);
+        this.room.add(cup);
+        [[-0.62, 0, 0], [0.62, 0, Math.PI], [0, 0.62, -Math.PI / 2]].forEach((c) => {
+          const seat = cyl(0.22, 0.22, 0.07, 0xc4785a, 12);
+          seat.position.set(p[0] + c[0], 0.42, p[1] + c[1]);
+          this.room.add(seat);
+          const cushion = cyl(0.2, 0.2, 0.04, 0xe8b39a, 12);
+          cushion.position.set(p[0] + c[0], 0.47, p[1] + c[1]);
+          this.room.add(cushion);
+          const back = box(0.34, 0.32, 0.05, 0xc4785a);
+          back.position.set(p[0] + c[0] + Math.sin(c[2]) * 0.16, 0.64, p[1] + c[1] + Math.cos(c[2]) * 0.16);
+          back.rotation.y = c[2];
+          this.room.add(back);
+          const leg = cyl(0.03, 0.03, 0.38, 0x6e4324, 8);
+          leg.position.set(p[0] + c[0], 0.19, p[1] + c[1]);
+          this.room.add(leg);
+        });
+      });
+      [[-2.2, 0.2], [1.8, -0.4]].forEach((p) => {
+        const cord = cyl(0.012, 0.012, 0.7, 0xc4a574, 6);
+        cord.position.set(p[0], 2.85, p[1]);
+        this.room.add(cord);
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), mat(0xfff1d2, { emissive: 0xffd9a0, emissiveIntensity: 0.7 }));
+        globe.position.set(p[0], 2.42, p[1]);
+        this.room.add(globe);
+        const glow = new THREE.PointLight(0xffe2b8, 0.55, 4.5);
+        glow.position.copy(globe.position);
+        this.room.add(glow);
+      });
+      [[-4.4, -2.2], [4.3, 2.4], [4.2, -3.6]].forEach((p) => {
+        const plant = this.makePlant();
+        plant.position.set(p[0], 0, p[1]);
+        this.room.add(plant);
       });
     }
   }

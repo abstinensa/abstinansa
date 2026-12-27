@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=15";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=16";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -1475,6 +1475,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       tickTown(dt);
       tickWeddingCrowd(dt);
       tickWork();
+      tickYoga();
       tickLudo(dt);
       tickYardDogs(dt);
       tickSheep(dt);
@@ -2074,9 +2075,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     else if (pick.type === "film") { title = "Kino"; actions = [{ id: "film", label: "Velg film" }, { id: "popcorn", label: "Kjøp popcorn" }]; }
     else if (pick.type === "librarian") { title = "Bibliotekar"; actions = [{ id: "booktip", label: "Spør bibliotekaren om boktips" }, { id: "borrow", label: "Lån bok" }, { id: "quietread", label: "Les i ro og mak" }]; }
     else if (pick.type === "popcorn") { title = "Popcorn"; actions = [{ id: "popcorn", label: "Kjøp popcorn" }, { id: "film", label: "Sjå film" }]; }
-    else if (pick.type === "coffee") { title = "Kafé"; actions = [{ id: "coffee", label: "Drikk kaffi" }, { id: "bun", label: "Kjøp bolle" }, { id: "cafechat", label: "Prat på kafé" }]; }
-    else if (pick.type === "pastry") { title = "Kakefat"; actions = [{ id: "bun", label: "Kjøp bolle" }, { id: "coffee", label: "Drikk kaffi" }]; }
-    else if (pick.type === "cafe") { title = "Kafébord"; actions = [{ id: "cafechat", label: "Prat på kafé" }, { id: "coffee", label: "Drikk kaffi" }]; }
+    else if (pick.type === "coffee") { title = "Kafé"; actions = [{ id: "cappuccino", label: "Bestill cappuccino" }, { id: "kanel", label: "Kjøp kanelbolle" }, { id: "cafesit", label: "Sett deg og nyt kaffen" }, { id: "barista", label: "Prat med baristaen" }]; }
+    else if (pick.type === "pastry") { title = "Kakefat"; actions = [{ id: "kanel", label: "Kjøp kanelbolle" }, { id: "cappuccino", label: "Bestill cappuccino" }]; }
+    else if (pick.type === "cafe") { title = "Kafébord"; actions = [{ id: "cafesit", label: "Sett deg og nyt kaffen" }, { id: "cappuccino", label: "Bestill cappuccino" }]; }
     else if (pick.type === "placed") {
       title = "Møbel";
       actions = [
@@ -2097,6 +2098,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (other && other.id === "bibliotekar") {
         title = "Bibliotekar";
         actions = [{ id: "booktip", label: "Spør bibliotekaren om boktips" }, { id: "borrow", label: "Lån bok" }, { id: "quietread", label: "Les i ro og mak" }];
+      } else if (other && other.id === "barista") {
+        title = "Barista";
+        actions = [{ id: "cappuccino", label: "Bestill cappuccino" }, { id: "kanel", label: "Kjøp kanelbolle" }, { id: "cafesit", label: "Sett deg og nyt kaffen" }, { id: "barista", label: "Prat med baristaen" }];
       } else {
       if (other && other.slot) relLine = relName(relValue(other.slot)) + " · " + Math.round(relValue(other.slot));
       actions = [
@@ -2210,6 +2214,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (id === "dance") doNeed("dance");
     if (id === "wish") doNeed("wish");
     if (id === "water") doNeed("water");
+    if (id === "yoga") { startYoga(); return; }
+    if (id === "cappuccino" || id === "kanel" || id === "cafesit" || id === "barista") { doCafe(id); return; }
     if (id === "film") { openMovieSheet(); return; }
     if (id === "booktip") { askLibrarian("tip"); return; }
     if (id === "borrow") { askLibrarian("borrow"); return; }
@@ -2235,7 +2241,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (id === "football" || id === "shoot") playFootball();
     if (id === "swim") swimPool();
     if (id === "baa") baaSheep(pieTarget && pieTarget.id);
-    if (["paint", "guitar", "yoga", "garden", "read", "study", "drink", "barchat", "art", "discuss", "film", "popcorn", "coffee", "bun", "cafechat"].indexOf(id) >= 0) doHobby(id);
+    if (["paint", "guitar", "garden", "read", "study", "drink", "barchat", "art", "discuss", "film", "popcorn", "coffee", "bun", "cafechat"].indexOf(id) >= 0) doHobby(id);
     persist();
   }
 
@@ -2682,7 +2688,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function townFolk() {
     if (!townies.length) {
-      townies = TOWNIES.concat([FIREFIGHTER, { id: "bibliotekar", name: "Bibliotekar", skin: "#e0b089", hair: "#3d2a1c", outfit: "#3a5f9a", body: { x: 0.96, y: 1, z: 0.96 }, glasses: true, style: "bun", x: 320, y: 250 }]).map((spec) => ({
+      townies = TOWNIES.concat([FIREFIGHTER, { id: "bibliotekar", name: "Bibliotekar", skin: "#e0b089", hair: "#3d2a1c", outfit: "#3a5f9a", body: { x: 0.96, y: 1, z: 0.96 }, glasses: true, style: "bun", x: 320, y: 250 }, { id: "barista", name: "Barista", skin: "#c68642", hair: "#2a1a12", outfit: "#6e4334", body: { x: 0.98, y: 1, z: 0.98 }, glasses: false, style: "bun", x: 672, y: 400 }]).map((spec) => ({
         id: spec.id, slot: spec.id, name: spec.name, npc: true, townie: true,
         x: spec.x, y: spec.y, zone: "hood", style: spec.style, color: spec.outfit,
         scale: spec.body, guitar: !!spec.guitar, wanderAt: 0, tx: spec.x, ty: spec.y,
@@ -2699,6 +2705,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         folk.zone = player && player.zone === "bibliotek" ? "bibliotek" : "hood";
         if (folk.zone === "bibliotek") { folk.x = 320; folk.y = 250; return; }
         folk.x = 337; folk.y = 400;
+        return;
+      }
+      if (folk.id === "barista") {
+        folk.zone = player && player.zone === "kafe" ? "kafe" : "hood";
+        if (folk.zone === "kafe") { folk.x = 308; folk.y = 168; folk.face = 0; return; }
+        folk.x = 672; folk.y = 400;
         return;
       }
       if (folk.id === "brannmann") {
@@ -3839,11 +3851,77 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "yoga") needs.energy = Math.min(100, needs.energy + 8);
     if (kind === "coffee" || kind === "bun" || kind === "popcorn") needs.hunger = Math.min(100, (needs.hunger || 0) + 8);
     setAction(player, spec.clip, 1800);
-    if (kind === "yoga") player.pose = "sit";
     addBubble(player.id, spec.bubble, player.x, player.y);
     sfx(spec.sfx);
     toast(spec.toast);
-    setTimeout(() => { if (player && player.pose === "sit" && kind === "yoga") player.pose = null; }, 1800);
+  }
+
+  function startYoga() {
+    if (!player) return;
+    target = null;
+    if (player.zone === "hood") {
+      player.x = 430;
+      player.y = 318;
+    } else {
+      player.x = 192;
+      player.y = 613;
+    }
+    player.pose = "yoga";
+    player.yogaPhase = "lotus";
+    player.yogaUntil = performance.now() + 8000;
+    player.face = 0;
+    needs.fun = Math.min(100, needs.fun + 14);
+    needs.energy = Math.min(100, needs.energy + 8);
+    sfx("yoga");
+    toast("Du gjør yoga på matta");
+  }
+
+  function tickYoga() {
+    if (!player || player.pose !== "yoga") return;
+    const left = (player.yogaUntil || 0) - performance.now();
+    player.yogaPhase = left > 4000 ? "lotus" : "tree";
+    if (left <= 0) {
+      player.pose = null;
+      player.yogaPhase = null;
+      player.yogaUntil = 0;
+    }
+  }
+
+  function doCafe(kind) {
+    if (!player) return;
+    if (player.zone !== "kafe") {
+      toast("Gå inn på kaféen først");
+      return;
+    }
+    const barista = townFolk().find((p) => p.id === "barista");
+    if (kind === "cappuccino") {
+      needs.fun = Math.min(100, needs.fun + 12);
+      needs.hunger = Math.min(100, (needs.hunger || 0) + 8);
+      addBubble(player.id, "☕ Cappuccino", player.x, player.y);
+      if (barista) addBubble(barista.id, "Vær så god!", barista.x, barista.y);
+      toast("Du bestilte en cappuccino");
+      sfx("coffee");
+    } else if (kind === "kanel") {
+      needs.fun = Math.min(100, needs.fun + 10);
+      needs.hunger = Math.min(100, (needs.hunger || 0) + 12);
+      addBubble(player.id, "🥐 Kanelbolle", player.x, player.y);
+      toast("Du kjøpte en kanelbolle");
+      sfx("coin");
+    } else if (kind === "cafesit") {
+      player.x = 214;
+      player.y = 404;
+      player.pose = "sit";
+      target = null;
+      needs.fun = Math.min(100, needs.fun + 12);
+      addBubble(player.id, "☕", player.x, player.y);
+      toast("Du sitter og nyter kaffen");
+      sfx("sit");
+    } else if (kind === "barista") {
+      if (barista) addBubble(barista.id, "Hva vil du ha i dag?", barista.x, barista.y);
+      needs.social = Math.min(100, needs.social + 10);
+      toast("Baristaen smiler og spør hva du vil ha");
+      sfx("chat");
+    }
   }
 
   function swimPool() {
@@ -4171,6 +4249,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     nameBaby: nameBaby,
     careBaby: careBaby,
     jumpToPlace: jumpToPlace,
+    startYoga: startYoga,
     chooseCareer: chooseCareer,
     goToWork: goToWork,
     getCareer: function () { return player ? { id: player.careerId, careers: player.careers, followers: player.followers, working: !!workAct } : null; }
