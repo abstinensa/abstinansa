@@ -22,7 +22,9 @@ html, body {
   height: 100%;
   height: 100dvh;
   width: 100%;
+  max-width: 100vw;
   overflow: hidden;
+  overflow-x: hidden;
   overscroll-behavior: none;
   background: var(--bg);
   color: var(--ink);
@@ -222,19 +224,39 @@ button, .slot-card, .swatch {
 .need i.low b { background: #d4534a; }
 .pie {
   position: fixed;
-  z-index: 18;
-  width: min(280px, calc(100vw - 24px));
-  padding: 10px;
-  background: rgba(255,255,255,0.96);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 22;
+  width: 100%;
+  max-width: 100vw;
+  max-height: 46dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 12px calc(12px + var(--safe-bottom));
+  background: rgba(255,255,255,0.97);
   border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 12px 28px rgba(29,51,64,0.16);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -16px 36px rgba(29,51,64,0.16);
+}
+.pie-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 22px;
+  line-height: 1;
 }
 .pie-head {
   text-align: center;
   font-size: 13px;
   font-weight: 750;
-  margin-bottom: 8px;
+  margin: 0 40px 8px;
 }
 .pie-rel {
   display: block;
@@ -248,14 +270,14 @@ button, .slot-card, .swatch {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.pie button {
-  min-height: 44px;
+.pie-grid button {
+  min-height: 40px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
   text-align: center;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 .quick-chat, .chat-emoji {
@@ -290,6 +312,10 @@ button, .slot-card, .swatch {
 #app {
   height: 100dvh;
   max-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  overflow-x: hidden;
   display: grid;
   grid-template-rows: auto 1fr auto;
   background:
@@ -303,33 +329,63 @@ button, .slot-card, .swatch {
   backdrop-filter: blur(14px);
   padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
   z-index: 8;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  overflow-x: hidden;
 }
 .top-main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
-.who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-.who strong, .who span { display: block; line-height: 1.15; }
-.who strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who span { font-size: 11px; color: var(--muted); }
-.money { color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
-.icon-btn { min-width: 44px; padding: 0; font-size: 18px; }
+.who { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.who strong { display: block; line-height: 1.15; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.money { color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; flex: none; }
+.topbar .icon-btn { min-width: 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 16px; flex: none; }
 
 .live-pill {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
+  justify-content: center;
+  gap: 0;
+  min-width: 22px;
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border-radius: 999px;
   background: #e7f6f1;
   border: 1px solid var(--line);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  flex: none;
 }
+.live-pill #liveText { display: none; }
+.preg-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  min-width: 0;
+}
+.preg-pill {
+  appearance: none;
+  border: 1px solid rgba(226, 122, 163, 0.35);
+  background: #fff4f8;
+  color: var(--pink-deep);
+  border-radius: 999px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+#btnBirth { min-height: 28px; padding: 0 10px; font-size: 12px; }
 .live-dot {
   width: 8px;
   height: 8px;
@@ -383,14 +439,17 @@ button, .slot-card, .swatch {
 .house-tag {
   position: absolute;
   transform: translate(-50%, -120%);
-  background: rgba(255,255,255,0.94);
-  border: 1px solid var(--line);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px);
   border-radius: 999px;
-  padding: 3px 8px;
-  font-size: 11px;
+  padding: 2px 8px;
+  font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
-  box-shadow: 0 6px 14px rgba(29,51,64,0.12);
+  box-shadow: 0 4px 10px rgba(29,51,64,0.1);
   color: var(--ink);
 }
 .house-tag.is-family {
@@ -474,21 +533,26 @@ button, .slot-card, .swatch {
 }
 .near-pill, .place-pill {
   top: 10px;
-  left: 10px;
-  right: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 4px 6px 4px 12px;
-  background: #fff;
-  border: 1px solid var(--green);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  min-height: 36px;
+  padding: 3px 4px 3px 10px;
+  background: rgba(255,255,255,0.78);
+  border: 1px solid rgba(255,255,255,0.6);
+  backdrop-filter: blur(12px);
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(29, 51, 64, 0.14);
-  font-size: 13px;
+  box-shadow: 0 6px 16px rgba(29, 51, 64, 0.12);
+  font-size: 12px;
   font-weight: 650;
 }
+.near-pill .hud-btn, .place-pill .hud-btn { min-height: 30px; padding: 0 10px; font-size: 12px; }
 .toast {
   left: 50%;
   bottom: 16px;
@@ -542,6 +606,8 @@ button, .slot-card, .swatch {
   right: 0;
   bottom: 0;
   z-index: 20;
+  width: 100%;
+  max-width: 100vw;
   max-height: min(78dvh, calc(100dvh - 12px));
   overflow-x: hidden;
   overflow-y: auto;
@@ -617,7 +683,17 @@ button, .slot-card, .swatch {
   font-size: 13px;
 }
 .family-card strong { display: block; margin-bottom: 4px; }
-.talk-sheet { max-height: min(46dvh, 420px); }
+.talk-sheet, .baby-sheet, #babySheet, #babyCareSheet { max-height: min(46dvh, 420px); }
+.gender-picks, .baby-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gender-picks button, .baby-actions button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.gender-picks button.is-on { background: #d9f4ec; border-color: var(--green); }
 .talk-log {
   min-height: 72px;
   max-height: 18dvh;
@@ -677,13 +753,20 @@ button, .slot-card, .swatch {
   .near-pill, .place-pill {
     left: 50%;
     right: auto;
-    width: min(420px, calc(100% - 24px));
+    width: max-content;
+    max-width: min(420px, calc(100% - 24px));
     transform: translateX(-50%);
+  }
+  .pie {
+    left: auto;
+    right: 16px;
+    bottom: 88px;
+    width: min(380px, calc(100% - 32px));
+    border-radius: 22px;
   }
 }
 
 @media (max-width: 420px) {
-  .live-pill { font-size: 11px; padding: 0 8px; }
   .who span { display: none; }
   .dock-btn { padding: 0 4px; font-size: 12px; }
 }

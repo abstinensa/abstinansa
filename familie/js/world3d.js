@@ -220,6 +220,8 @@ export class FamilieWorld {
     this.hood.add(this.makeBank(mapX(850), mapZ(605)));
     this.pet = null;
     this.nursery = null;
+    this.toddler = null;
+    this.hearts = [];
   }
 
   markPick(mesh, info) {
@@ -1277,6 +1279,8 @@ export class FamilieWorld {
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const roots = this.pickables.concat(Array.from(this.people.values()).map((p) => p.root));
     if (this.pet) roots.push(this.pet.root);
+    if (this.nursery) roots.push(this.nursery);
+    if (this.toddler) roots.push(this.toddler.root);
     const hits = this.raycaster.intersectObjects(roots, true);
     for (let i = 0; i < hits.length; i++) {
       let o = hits[i].object;
@@ -1361,8 +1365,10 @@ export class FamilieWorld {
       this.playMove(person, moving ? "Walk" : (acting ? p.action : "Idle"));
       person.mixer.update(dt);
       this.applyPose(person, moving ? null : p.pose);
+      this.setBelly(person, p.preg || 0);
       if (p.pose === "lie" && !moving) person.root.position.y = 0.42;
       else if (p.pose === "sit" && !moving) person.root.position.y = 0.02;
+      else if (p.pose === "dance" && !moving) person.root.position.y = Math.abs(Math.sin(performance.now() / 140)) * 0.08;
       else person.root.position.y = 0;
     });
     Array.from(this.people.keys()).forEach((id) => {
@@ -1459,17 +1465,129 @@ export class FamilieWorld {
       this.scene.remove(this.nursery);
       this.nursery = null;
     }
-    if (!baby) return;
+    if (!baby || baby.stage === "toddler") return;
     const g = new THREE.Group();
-    const crib = box(0.9, 0.35, 0.55, 0xf4efe6);
-    crib.position.y = 0.22;
-    g.add(crib);
-    const babyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0xf3d2b3));
-    babyMesh.position.set(0, 0.42, 0);
-    g.add(babyMesh);
+    const wood = 0xc4a574;
+    const base = box(1.05, 0.12, 0.68, wood);
+    base.position.y = 0.18;
+    g.add(base);
+    [[-0.46, -0.28], [0.46, -0.28], [-0.46, 0.28], [0.46, 0.28]].forEach((p) => {
+      const leg = cyl(0.03, 0.03, 0.22, wood, 8);
+      leg.position.set(p[0], 0.11, p[1]);
+      g.add(leg);
+    });
+    for (let i = 0; i < 6; i++) {
+      const slat = box(0.04, 0.38, 0.04, 0xe8d3ae);
+      slat.position.set(-0.42 + i * 0.17, 0.4, -0.3);
+      g.add(slat);
+      const slat2 = slat.clone();
+      slat2.position.z = 0.3;
+      g.add(slat2);
+    }
+    const mattress = box(0.92, 0.08, 0.52, 0xf7f1e4);
+    mattress.position.y = 0.28;
+    g.add(mattress);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat(baby.gender === "girl" ? 0xf3c6d6 : 0xd7e7f2));
+    body.scale.set(1.15, 0.7, 0.85);
+    body.position.set(0, 0.4, 0);
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), mat(0xf3d2b3));
+    head.position.set(0.16, 0.46, 0);
+    g.add(head);
     g.position.set(2.4, 0, 1.6);
+    g.userData.pick = { type: "baby", id: baby.id };
+    g.traverse((o) => { o.userData.pick = g.userData.pick; });
+    this.pickables.push(g);
     this.room.add(g);
     this.nursery = g;
+  }
+
+  spawnToddler(baby) {
+    if (this.toddler) this.scene.remove(this.toddler.root);
+    if (!baby) {
+      this.toddler = null;
+      return;
+    }
+    const g = new THREE.Group();
+    const skin = 0xf3d2b3;
+    const cloth = baby.gender === "girl" ? 0xe27aa3 : 0x3a5f9a;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat(cloth));
+    body.scale.set(0.9, 1.15, 0.75);
+    body.position.y = 0.38;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat(skin));
+    head.position.y = 0.64;
+    g.add(head);
+    [[-0.07, 0.16], [0.07, 0.16]].forEach((p) => {
+      const leg = cyl(0.035, 0.03, 0.22, cloth, 8);
+      leg.position.set(p[0], p[1], 0);
+      g.add(leg);
+    });
+    g.userData.pick = { type: "toddler", id: baby.id };
+    g.traverse((o) => { o.userData.pick = g.userData.pick; });
+    this.scene.add(g);
+    this.toddler = { id: baby.id, root: g };
+    this.placeToddler(baby);
+  }
+
+  placeToddler(baby) {
+    if (!this.toddler || !baby) return;
+    const indoor = baby.zone && baby.zone !== "hood";
+    const px = indoor ? (baby.x - 320) * 0.016 : mapX(baby.x);
+    const pz = indoor ? (baby.y - 360) * 0.016 : mapZ(baby.y);
+    this.toddler.root.position.set(px, 0, pz);
+    this.toddler.root.visible = !this.playerZone || baby.zone === this.playerZone;
+  }
+
+  setBelly(person, trimester) {
+    if (!person) return;
+    if (!person.belly) {
+      const belly = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf3c7a4, roughness: 0.5 })
+      );
+      belly.position.set(0, 0.92, 0.2);
+      person.root.add(belly);
+      person.belly = belly;
+    }
+    const t = Math.max(0, Math.min(3, trimester || 0));
+    person.belly.visible = t > 0;
+    const s = t === 1 ? 0.95 : t === 2 ? 1.28 : 1.7;
+    person.belly.scale.set(s * 0.98, s * 0.86, s * 1.08);
+    person.belly.position.set(0, 0.86, 0.18 + t * 0.06);
+  }
+
+  burstHearts(x, y, zone, color) {
+    const indoor = zone && zone !== "hood";
+    const px = indoor ? (x - 320) * 0.016 : mapX(x);
+    const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    for (let i = 0; i < 7; i++) {
+      const heart = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 8),
+        new THREE.MeshStandardMaterial({ color: color || 0xe27aa3, emissive: 0xc45380, emissiveIntensity: 0.35 })
+      );
+      heart.position.set(px + (Math.random() - 0.5) * 0.3, 1.3, pz + (Math.random() - 0.5) * 0.3);
+      heart.userData.life = 1.6 + Math.random() * 0.4;
+      heart.userData.rise = 0.55 + Math.random() * 0.35;
+      this.scene.add(heart);
+      this.hearts = this.hearts || [];
+      this.hearts.push(heart);
+    }
+  }
+
+  tickHearts(dt) {
+    if (!this.hearts) return;
+    this.hearts = this.hearts.filter((heart) => {
+      heart.userData.life -= dt;
+      heart.position.y += heart.userData.rise * dt;
+      heart.material.opacity = Math.max(0, heart.userData.life);
+      heart.material.transparent = true;
+      if (heart.userData.life <= 0) {
+        this.scene.remove(heart);
+        return false;
+      }
+      return true;
+    });
   }
 
   tickFountain(t) {
@@ -1482,9 +1600,9 @@ export class FamilieWorld {
   applyPose(person, pose) {
     if (!person) return;
     const bone = (name) => person.root.getObjectByName(name);
+    person.root.rotation.x = 0;
+    person.root.rotation.z = 0;
     if (pose === "sit") {
-      person.root.rotation.x = 0;
-      person.root.rotation.z = 0;
       const hips = bone("mixamorig:Hips");
       if (hips) hips.position.y -= 0.28;
       [["mixamorig:LeftUpLeg", -1.35], ["mixamorig:RightUpLeg", -1.35]].forEach((pair) => {
@@ -1501,10 +1619,37 @@ export class FamilieWorld {
       if (rArm) rArm.rotation.z = -0.35;
     } else if (pose === "lie") {
       person.root.rotation.x = -Math.PI / 2;
-      person.root.rotation.z = 0;
-    } else {
-      person.root.rotation.x = 0;
-      person.root.rotation.z = 0;
+    } else if (pose === "kiss") {
+      person.root.rotation.x = 0.22;
+      const spine = bone("mixamorig:Spine") || bone("mixamorig:Spine1");
+      const spine1 = bone("mixamorig:Spine1");
+      const head = bone("mixamorig:Head") || bone("mixamorig:Neck");
+      if (spine) spine.rotation.x = 0.38;
+      if (spine1) spine1.rotation.x = 0.18;
+      if (head) head.rotation.x = 0.32;
+      const sway = Math.sin(performance.now() / 280) * 0.05;
+      person.root.rotation.z = sway;
+    } else if (pose === "hug") {
+      const lArm = bone("mixamorig:LeftArm");
+      const rArm = bone("mixamorig:RightArm");
+      const lFore = bone("mixamorig:LeftForeArm");
+      const rFore = bone("mixamorig:RightForeArm");
+      if (lArm) { lArm.rotation.z = 0.85; lArm.rotation.x = -0.55; }
+      if (rArm) { rArm.rotation.z = -0.85; rArm.rotation.x = -0.55; }
+      if (lFore) lFore.rotation.y = 0.45;
+      if (rFore) rFore.rotation.y = -0.45;
+    } else if (pose === "dance") {
+      const t = performance.now() / 160;
+      person.root.rotation.z = Math.sin(t) * 0.12;
+      const lArm = bone("mixamorig:LeftArm");
+      const rArm = bone("mixamorig:RightArm");
+      if (lArm) lArm.rotation.z = 0.9 + Math.sin(t) * 0.25;
+      if (rArm) rArm.rotation.z = -0.9 - Math.sin(t) * 0.25;
+    } else if (pose === "preg") {
+      const lArm = bone("mixamorig:LeftArm");
+      const rArm = bone("mixamorig:RightArm");
+      if (lArm) { lArm.rotation.x = -0.55; lArm.rotation.z = 0.35; }
+      if (rArm) { rArm.rotation.x = -0.55; rArm.rotation.z = -0.35; }
     }
   }
 
@@ -1527,6 +1672,7 @@ export class FamilieWorld {
   }
 
   render() {
+    this.tickHearts(0.016);
     this.renderer.render(this.scene, this.camera);
   }
 }
