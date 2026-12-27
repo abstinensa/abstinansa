@@ -195,7 +195,7 @@ export class FamilieWorld {
     sun.shadow.radius = 3;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.08;
     const shadow = (window.innerWidth || 800) <= 768 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadow, shadow);
     sun.shadow.camera.left = -22;
@@ -269,6 +269,9 @@ export class FamilieWorld {
     this.hood.add(this.makeWoodHouse(mapX(155), mapZ(595)));
     this.hood.add(this.makeBank(mapX(850), mapZ(605)));
     this.hood.add(this.makeFootballHouse(mapX(435), mapZ(575)));
+    this.hood.add(this.makeFireStation(mapX(125), mapZ(380)));
+    this.hood.add(this.makeHospital(mapX(670), mapZ(100)));
+    this.hood.add(this.makeFireTruck(mapX(210), mapZ(455)));
     this.hood.add(this.makePitch(mapX(635), mapZ(620)));
     this.hood.add(this.makePool(mapX(345), mapZ(700)));
     this.sheep = [];
@@ -823,6 +826,62 @@ export class FamilieWorld {
     return g;
   }
 
+  makeFireStation(x, z) {
+    const g = new THREE.Group();
+    const body = box(4.6, 2.6, 3.4, 0xa33b32);
+    body.position.y = 1.3;
+    g.add(body);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 0.06), this.glassMat());
+    glass.position.set(-1.1, 1.6, 1.72);
+    g.add(glass);
+    const door = box(1.5, 1.7, 0.08, 0xc62828);
+    door.position.set(1.1, 0.9, 1.72);
+    this.markPick(door, { type: "door", house: "brann" });
+    g.add(door);
+    const roof = box(4.9, 0.16, 3.7, 0x6e2a24);
+    roof.position.y = 2.68;
+    g.add(roof);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  makeHospital(x, z) {
+    const g = new THREE.Group();
+    const body = box(3.8, 2.5, 3.0, 0xf7fbfc);
+    body.position.y = 1.25;
+    g.add(body);
+    const cross = box(0.55, 0.16, 0.06, 0xc62828);
+    cross.position.set(0, 2.0, 1.54);
+    g.add(cross);
+    const crossV = box(0.16, 0.55, 0.06, 0xc62828);
+    crossV.position.set(0, 2.0, 1.54);
+    g.add(crossV);
+    const door = box(0.9, 1.6, 0.08, 0xd5e4ea);
+    door.position.set(0, 0.85, 1.52);
+    this.markPick(door, { type: "door", house: "sykehus" });
+    g.add(door);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  makeFireTruck(x, z) {
+    const g = new THREE.Group();
+    const body = box(1.8, 0.55, 0.7, 0xc62828);
+    body.position.y = 0.5;
+    g.add(body);
+    const cab = box(0.55, 0.5, 0.68, 0xa31f1a);
+    cab.position.set(0.7, 0.85, 0);
+    g.add(cab);
+    [[-0.55, 0.38], [0.55, 0.38], [-0.55, -0.38], [0.55, -0.38]].forEach((p) => {
+      const wheel = cyl(0.16, 0.16, 0.1, 0x1c1c1c, 12);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(p[0], 0.16, p[1]);
+      g.add(wheel);
+    });
+    g.position.set(x, 0, z);
+    return g;
+  }
+
   makeFootballHouse(x, z) {
     const g = new THREE.Group();
     const ball = new THREE.Mesh(new THREE.SphereGeometry(3.15, 28, 20), mat(0xf7f7f4, { roughness: 0.48 }));
@@ -972,35 +1031,40 @@ export class FamilieWorld {
   makePug() {
     const g = new THREE.Group();
     const fur = 0xd7b48a;
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), mat(fur));
-    body.scale.set(1.05, 0.85, 1.15);
-    body.position.y = 0.32;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), mat(fur, { roughness: 0.64 }));
+    body.scale.set(1.15, 0.95, 1.2);
+    body.position.y = 0.3;
     g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), mat(fur));
-    head.position.set(0, 0.46, 0.26);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), mat(fur, { roughness: 0.58 }));
+    head.scale.set(1.05, 0.95, 1);
+    head.position.set(0, 0.46, 0.24);
     g.add(head);
-    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), mat(0x3a332c));
-    muzzle.scale.set(1.1, 0.8, 0.7);
-    muzzle.position.set(0, 0.4, 0.4);
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), mat(0x2c2824, { roughness: 0.45 }));
+    muzzle.scale.set(1.15, 0.85, 0.75);
+    muzzle.position.set(0, 0.4, 0.38);
     g.add(muzzle);
-    const earL = box(0.08, 0.14, 0.05, 0x3a332c);
-    earL.position.set(-0.14, 0.58, 0.22);
-    earL.rotation.z = 0.4;
-    g.add(earL);
-    const earR = earL.clone();
-    earR.position.x = 0.14;
-    earR.rotation.z = -0.4;
-    g.add(earR);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 14), mat(0xf2a0b8));
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), mat(0x1a1410));
+    nose.position.set(0, 0.41, 0.45);
+    g.add(nose);
+    g.add(this.dogEye(-0.07, 0.5, 0.36));
+    g.add(this.dogEye(0.07, 0.5, 0.36));
+    [[-0.14, 0.4], [0.14, -0.4]].forEach((p) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(0x3a332c, { roughness: 0.7 }));
+      ear.scale.set(0.7, 0.45, 1.1);
+      ear.position.set(p[0], 0.56, 0.2);
+      ear.rotation.z = p[1];
+      g.add(ear);
+    });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 16), mat(0xf2a0b8));
     collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 0.36, 0.16);
+    collar.position.set(0, 0.36, 0.14);
     g.add(collar);
-    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 12), mat(fur));
+    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.028, 8, 14), mat(fur));
     tail.position.set(0, 0.4, -0.28);
     g.add(tail);
     [[-0.12, 0.1], [0.12, 0.1], [-0.12, -0.1], [0.12, -0.1]].forEach((p) => {
-      const leg = cyl(0.045, 0.04, 0.18, fur, 8);
-      leg.position.set(p[0], 0.09, p[1]);
+      const leg = cyl(0.048, 0.042, 0.16, fur, 10);
+      leg.position.set(p[0], 0.08, p[1]);
       g.add(leg);
     });
     g.userData.tail = tail;
@@ -1010,27 +1074,35 @@ export class FamilieWorld {
   makeDachshund() {
     const g = new THREE.Group();
     const fur = 0x8a4b2a;
-    const body = box(0.72, 0.18, 0.22, fur);
-    body.position.y = 0.24;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), mat(fur, { roughness: 0.6 }));
+    body.scale.set(2.6, 0.85, 0.95);
+    body.position.set(0, 0.22, 0);
     g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat(fur));
-    head.position.set(0.4, 0.3, 0);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), mat(fur, { roughness: 0.55 }));
+    head.position.set(0.38, 0.3, 0);
     g.add(head);
-    const snout = box(0.16, 0.07, 0.08, 0x6b3a22);
-    snout.position.set(0.52, 0.27, 0);
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), mat(0x6b3a22, { roughness: 0.5 }));
+    snout.scale.set(1.5, 0.7, 0.8);
+    snout.position.set(0.5, 0.27, 0);
     g.add(snout);
-    const earL = box(0.05, 0.2, 0.08, 0x6b3a22);
-    earL.position.set(0.36, 0.28, 0.1);
-    g.add(earL);
-    const earR = earL.clone();
-    earR.position.z = -0.1;
-    g.add(earR);
-    const tail = box(0.22, 0.04, 0.04, fur);
-    tail.position.set(-0.42, 0.3, 0);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), mat(0x1a1410));
+    nose.position.set(0.57, 0.28, 0);
+    g.add(nose);
+    g.add(this.dogEye(0.44, 0.34, 0.05));
+    g.add(this.dogEye(0.44, 0.34, -0.05));
+    [[0.1], [-0.1]].forEach((p) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(0x6b3a22, { roughness: 0.68 }));
+      ear.scale.set(0.45, 1.35, 0.7);
+      ear.position.set(0.34, 0.26, p[0]);
+      g.add(ear);
+    });
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), mat(fur));
+    tail.scale.set(2.6, 0.6, 0.6);
+    tail.position.set(-0.4, 0.28, 0);
     g.add(tail);
-    [[-0.22, 0.08], [0.22, 0.08], [-0.22, -0.08], [0.22, -0.08]].forEach((p) => {
-      const leg = box(0.06, 0.14, 0.06, 0x6b3a22);
-      leg.position.set(p[0], 0.07, p[1]);
+    [[-0.18, 0.07], [0.16, 0.07], [-0.18, -0.07], [0.16, -0.07]].forEach((p) => {
+      const leg = cyl(0.028, 0.024, 0.12, 0x6b3a22, 8);
+      leg.position.set(p[0], 0.06, p[1]);
       g.add(leg);
     });
     g.userData.tail = tail;
@@ -1134,8 +1206,9 @@ export class FamilieWorld {
       return false;
     });
     while (this.room.children.length) this.room.remove(this.room.children[0]);
-    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : houseId === "gerd" || houseId === "einar" ? 0xd8c09a : 0xd7b48a;
-    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : houseId === "gerd" || houseId === "einar" ? 0xf6efe6 : 0xf7f3ec;
+    this.cinemaScreen = null;
+    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : kind === "hospital" ? 0xf4f7f8 : kind === "fire" ? 0xe8ddd2 : kind === "cinema" ? 0x2a1c22 : kind === "library" ? 0xc9a36a : houseId === "gerd" ? 0xd8c09a : houseId === "stine" ? 0xe8e2d8 : houseId === "nusa" ? 0xd5dbe0 : 0xd7b48a;
+    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : kind === "hospital" ? 0xf7fbfc : kind === "fire" ? 0xf3e6dc : kind === "cinema" ? 0x241820 : kind === "library" ? 0xf3ead8 : houseId === "gerd" ? 0xf6efe6 : houseId === "stine" ? 0xf4f1ec : houseId === "nusa" ? 0xeef2f4 : 0xf7f3ec;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
       new THREE.MeshStandardMaterial({ map: kind === "bank" ? null : woodTex(), color: floorColor, roughness: 0.62 })
@@ -1191,6 +1264,45 @@ export class FamilieWorld {
       const plant = this.makePlant();
       plant.position.set(-3.6, 0, -3.4);
       this.room.add(plant);
+      const vault = cyl(0.7, 0.7, 0.18, 0x8d99a0, 20);
+      vault.rotation.x = Math.PI / 2;
+      vault.position.set(3.4, 1.3, -5.6);
+      this.markPick(vault, { type: "vault", house: "bank" });
+      this.room.add(vault);
+      const teller = box(3.2, 0.7, 0.08, 0xd5e4ea, { transparent: true, opacity: 0.45 });
+      teller.position.set(0, 1.45, -0.85);
+      this.room.add(teller);
+    } else if (kind === "hospital") {
+      const desk = box(2.4, 0.95, 0.7, 0xf7f4ee);
+      desk.position.set(-1.6, 0.48, -2.4);
+      this.markPick(desk, { type: "treat", house: "sykehus" });
+      this.room.add(desk);
+      const bed = box(1.6, 0.35, 0.8, 0xffffff);
+      bed.position.set(2.2, 0.4, -1.6);
+      this.markPick(bed, { type: "treat", house: "sykehus" });
+      this.room.add(bed);
+      const cabinet = box(0.7, 1.5, 0.4, 0xe7eef2);
+      cabinet.position.set(3.8, 0.75, -3.6);
+      this.room.add(cabinet);
+      const cross = box(0.5, 0.16, 0.04, 0xc62828);
+      cross.position.set(0, 2.3, -5.75);
+      this.room.add(cross);
+      const crossV = box(0.16, 0.5, 0.04, 0xc62828);
+      crossV.position.set(0, 2.3, -5.75);
+      this.room.add(crossV);
+    } else if (kind === "fire") {
+      const pole = cyl(0.06, 0.06, 2.6, 0xc0c6ca, 10);
+      pole.position.set(2.4, 1.3, -2.2);
+      this.room.add(pole);
+      const locker = box(1.4, 1.8, 0.4, 0x8a2a22);
+      locker.position.set(-2.6, 0.9, -3.6);
+      this.room.add(locker);
+      const bench = box(1.6, 0.35, 0.45, 0x5c3b28);
+      bench.position.set(0.2, 0.2, 1.4);
+      this.room.add(bench);
+      const gear = box(0.4, 0.7, 0.2, 0xf0d36a);
+      gear.position.set(-2.6, 1.3, -3.3);
+      this.room.add(gear);
     } else {
       const house = houseId || (kind === "castle" ? "karoline" : "home");
       const sofaColor = kind === "castle" ? 0xe8b7c8 : houseId === "gerd" || houseId === "einar" ? 0xc4785a : 0xe7d7c3;
@@ -1265,6 +1377,7 @@ export class FamilieWorld {
         this.room.add(dogBed);
       }
       this.addHomeHobbies(house);
+      this.dressHouseInterior(houseId);
       if (houseId === "nusa") {
         const trophy = cyl(0.12, 0.16, 0.42, 0xe0c36a, 12);
         trophy.position.set(-4.3, 0.55, -3.4);
@@ -1289,6 +1402,90 @@ export class FamilieWorld {
       mesh.traverse((o) => { o.userData.pick = mesh.userData.pick; });
       this.room.add(mesh);
     });
+  }
+
+  dressHouseInterior(houseId) {
+    if (houseId === "stine") {
+      const island = box(1.8, 0.85, 0.8, 0xf4f1ec);
+      island.position.set(-0.2, 0.42, -2.4);
+      this.room.add(island);
+      const top = box(1.9, 0.06, 0.9, 0xf7f7f4);
+      top.position.set(-0.2, 0.88, -2.4);
+      this.room.add(top);
+      const art = box(1.3, 0.9, 0.04, 0x1c1c1c);
+      art.position.set(1.6, 2.15, -5.75);
+      this.room.add(art);
+      const canvas = box(1.1, 0.7, 0.02, 0xc4785a);
+      canvas.position.set(1.6, 2.15, -5.72);
+      this.room.add(canvas);
+      const arc = cyl(0.02, 0.02, 1.6, 0xc4a574, 8);
+      arc.position.set(2.4, 1.3, 0.4);
+      arc.rotation.z = 0.5;
+      this.room.add(arc);
+      this.makePlant().position.set(-4.6, 0, 1.8);
+      const monstera = this.makePlant();
+      monstera.position.set(4.5, 0, -2.2);
+      monstera.scale.setScalar(1.25);
+      this.room.add(monstera);
+    } else if (houseId === "gerd") {
+      const fire = box(1.3, 1.1, 0.4, 0x8d5a45);
+      fire.position.set(3.6, 0.55, -5.4);
+      this.room.add(fire);
+      const glow = box(0.8, 0.45, 0.08, 0xe07a3a);
+      glow.position.set(3.6, 0.45, -5.15);
+      this.room.add(glow);
+      const shelf = box(1.4, 1.8, 0.28, 0x8a5a32);
+      shelf.position.set(-4.5, 0.9, -3.2);
+      this.room.add(shelf);
+      const chair = box(0.7, 0.55, 0.7, 0xc4785a);
+      chair.position.set(3.2, 0.35, -2.2);
+      this.room.add(chair);
+    } else if (houseId === "karoline") {
+      const canopy = box(1.8, 0.06, 1.6, 0xf7d0de);
+      canopy.position.set(2.55, 1.7, -2.85);
+      this.room.add(canopy);
+      [[-0.8, -0.7], [0.8, -0.7], [-0.8, 0.7], [0.8, 0.7]].forEach((p) => {
+        const post = cyl(0.03, 0.03, 1.6, 0xf4bdd0, 8);
+        post.position.set(2.55 + p[0], 0.85, -2.85 + p[1]);
+        this.room.add(post);
+      });
+      const vanity = box(1.1, 0.7, 0.4, 0xfff4f8);
+      vanity.position.set(-3.6, 0.35, 1.6);
+      this.room.add(vanity);
+      const mirror = box(0.6, 0.7, 0.04, 0xd5e4ea);
+      mirror.position.set(-3.6, 1.15, 1.4);
+      this.room.add(mirror);
+      for (let i = 0; i < 8; i++) {
+        const light = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat(0xfff1c2, { emissive: 0xffd27a, emissiveIntensity: 0.8 }));
+        light.position.set(-2.4 + i * 0.55, 2.6, -5.5);
+        this.room.add(light);
+      }
+      const bedA = this.makeDogBed();
+      bedA.position.set(-1.2, 0, 2.6);
+      this.room.add(bedA);
+      const bedB = this.makeDogBed();
+      bedB.position.set(0.2, 0, 2.7);
+      this.room.add(bedB);
+    } else if (houseId === "sondre") {
+      const section = box(2.2, 0.45, 0.8, 0xc4a574);
+      section.position.set(-2.2, 0.3, 1.3);
+      this.room.add(section);
+      for (let i = 0; i < 3; i++) {
+        const frame = box(0.45, 0.55, 0.04, 0x3d4a52);
+        frame.position.set(-1.2 + i * 0.55, 2.15, -5.74);
+        this.room.add(frame);
+      }
+      const hang = this.makePlant();
+      hang.position.set(0.4, 1.6, -4.8);
+      this.room.add(hang);
+    } else if (houseId === "nusa") {
+      const screen = box(2.2, 1.2, 0.08, 0x1d3340);
+      screen.position.set(-2.3, 1.3, -1.7);
+      this.room.add(screen);
+      const shelf = box(1.6, 0.12, 0.3, 0xc4a574);
+      shelf.position.set(3.6, 1.5, -5.5);
+      this.room.add(shelf);
+    }
   }
 
   makeSofa(color) {
@@ -1374,9 +1571,11 @@ export class FamilieWorld {
     const printInner = box(0.46, 0.58, 0.02, kind === "castle" ? 0xe27aa3 : 0x7f9a8a);
     printInner.position.set(1.55, 2.15, -5.71);
     this.room.add(printInner);
-    const pendant2 = this.pendant();
-    pendant2.position.set(-2.1, 0.2, -0.4);
-    this.room.add(pendant2);
+    if (kind !== "cinema") {
+      const pendant2 = this.pendant();
+      pendant2.position.set(-2.1, 0.2, -0.4);
+      this.room.add(pendant2);
+    }
   }
 
   makeBed() {
@@ -1624,7 +1823,11 @@ export class FamilieWorld {
       nextMats.forEach((m) => {
         if (!m) return;
         if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
-        if (m.roughness != null) m.roughness = Math.min(0.78, Math.max(0.42, m.roughness * 0.92));
+        if (m.roughness != null) m.roughness = Math.min(0.72, Math.max(0.38, m.roughness * 0.88));
+        if (/Skin_original|m002_body|m002_head/i.test((o.name || "") + " " + (m.name || ""))) {
+          m.roughness = 0.48;
+          if (m.metalness != null) m.metalness = 0.02;
+        }
         const label = (o.name || "") + " " + (m.name || "");
         if (/Hair|opacity/i.test(label)) {
           m.transparent = true;
@@ -1656,6 +1859,111 @@ export class FamilieWorld {
     });
     if (look === "tjome") this.addWatch(root);
     if (look === "norge") this.dressNorge(root);
+  }
+
+  dressStylish(person, spec) {
+    if (!person || !person.root) return;
+    const key = JSON.stringify(spec || {});
+    if (person.styleKey === key && person.root.getObjectByName("style-outfit")) return;
+    const old = person.root.getObjectByName("style-outfit");
+    if (old) person.root.remove(old);
+    person.styleKey = key;
+    const s = spec || {};
+    const g = new THREE.Group();
+    g.name = "style-outfit";
+    const cloth = new THREE.Color(s.outfitColor || s.tint || 0x3d6b8a).getHex();
+    const shoe = s.shoe || 0x2c2420;
+    if (s.dress) {
+      const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.36, 16), mat(cloth, { roughness: 0.5 }));
+      bodice.position.y = 1.16;
+      g.add(bodice);
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.7, 20, 1, true), mat(cloth, { roughness: 0.52, side: THREE.DoubleSide }));
+      skirt.position.y = 0.74;
+      g.add(skirt);
+    } else if (s.jacket) {
+      const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.5, 14), mat(cloth, { roughness: 0.55 }));
+      jacket.position.y = 1.14;
+      g.add(jacket);
+      const lapel = box(0.16, 0.22, 0.03, 0xf7f1e4);
+      lapel.position.set(0, 1.2, 0.16);
+      g.add(lapel);
+    } else {
+      const sweater = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.44, 14), mat(cloth, { roughness: 0.72 }));
+      sweater.position.y = 1.14;
+      g.add(sweater);
+    }
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 8, 16), mat(s.collar || 0xf7f1e4, { roughness: 0.45 }));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.36;
+    g.add(collar);
+    [[-0.08, 0.04], [0.08, 0.04]].forEach((p) => {
+      const shoeMesh = box(0.09, 0.05, 0.16, shoe);
+      shoeMesh.position.set(p[0], 0.04, p[1]);
+      g.add(shoeMesh);
+    });
+    if (s.glasses) {
+      const frame = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 8, 14), mat(0x1c1c1c, { metalness: 0.4, roughness: 0.3 }));
+      frame.position.set(-0.04, 1.58, 0.1);
+      g.add(frame);
+      const frame2 = frame.clone();
+      frame2.position.x = 0.04;
+      g.add(frame2);
+    }
+    if (s.hat) {
+      const brim = cyl(0.16, 0.16, 0.02, 0x1c1c1c, 16);
+      brim.position.y = 1.72;
+      g.add(brim);
+      const crown = cyl(0.1, 0.11, 0.1, 0x1c1c1c, 14);
+      crown.position.y = 1.78;
+      g.add(crown);
+    }
+    if (s.hairColor) {
+      person.root.traverse((o) => {
+        if (o.isMesh && /Hair/i.test(o.name || "") && o.material && o.material.color) o.material.color.set(s.hairColor);
+      });
+    }
+    if (s.skin) {
+      person.root.traverse((o) => {
+        if (o.isMesh && /Skin_original|m002_body|m002_head/i.test(o.name || "") && o.material && o.material.color) {
+          o.material.color.set(s.skin);
+        }
+      });
+    }
+    person.root.add(g);
+    this.placeStylish(person);
+  }
+
+  placeStylish(person) {
+    const outfit = person && person.root && person.root.getObjectByName("style-outfit");
+    if (!outfit) return;
+    person.root.updateMatrixWorld(true);
+    const hips = findBone(person.root, "mixamorig:Hips");
+    if (!hips) return;
+    const hw = new THREE.Vector3();
+    hips.getWorldPosition(hw);
+    person.root.worldToLocal(hw);
+    outfit.position.set(hw.x, 0, hw.z);
+  }
+
+  attachGuitar(person) {
+    if (!person || person.root.getObjectByName("designer-guitar")) return;
+    const guitar = new THREE.Group();
+    guitar.name = "designer-guitar";
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat(0xc4783a, { roughness: 0.45 }));
+    body.scale.set(1, 1.25, 0.35);
+    guitar.add(body);
+    const neck = box(0.05, 0.42, 0.04, 0x6b4226);
+    neck.position.y = 0.32;
+    guitar.add(neck);
+    guitar.position.set(0.16, 1.02, 0.22);
+    guitar.rotation.z = -0.55;
+    person.root.add(guitar);
+  }
+
+  tickGuitar(person, t) {
+    if (!person) return;
+    const guitar = person.root.getObjectByName("designer-guitar");
+    if (guitar) guitar.rotation.x = Math.sin(t * 8) * 0.08;
   }
 
   dressNorge(root) {
@@ -1758,6 +2066,8 @@ export class FamilieWorld {
     pad.userData.pick = root.userData.pick;
     root.add(pad);
     this.placePerson(opts.id, opts.x, opts.y, opts.zone, 0);
+    if (opts.style) this.dressStylish(person, opts.style);
+    if (opts.guitar) this.attachGuitar(person);
     return person;
   }
 
@@ -1799,7 +2109,7 @@ export class FamilieWorld {
     this.hood.visible = !indoor;
     this.room.visible = indoor;
     this.scene.fog = indoor ? null : new THREE.Fog(0xe7dcc8, 26, 64);
-    this.scene.background = indoor ? new THREE.Color(0xf3efe6) : this.sky;
+    this.scene.background = indoor ? new THREE.Color(kind === "cinema" ? 0x161018 : 0xf3efe6) : this.sky;
     if (indoor) this.buildInterior(kind, items, zone);
     else this.ground = this.hood.children[0];
     this.snapCam = true;
@@ -1920,6 +2230,14 @@ export class FamilieWorld {
     };
   }
 
+  startCinematic(x, y, zone, ms) {
+    this.cineX = x;
+    this.cineY = y;
+    this.cineZone = zone;
+    this.cineUntil = performance.now() + (ms || 4200);
+    this.userCam = false;
+  }
+
   follow(x, y, zone) {
     const indoor = zone && zone !== "hood";
     const px = indoor ? (x - 320) * 0.016 : mapX(x);
@@ -1928,7 +2246,18 @@ export class FamilieWorld {
     const tz = indoor ? THREE.MathUtils.clamp(pz * 0.55 - 0.15, -2.4, 2.6) : pz;
     const dist = indoor ? (zone === "bank" ? 12.4 : 15.2) : 13.2;
     const height = indoor ? (zone === "bank" ? 10.2 : 12.4) : 10.8;
-    const holdCam = this.userCam || (this.userCamUntil && this.userCamUntil > performance.now());
+    const cine = this.cineUntil && this.cineUntil > performance.now();
+    const holdCam = !cine && (this.userCam || (this.userCamUntil && this.userCamUntil > performance.now()));
+    if (cine) {
+      const cinematicIndoor = this.cineZone && this.cineZone !== "hood";
+      const cx = cinematicIndoor ? (this.cineX - 320) * 0.016 : mapX(this.cineX);
+      const cz = cinematicIndoor ? (this.cineY - 360) * 0.016 : mapZ(this.cineY);
+      this.controls.target.lerp(new THREE.Vector3(cx, 1.25, cz), 0.12);
+      const close = new THREE.Vector3(cx + 1.15, 1.7, cz + 1.85);
+      this.camera.position.lerp(close, 0.1);
+      this.controls.update();
+      return;
+    }
     const nextTarget = new THREE.Vector3(tx, indoor ? 1.05 : 0.92, tz);
     if (!holdCam && this.controls.target.distanceTo(nextTarget) > 2.4) this.snapCam = true;
     if (!holdCam) this.controls.target.lerp(nextTarget, this.snapCam ? 1 : 0.16);
@@ -1986,11 +2315,17 @@ export class FamilieWorld {
       this.setBelly(person, p.preg || 0);
       this.setWedding(person, p.wedding || null);
       this.placeHeldRing(person, !!p.wedding);
+      if (p.style) this.dressStylish(person, p.style);
+      else this.placeStylish(person);
+      if (p.guitar) {
+        this.attachGuitar(person);
+        this.tickGuitar(person, performance.now() / 1000);
+      }
       this.placeNorgeKit(person);
       if (p.pose === "lie" && !moving) {
         person.root.position.y = 0.48;
         person.root.rotation.x = -Math.PI / 2;
-      } else if (p.pose === "sit" && !moving) person.root.position.y = 0;
+      } else if (p.pose === "sit" && !moving) person.root.position.y = this.playerZone === "kino" ? 0.18 : 0;
       else if (p.pose === "dance" && !moving) person.root.position.y = Math.abs(Math.sin(performance.now() / 140)) * 0.08;
       else person.root.position.y = 0;
     });
@@ -1999,27 +2334,52 @@ export class FamilieWorld {
     });
   }
 
+  dogEye(x, y, z) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), mat(0x1a1410, { roughness: 0.25 }));
+    eye.position.set(x, y, z);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), mat(0xffffff, { roughness: 0.15 }));
+    shine.position.set(0.01, 0.01, 0.016);
+    eye.add(shine);
+    return eye;
+  }
+
   makeDog() {
     const g = new THREE.Group();
     const fur = 0xc48a4a;
-    const body = box(0.55, 0.28, 0.28, fur);
-    body.position.y = 0.28;
+    const dark = 0x8a5a32;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat(fur, { roughness: 0.62 }));
+    body.scale.set(1.45, 0.95, 0.9);
+    body.position.set(0, 0.3, 0);
     g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(fur));
-    head.position.set(0.32, 0.38, 0);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), mat(0xe8c9a0, { roughness: 0.6 }));
+    chest.position.set(0.16, 0.28, 0);
+    g.add(chest);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), mat(fur, { roughness: 0.58 }));
+    head.position.set(0.3, 0.42, 0);
     g.add(head);
-    const earL = box(0.06, 0.14, 0.05, 0x8a5a32);
-    earL.position.set(0.28, 0.52, 0.08);
-    g.add(earL);
-    const earR = earL.clone();
-    earR.position.z = -0.08;
-    g.add(earR);
-    const tail = box(0.22, 0.05, 0.05, fur);
-    tail.position.set(-0.34, 0.36, 0);
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(0xe8c9a0, { roughness: 0.55 }));
+    muzzle.scale.set(1.15, 0.8, 0.9);
+    muzzle.position.set(0.42, 0.36, 0);
+    g.add(muzzle);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), mat(0x2a211c, { roughness: 0.35 }));
+    nose.position.set(0.49, 0.37, 0);
+    g.add(nose);
+    g.add(this.dogEye(0.38, 0.46, 0.07));
+    g.add(this.dogEye(0.38, 0.46, -0.07));
+    [[-0.08, 0.55, 0.1, 0.5], [0.08, 0.55, -0.1, -0.5]].forEach((p) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(dark, { roughness: 0.7 }));
+      ear.scale.set(0.55, 1.15, 0.45);
+      ear.position.set(0.26 + p[0], p[1], p[2]);
+      ear.rotation.z = p[3];
+      g.add(ear);
+    });
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(fur, { roughness: 0.6 }));
+    tail.scale.set(2.4, 0.7, 0.7);
+    tail.position.set(-0.34, 0.4, 0);
     g.add(tail);
-    [[-0.16, 0.1], [0.16, 0.1], [-0.16, -0.1], [0.16, -0.1]].forEach((p) => {
-      const leg = box(0.07, 0.2, 0.07, 0x8a5a32);
-      leg.position.set(p[0], 0.1, p[1]);
+    [[-0.12, 0.08], [0.14, 0.08], [-0.12, -0.08], [0.14, -0.08]].forEach((p) => {
+      const leg = cyl(0.038, 0.032, 0.22, dark, 10);
+      leg.position.set(p[0], 0.11, p[1]);
       g.add(leg);
     });
     g.userData.tail = tail;
@@ -2086,7 +2446,9 @@ export class FamilieWorld {
   makeStroller(baby) {
     const g = new THREE.Group();
     const frame = 0x3f4a52;
-    const cloth = baby.gender === "girl" ? 0xf4c6d4 : 0xc9dced;
+    const look = baby.look || {};
+    const cloth = look.outfitColor ? new THREE.Color(look.outfitColor).getHex() : (baby.gender === "girl" ? 0xf4c6d4 : 0xc9dced);
+    const skin = look.skin ? new THREE.Color(look.skin).getHex() : 0xf3d2b3;
     const chassis = box(0.95, 0.07, 0.52, frame);
     chassis.position.y = 0.34;
     g.add(chassis);
@@ -2110,9 +2472,19 @@ export class FamilieWorld {
     body.scale.set(1.25, 0.72, 0.85);
     body.position.set(0.14, 0.72, 0);
     g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), mat(0xf3d2b3));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), mat(skin));
     head.position.set(0.28, 0.82, 0);
     g.add(head);
+    if (look.hairColor) {
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat(new THREE.Color(look.hairColor).getHex()));
+      hair.position.set(0.26, 0.9, 0);
+      g.add(hair);
+    }
+    if (look.glasses) {
+      const glass = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 6, 10), mat(0x1c1c1c));
+      glass.position.set(0.36, 0.84, 0.03);
+      g.add(glass);
+    }
     const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), mat(0xe7a090));
     cheek.position.set(0.34, 0.8, 0.05);
     g.add(cheek);
@@ -2137,13 +2509,15 @@ export class FamilieWorld {
       }
       return;
     }
-    if (!this.nursery || this.nursery.userData.babyId !== baby.id) {
+    const lookKey = baby.id + ":" + JSON.stringify(baby.look || {});
+    if (!this.nursery || this.nursery.userData.lookKey !== lookKey) {
       if (this.nursery) {
         this.scene.remove(this.nursery);
         this.pickables = this.pickables.filter((mesh) => mesh !== this.nursery);
       }
       const g = this.makeStroller(baby);
       g.userData.babyId = baby.id;
+      g.userData.lookKey = lookKey;
       g.userData.pick = { type: "baby", id: baby.id };
       g.traverse((o) => { o.userData.pick = g.userData.pick; });
       this.scene.add(g);
@@ -2169,8 +2543,9 @@ export class FamilieWorld {
       return;
     }
     const g = new THREE.Group();
-    const skin = 0xf3d2b3;
-    const cloth = baby.gender === "girl" ? 0xe27aa3 : 0x3a5f9a;
+    const look = baby.look || {};
+    const cloth = look.outfitColor ? new THREE.Color(look.outfitColor).getHex() : (baby.gender === "girl" ? 0xe27aa3 : 0x3a5f9a);
+    const skin = look.skin ? new THREE.Color(look.skin).getHex() : 0xf3d2b3;
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat(cloth));
     body.scale.set(0.9, 1.15, 0.75);
     body.position.y = 0.38;
@@ -2178,6 +2553,16 @@ export class FamilieWorld {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat(skin));
     head.position.y = 0.64;
     g.add(head);
+    if (look.hairColor) {
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), mat(new THREE.Color(look.hairColor).getHex()));
+      hair.position.y = 0.74;
+      g.add(hair);
+    }
+    if (look.glasses) {
+      const glass = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.006, 6, 10), mat(0x1c1c1c));
+      glass.position.set(0.04, 0.66, 0.1);
+      g.add(glass);
+    }
     [[-0.07, 0.16], [0.07, 0.16]].forEach((p) => {
       const leg = cyl(0.035, 0.03, 0.22, cloth, 8);
       leg.position.set(p[0], p[1], 0);
@@ -2949,25 +3334,74 @@ export class FamilieWorld {
   buildVenueInterior(kind, houseId) {
     const house = houseId || kind;
     if (kind === "library") {
-      for (let i = 0; i < 4; i++) {
-        const shelf = box(1.6, 2.1, 0.38, 0xc4a574);
-        shelf.position.set(-3.6 + i * 2.1, 1.05, -4.6);
+      for (let i = 0; i < 5; i++) {
+        const shelf = box(1.42, 3.05, 0.38, 0x6e4324);
+        shelf.position.set(-4.15 + i * 1.72, 1.52, -4.82);
         this.markPick(shelf, { type: "books", house: house });
         this.room.add(shelf);
-        for (let row = 0; row < 4; row++) {
-          const books = box(1.4, 0.28, 0.22, row % 2 ? 0x8a5a32 : 0x3a5f9a);
-          books.position.set(-3.6 + i * 2.1, 0.45 + row * 0.42, -4.42);
+        const crown = box(1.5, 0.1, 0.44, 0x8a5a32);
+        crown.position.set(-4.15 + i * 1.72, 3.08, -4.82);
+        this.room.add(crown);
+        for (let row = 0; row < 7; row++) {
+          const books = box(1.22, 0.28, 0.22, [0x8a3b2a, 0x3a5f9a, 0x1f6b4a, 0xc4a574, 0x6b4a8b, 0xc45c26, 0x2f4f6f][row]);
+          books.position.set(-4.15 + i * 1.72, 0.34 + row * 0.4, -4.6);
           this.room.add(books);
         }
       }
-      const lounge = this.makeSofa(0xd7c4ae);
-      lounge.position.set(-1.6, 0, 1.2);
+      const desk = box(2.4, 0.92, 0.86, 0x8a5a32);
+      desk.position.set(0, 0.46, -1.55);
+      this.markPick(desk, { type: "librarian", house: house });
+      this.room.add(desk);
+      const deskTop = box(2.55, 0.08, 0.96, 0xc4a574);
+      deskTop.position.set(0, 0.96, -1.55);
+      this.room.add(deskTop);
+      const deskLamp = new THREE.Group();
+      const deskStem = cyl(0.03, 0.04, 0.42, 0x6e4324, 8);
+      deskStem.position.y = 0.21;
+      deskLamp.add(deskStem);
+      const deskShade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.16, 12, 1, true), mat(0xf0d36a, { emissive: 0xffc978, emissiveIntensity: 0.55, side: THREE.DoubleSide }));
+      deskShade.position.y = 0.46;
+      deskLamp.add(deskShade);
+      deskLamp.position.set(0.7, 1.0, -1.55);
+      this.room.add(deskLamp);
+      [[-2.5, 1.55], [2.45, 1.65]].forEach((p) => {
+        const table = box(1.45, 0.08, 0.9, 0xd8b27a);
+        table.position.set(p[0], 0.74, p[1]);
+        this.markPick(table, { type: "study", house: house });
+        this.room.add(table);
+        [-0.42, 0.42].forEach((dx) => {
+          const leg = cyl(0.04, 0.05, 0.7, 0x6e4324, 8);
+          leg.position.set(p[0] + dx, 0.35, p[1]);
+          this.room.add(leg);
+        });
+        [-0.55, 0.55].forEach((dz) => {
+          const chair = box(0.38, 0.08, 0.38, 0x8a5a32);
+          chair.position.set(p[0], 0.42, p[1] + dz);
+          this.room.add(chair);
+          const back = box(0.38, 0.42, 0.06, 0x6e4324);
+          back.position.set(p[0], 0.66, p[1] + dz + (dz > 0 ? 0.16 : -0.16));
+          this.room.add(back);
+        });
+        const lamp = new THREE.Group();
+        const stem = cyl(0.025, 0.035, 0.38, 0xc4a574, 8);
+        stem.position.y = 0.19;
+        lamp.add(stem);
+        const shade = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.14, 12, 1, true), mat(0xffe2a8, { emissive: 0xffc978, emissiveIntensity: 0.7, side: THREE.DoubleSide }));
+        shade.position.y = 0.42;
+        lamp.add(shade);
+        const glow = new THREE.PointLight(0xffc978, 0.55, 3.2);
+        glow.position.y = 0.38;
+        lamp.add(glow);
+        lamp.position.set(p[0], 0.78, p[1]);
+        this.room.add(lamp);
+      });
+      const lounge = this.makeSofa(0xc4a574);
+      lounge.position.set(-1.8, 0, 2.7);
       this.markPick(lounge, { type: "books", house: house });
       this.room.add(lounge);
-      const desk = box(1.4, 0.72, 0.7, 0xe7d3b0);
-      desk.position.set(2.2, 0.36, 0.4);
-      this.markPick(desk, { type: "study", house: house });
-      this.room.add(desk);
+      const plant = this.makePlant();
+      plant.position.set(3.8, 0, 2.6);
+      this.room.add(plant);
     } else if (kind === "bar") {
       const counter = box(3.6, 1.05, 0.7, 0x3d2a22);
       counter.position.set(0, 0.52, -2.4);
@@ -3004,25 +3438,84 @@ export class FamilieWorld {
       this.markPick(bust, { type: "art", house: house });
       this.room.add(bust);
     } else if (kind === "cinema") {
-      const screen = box(4.6, 2.2, 0.08, 0x111318);
-      screen.position.set(0, 1.7, -5.5);
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 288;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#10141c";
+      ctx.fillRect(0, 0, 512, 288);
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("SimLiv Kino", 140, 150);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const frame = box(5.55, 2.95, 0.12, 0x1a1216);
+      frame.position.set(-0.55, 1.9, -5.62);
+      this.room.add(frame);
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.2, 2.6),
+        new THREE.MeshStandardMaterial({ map: tex, emissive: 0x88aacc, emissiveIntensity: 0.45, roughness: 0.28 })
+      );
+      screen.position.set(-0.55, 1.9, -5.52);
       this.markPick(screen, { type: "film", house: house });
       this.room.add(screen);
-      const glow = box(4.2, 1.9, 0.03, 0x8ecae6);
-      glow.position.set(0, 1.7, -5.44);
-      this.room.add(glow);
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 4; col++) {
-          const seat = box(0.55, 0.42, 0.55, 0x7a1f3d);
-          seat.position.set(-1.5 + col * 1.0, 0.28, -1.6 + row * 1.15);
+      this.cinemaScreen = { mesh: screen, canvas: canvas, ctx: ctx, tex: tex, title: "", t: 0 };
+      for (let row = 0; row < 4; row++) {
+        const riser = box(6.4, 0.12 + row * 0.08, 0.92, 0x3a242c);
+        riser.position.set(0, 0.06 + row * 0.08, -1.85 + row * 0.98);
+        this.room.add(riser);
+        for (let col = 0; col < 5; col++) {
+          const seat = new THREE.Group();
+          const lift = row * 0.16;
+          const cushion = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), mat(0x8d2748, { roughness: 0.62 }));
+          cushion.scale.set(1.05, 0.42, 0.95);
+          cushion.position.y = 0.28 + lift;
+          seat.add(cushion);
+          const back = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), mat(0x7a1f3d, { roughness: 0.58 }));
+          back.scale.set(1.05, 1.05, 0.38);
+          back.position.set(0, 0.58 + lift, 0.2);
+          seat.add(back);
+          [-0.28, 0.28].forEach((ax) => {
+            const arm = box(0.08, 0.16, 0.42, 0x5a1830);
+            arm.position.set(ax, 0.4 + lift, 0.02);
+            seat.add(arm);
+          });
+          seat.position.set(-2.05 + col * 1.02, 0, -1.85 + row * 0.98);
           this.markPick(seat, { type: "film", house: house });
           this.room.add(seat);
         }
       }
-      const popcorn = box(0.7, 1.0, 0.5, 0xc4922a);
-      popcorn.position.set(4.2, 0.5, 2.2);
+      [[-5.55, -2.6], [-5.55, 0.2], [-5.55, 2.4], [-2.4, -5.55], [2.2, -5.55]].forEach((p) => {
+        const onBack = p[1] < -5;
+        const arm = box(onBack ? 0.08 : 0.22, 0.05, onBack ? 0.22 : 0.08, 0xc4a574);
+        arm.position.set(onBack ? p[0] : p[0] + 0.16, 1.78, onBack ? p[1] + 0.16 : p[1]);
+        this.room.add(arm);
+        const shade = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat(0xffe2a8, { emissive: 0xffc978, emissiveIntensity: 1.05 }));
+        shade.position.set(onBack ? p[0] : p[0] + 0.28, 1.64, onBack ? p[1] + 0.28 : p[1]);
+        this.room.add(shade);
+        const light = new THREE.PointLight(0xffc978, 0.55, 4.6);
+        light.position.copy(shade.position);
+        this.room.add(light);
+      });
+      const popcorn = box(1.35, 1.12, 0.72, 0xc62828);
+      popcorn.position.set(4.15, 0.56, 2.45);
       this.markPick(popcorn, { type: "popcorn", house: house });
       this.room.add(popcorn);
+      const stripe = box(1.35, 0.16, 0.74, 0xf7f1e4);
+      stripe.position.set(4.15, 0.92, 2.45);
+      this.room.add(stripe);
+      const glass = box(1.2, 0.42, 0.08, 0xd7e6ef, { transparent: true, opacity: 0.35 });
+      glass.position.set(4.15, 1.28, 2.12);
+      this.room.add(glass);
+      const bucket = cyl(0.13, 0.1, 0.24, 0xf7f1e4, 10);
+      bucket.position.set(3.9, 1.24, 2.45);
+      this.room.add(bucket);
+      const bucket2 = cyl(0.13, 0.1, 0.24, 0xc62828, 10);
+      bucket2.position.set(4.35, 1.24, 2.45);
+      this.room.add(bucket2);
+      const dim = new THREE.PointLight(0xffc978, 0.28, 10);
+      dim.position.set(0, 2.6, 0.4);
+      this.room.add(dim);
     } else if (kind === "cafe") {
       const counter = box(3.2, 1.0, 0.7, 0xc4a574);
       counter.position.set(-0.4, 0.5, -3.2);
@@ -3045,6 +3538,46 @@ export class FamilieWorld {
         this.room.add(stem);
       });
     }
+  }
+
+  showMovie(title) {
+    if (!this.cinemaScreen) return;
+    this.cinemaScreen.title = title || "Film";
+    this.drawMovie(0);
+  }
+
+  drawMovie(t) {
+    const screen = this.cinemaScreen;
+    if (!screen || !screen.ctx) return;
+    const ctx = screen.ctx;
+    const title = screen.title || "SimLiv Kino";
+    const sky = ctx.createLinearGradient(0, 0, 0, 288);
+    sky.addColorStop(0, "#142033");
+    sky.addColorStop(0.55, "#2a4d78");
+    sky.addColorStop(1, "#1a3348");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 512, 288);
+    ctx.fillStyle = "#f0d36a";
+    ctx.beginPath();
+    ctx.arc(408, 62 + Math.sin(t * 0.6) * 4, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3d6b4a";
+    ctx.beginPath();
+    ctx.moveTo(0, 210);
+    ctx.quadraticCurveTo(120, 150 + Math.sin(t) * 10, 250, 200);
+    ctx.quadraticCurveTo(380, 240, 512, 176);
+    ctx.lineTo(512, 288);
+    ctx.lineTo(0, 288);
+    ctx.fill();
+    ctx.fillStyle = "#d7e6ef";
+    ctx.fillRect(36 + (t * 46) % 380, 198, 78, 28);
+    ctx.fillStyle = "rgba(8,12,18,0.55)";
+    ctx.fillRect(0, 0, 512, 58);
+    ctx.fillStyle = "#f7f1e4";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText(title.slice(0, 28), 22, 38);
+    screen.tex.needsUpdate = true;
+    if (screen.mesh.material) screen.mesh.material.emissiveIntensity = title ? 0.85 : 0.45;
   }
 
   faceToward(id, x, y, zone) {
@@ -3070,6 +3603,7 @@ export class FamilieWorld {
     this.tickHearts(0.016);
     this.tickConfetti(0.016);
     this.tickSheep(performance.now() / 1000);
+    if (this.cinemaScreen) this.drawMovie(performance.now() / 1000);
     this.tickBall();
     this.renderer.render(this.scene, this.camera);
   }
