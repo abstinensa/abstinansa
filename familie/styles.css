@@ -483,7 +483,7 @@ button, .slot-card, .swatch {
 }
 .nametag {
   position: absolute;
-  transform: translate(-50%, -140%);
+  transform: translate(-50%, -100%);
   background: rgba(255,255,255,0.94);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -527,18 +527,19 @@ button, .slot-card, .swatch {
 
 .walk-ripple {
   position: absolute;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
   border: 3px solid #3dcc6e;
   border-radius: 50%;
   pointer-events: none;
   z-index: 5;
-  animation: ripple 0.7s ease-out forwards;
+  box-shadow: 0 0 0 6px rgba(61, 204, 110, 0.22), 0 0 16px rgba(61, 204, 110, 0.55);
+  animation: ripple 1.1s ease-out forwards;
 }
 @keyframes ripple {
-  from { transform: scale(0.4); opacity: 0.95; }
-  to { transform: scale(2.1); opacity: 0; }
+  from { transform: scale(0.45); opacity: 1; }
+  to { transform: scale(1.85); opacity: 0.15; }
 }
 
 .hint, .near-pill, .place-pill, .toast {

@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=10";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=11";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -397,12 +397,15 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (player && player.zone === "bank" && x > 188 && x < 452 && y > 236 && y < 338) return true;
     if (player && player.zone !== "hood" && player.zone !== "bank") {
       const blocks = [
-        { x: 183, y: 369, w: 78, h: 36 },
-        { x: 529, y: 191, w: 66, h: 78 },
-        { x: 183, y: 307, w: 46, h: 26 },
-        { x: 36, y: 119, w: 28, h: 28 },
-        { x: 151, y: 116, w: 74, h: 28 },
-        { x: 392, y: 457, w: 52, h: 36 }
+        { x: 173, y: 382, w: 72, h: 38 },
+        { x: 479, y: 182, w: 72, h: 82 },
+        { x: 173, y: 244, w: 42, h: 24 },
+        { x: 26, y: 101, w: 30, h: 30 },
+        { x: 142, y: 98, w: 82, h: 30 },
+        { x: 404, y: 476, w: 58, h: 40 },
+        { x: 592, y: 538, w: 42, h: 42 },
+        { x: 17, y: 201, w: 22, h: 22 },
+        { x: 614, y: 338, w: 22, h: 22 }
       ];
       if (blocks.some((b) => Math.abs(x - b.x) < b.w && Math.abs(y - b.y) < b.h)) return true;
     }
@@ -416,6 +419,18 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function tryMove(nx, ny) {
     if (!blocked(nx, player.y)) player.x = nx;
     if (!blocked(player.x, ny)) player.y = ny;
+  }
+
+  function freeSpot(x, y) {
+    if (!blocked(x, y)) return { x: x, y: y };
+    for (let r = 12; r <= 96; r += 12) {
+      for (let a = 0; a < 12; a++) {
+        const nx = x + Math.cos(a / 12 * Math.PI * 2) * r;
+        const ny = y + Math.sin(a / 12 * Math.PI * 2) * r;
+        if (!blocked(nx, ny)) return { x: nx, y: ny };
+      }
+    }
+    return { x: 320, y: 500 };
   }
 
   function nearestDoor() {
@@ -438,8 +453,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const house = HOUSES[id];
     if (!house || !player) return;
     player.zone = id;
-    player.x = 320;
-    player.y = 500;
+    const spawn = freeSpot(320, 500);
+    player.x = spawn.x;
+    player.y = spawn.y;
     target = null;
     updateHud();
     persist();
@@ -1019,12 +1035,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const x = owner ? owner.x : b.x;
       const y = owner ? owner.y : b.y;
       if (owner && player && owner.zone && owner.zone !== player.zone && b.ownerId !== "arve") return "";
-      const s = worldToScreen(x, y);
-      return '<div class="bubble" style="left:' + s.x + "px;top:" + (s.y - 54) + 'px">' + escapeHtml(b.text) + "</div>";
+      const s = owner && world3d ? world3d.projectPerson(owner.id, x, y, player ? player.zone : "hood") : worldToScreen(x, y);
+      return '<div class="bubble" style="left:' + s.x + "px;top:" + (s.y - 18) + 'px">' + escapeHtml(b.text) + "</div>";
     }).join("");
     if (tags) {
       tags.innerHTML = people.filter((p) => !player || p.zone === player.zone || p.id === "arve").map((p) => {
-        const s = worldToScreen(p.x, p.y);
+        const s = world3d ? world3d.projectPerson(p.id, p.x, p.y, player ? player.zone : "hood") : worldToScreen(p.x, p.y);
         const live = p.live && !p.self && !p.npc && FamilieNet.isConnected() ? '<span class="live-tag">LIVE</span>' : "";
         return '<div class="nametag" style="left:' + s.x + "px;top:" + (s.y - 28) + 'px">' + escapeHtml(p.name || "") + live + "</div>";
       }).join("");
@@ -1143,6 +1159,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         const dist = Math.hypot(vx, vy);
         if (dist < 4) {
           target = null;
+          const ripple = $("walkRipple");
+          if (ripple) ripple.hidden = true;
           finishPendingUse();
         }
         else {
@@ -1376,10 +1394,14 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const btn = e.target.closest("[data-pie]");
       if (btn) runPie(btn.getAttribute("data-pie"), btn.getAttribute("data-house"));
     });
-    canvas.addEventListener("pointerdown", () => { canvas._dragged = false; canvas._px = null; });
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas._dragged = false;
+      canvas._px = { x: e.clientX, y: e.clientY };
+      canvas._pointers = (canvas._pointers || 0) + 1;
+      if (canvas._pointers > 1) canvas._dragged = true;
+    });
     canvas.addEventListener("pointermove", (e) => {
-      if (canvas._px == null) canvas._px = { x: e.clientX, y: e.clientY };
-      if (Math.hypot(e.clientX - canvas._px.x, e.clientY - canvas._px.y) > 8) canvas._dragged = true;
+      if (canvas._px && Math.hypot(e.clientX - canvas._px.x, e.clientY - canvas._px.y) >= 10) canvas._dragged = true;
       if (placing && player && player.zone !== "hood") {
         const rect = canvas.getBoundingClientRect();
         const world = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -1387,11 +1409,16 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         refreshGhost();
       }
     });
+    canvas.addEventListener("pointercancel", () => { canvas._dragged = true; canvas._pointers = 0; });
     $("btnJoin").addEventListener("click", join);
 
     canvas.addEventListener("pointerup", (e) => {
+      canvas._pointers = Math.max(0, (canvas._pointers || 1) - 1);
       if (!player || !world3d) return;
-      if (canvas._dragged) { canvas._dragged = false; return; }
+      if (canvas._dragged || (canvas._px && Math.hypot(e.clientX - canvas._px.x, e.clientY - canvas._px.y) >= 10)) {
+        canvas._dragged = false;
+        return;
+      }
       $("pieMenu").hidden = true;
       unlockAudio();
       sfx("tap");
@@ -1410,10 +1437,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         return;
       }
       if (pick) {
+        if (world3d.highlight) world3d.highlight(pick);
         openPie(pick, e.clientX, e.clientY);
         return;
       }
-      target = world;
+      target = freeSpot(world.x, world.y);
       const ripple = $("walkRipple");
       ripple.hidden = false;
       ripple.style.left = (e.clientX - rect.left) + "px";
@@ -1627,7 +1655,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     let actions = [];
     if (pick.type === "sofa") { title = "Sofa"; actions = [{ id: "sit", label: "Sitt" }, { id: "relax", label: "Slapp av" }, { id: "tv", label: "Se på TV" }]; }
     else if (pick.type === "tv") { title = "TV"; actions = [{ id: "tv", label: "Se på TV" }, { id: "relax", label: "Slapp av" }]; }
-    else if (pick.type === "fridge" || pick.type === "kitchen") { title = "Kjøkken"; actions = [{ id: "cook", label: "Lag mat" }, { id: "snack", label: "Ta en snack" }]; }
+    else if (pick.type === "fridge" || pick.type === "kitchen") { title = "Kjøkken"; actions = [{ id: "cook", label: "Lag mat" }, { id: "snack", label: "Ta en snack" }, { id: "wash", label: "Vask deg" }]; }
     else if (pick.type === "dining") { title = "Spisebord"; actions = [{ id: "eat", label: "Spis middag" }, { id: "snack", label: "Ta en snack" }]; }
     else if (pick.type === "bed") { title = "Seng"; actions = [{ id: "sleep", label: "Sov" }, { id: "nap", label: "Ta en lur" }]; }
     else if (pick.type === "shower") { title = "Bad"; actions = [{ id: "shower", label: "Ta en dusj" }, { id: "fresh", label: "Frisk opp" }]; }
@@ -1777,6 +1805,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (id === "sleep") doNeed("sleep");
     if (id === "nap") doNeed("nap");
     if (id === "shower") doNeed("shower");
+    if (id === "wash") { walkThen("kitchen"); doNeed("fresh"); }
     if (id === "fresh") doNeed("fresh");
     if (id === "dance") doNeed("dance");
     if (id === "wish") doNeed("wish");
@@ -1802,11 +1831,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function walkThen(kind) {
     if (!player || player.zone === "hood") return;
     const spots = {
-      sofa: { x: 183, y: 430 },
-      bed: { x: 529, y: 290 },
-      kitchen: { x: 151, y: 160 },
-      dining: { x: 392, y: 510 },
-      fridge: { x: 80, y: 165 }
+      sofa: { x: 173, y: 430 },
+      bed: { x: 479, y: 270 },
+      kitchen: { x: 142, y: 160 },
+      dining: { x: 404, y: 530 },
+      fridge: { x: 80, y: 165 },
+      shower: { x: 560, y: 500 }
     };
     const spot = spots[kind];
     if (!spot) return;
@@ -1821,7 +1851,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "sofa") sitOnSofa();
     if (kind === "bed") lieOnBed();
     if (kind === "dining") {
-      player.x = 392;
+      player.x = 404;
       player.y = 500;
       player.pose = "sit";
       player.face = Math.PI;
@@ -1835,8 +1865,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function sitOnSofa() {
     if (!player || player.zone === "hood") return;
-    player.x = 183;
-    player.y = 378;
+    player.x = 173;
+    player.y = 382;
     player.pose = "sit";
     player.face = Math.PI;
     target = null;
@@ -1844,10 +1874,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function lieOnBed() {
     if (!player || player.zone === "hood") return;
-    player.x = 529;
-    player.y = 198;
+    player.x = 479;
+    player.y = 228;
     player.pose = "lie";
-    player.face = Math.PI;
+    player.face = 0;
     target = null;
   }
 
@@ -2046,8 +2076,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const slot = SLOTS.find((s) => s.id === slotId) || SLOTS[0];
     if (zone && zone === slot.house && slot.id !== "gjest") {
       if (slot.id === "johanne") return { zone: zone, x: 390, y: 430 };
-      if (slot.id === "sondre") return { zone: zone, x: 250, y: 410 };
-      return { zone: zone, x: 300, y: 430 };
+      if (slot.id === "sondre") return { zone: zone, x: 250, y: 430 };
+      return { zone: zone, x: 300, y: 450 };
     }
     const spawn = spawnFor(slotId);
     return { zone: "hood", x: spawn.x, y: spawn.y };
@@ -2783,6 +2813,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     doRomance: doRomance,
     doPet: doPet,
     sitOnSofa: sitOnSofa,
+    lieOnBed: lieOnBed,
     startTalk: startTalk,
     sayTalk: sayTalk,
     getTalk: function () { return talk; },
