@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script type="importmap">
   {
     "imports": {
@@ -62,18 +62,20 @@
       <div class="top-main">
         <div class="who">
           <span class="plumbob-mini" aria-hidden="true"></span>
-          <div>
-            <strong id="playerName">Stine</strong>
-            <span id="zoneLabel">Nabolaget</span>
-          </div>
+          <strong id="playerName">Stine</strong>
+          <span id="zoneLabel" hidden>Nabolaget</span>
         </div>
-        <div class="live-pill" id="livePill" aria-live="polite">
+        <div class="live-pill" id="livePill" aria-live="polite" title="Tilkobling">
           <i class="live-dot" id="liveDot"></i>
           <span id="liveText">Kobler til …</span>
         </div>
         <strong class="money" id="moneyLabel">400 SK</strong>
         <button type="button" class="icon-btn" id="btnSound" aria-label="Lyd">🔊</button>
         <button type="button" class="icon-btn" id="btnMenu" aria-label="Meny">☰</button>
+      </div>
+      <div class="preg-bar" id="pregBar" hidden>
+        <button type="button" class="preg-pill" id="pregPill">🤰 1. trimester · 0:35</button>
+        <button type="button" class="hud-btn" id="btnBirth" hidden>Fød no</button>
       </div>
       <div class="online-row" id="onlineRow" aria-label="Spillere pålogga"></div>
     </header>
@@ -207,10 +209,28 @@
     <div id="familyList" class="family-list"></div>
   </aside>
 
+  <aside class="sheet baby-sheet" id="babyCareSheet" hidden>
+    <div class="sheet-head">
+      <h2 id="babyCareName">Baby</h2>
+      <button type="button" class="sheet-close" data-close="babyCareSheet" aria-label="Lukk baby">×</button>
+    </div>
+    <div class="baby-actions">
+      <button type="button" class="hud-btn" data-baby="feed">Mat baby</button>
+      <button type="button" class="hud-btn" data-baby="diaper">Skift bleie</button>
+      <button type="button" class="hud-btn" data-baby="cuddle">Kos / Vugg</button>
+      <button type="button" class="hud-btn" data-baby="grow">La babyen vekse opp (Småbarn)</button>
+    </div>
+  </aside>
+
   <aside class="sheet" id="babySheet" hidden>
     <div class="sheet-head">
-      <h2>Hva skal babyen hete?</h2>
+      <h2>Navngi babyen</h2>
       <button type="button" class="sheet-close" data-close="babySheet" aria-label="Lukk">×</button>
+    </div>
+    <div class="gender-picks" id="babyGender" role="group" aria-label="Velg kjønn">
+      <button type="button" data-gender="boy">Gutt</button>
+      <button type="button" data-gender="girl">Jente</button>
+      <button type="button" data-gender="surprise" class="is-on">Overraskelse</button>
     </div>
     <form class="chat-form" id="babyForm">
       <input id="babyName" type="text" maxlength="16" placeholder="Navn" autocomplete="off">
@@ -231,7 +251,7 @@
 
   <script src="../weight/supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/net.js?v=8"></script>
-  <script type="module" src="app.js?v=8"></script>
+  <script src="js/net.js?v=9"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>
