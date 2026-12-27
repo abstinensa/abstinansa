@@ -88,8 +88,9 @@ function woodTex() {
 export function modelFor(slot, style) {
   if (slot === "arve") return "jonas";
   if (slot === "sondre") return "jonas";
+  if (slot === "nusa") return "henrik";
   if (slot === "johanne") return "maja";
-  if (slot === "einar") return "henrik";
+  if (slot === "gerd" || slot === "einar") return "nora";
   if (slot === "karoline") return style === "bun" ? "ingrid" : "nora";
   if (slot === "stine") return style === "long" ? "maja" : "ingrid";
   if (style === "long") return "maja";
@@ -99,13 +100,15 @@ export function modelFor(slot, style) {
 }
 
 export function lookFor(slot) {
-  return slot === "einar" ? "tjome" : "";
+  if (slot === "nusa") return "norge";
+  return "";
 }
 
 export function scaleFor(slot) {
   if (slot === "karoline") return { x: 0.86, y: 0.78, z: 0.86 };
-  if (slot === "einar") return { x: 1.08, y: 1.06, z: 1.05 };
+  if (slot === "gerd" || slot === "einar") return { x: 0.97, y: 1.0, z: 0.97 };
   if (slot === "sondre") return { x: 1.03, y: 1.05, z: 1.02 };
+  if (slot === "nusa") return { x: 1.04, y: 1.05, z: 1.02 };
   if (slot === "johanne") return { x: 0.98, y: 1.0, z: 0.98 };
   return { x: 1, y: 1, z: 1 };
 }
@@ -129,7 +132,8 @@ export class FamilieWorld {
     this.controls.target.set(0, 0.8, 0);
     this.controls.minDistance = 6;
     this.controls.maxDistance = 28;
-    this.controls.maxPolarAngle = Math.PI * 0.46;
+    this.controls.minPolarAngle = THREE.MathUtils.degToRad(25);
+    this.controls.maxPolarAngle = THREE.MathUtils.degToRad(65);
     this.controls.enablePan = true;
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     this.controls.addEventListener("start", () => { this.userCam = true; });
@@ -159,13 +163,17 @@ export class FamilieWorld {
   }
 
   addLights() {
-    this.scene.add(new THREE.HemisphereLight(0xfff4e4, 0x7d8f72, 1.05));
-    const fill = new THREE.DirectionalLight(0xd7e7f2, 0.35);
+    this.scene.add(new THREE.HemisphereLight(0xfff6ea, 0x8aa888, 1.18));
+    const fill = new THREE.DirectionalLight(0xe7f1f8, 0.42);
     fill.position.set(-8, 10, -6);
     this.scene.add(fill);
-    const sun = new THREE.DirectionalLight(0xffe2b8, 1.7);
+    const sun = new THREE.DirectionalLight(0xffe6c4, 1.85);
     sun.position.set(10, 18, 8);
     sun.castShadow = true;
+    sun.shadow.radius = 3;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
     const shadow = (window.innerWidth || 800) <= 768 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadow, shadow);
     sun.shadow.camera.left = -22;
@@ -222,14 +230,36 @@ export class FamilieWorld {
     this.addFlowers(-2.2, -4.6, 0xffffff, "garden");
 
     this.hood.add(this.makeVilla(mapX(155), mapZ(185), "stine", 0x3f4a46, 0x3d7a5a));
-    this.hood.add(this.makeVilla(mapX(500), mapZ(132), "einar", 0x2f4d6e, 0x3a5f9a));
+    this.hood.add(this.makeVilla(mapX(500), mapZ(132), "gerd", 0x8d5a45, 0xc4785a));
+    this.hood.add(this.makeVenue(mapX(337), mapZ(340), "bibliotek"));
+    this.hood.add(this.makeVenue(mapX(672), mapZ(340), "kafe"));
+    this.hood.add(this.makeVenue(mapX(337), mapZ(453), "bar"));
+    this.hood.add(this.makeVenue(mapX(671), mapZ(462), "museum"));
+    this.hood.add(this.makeVenue(mapX(845), mapZ(718), "kino"));
+    this.addHobbyStations();
+    this.addGreenery();
     this.hood.add(this.makeCastle(mapX(850), mapZ(195)));
     this.hood.add(this.makeWoodHouse(mapX(155), mapZ(595)));
     this.hood.add(this.makeBank(mapX(850), mapZ(605)));
+    this.hood.add(this.makeFootballHouse(mapX(435), mapZ(575)));
+    this.hood.add(this.makePitch(mapX(635), mapZ(620)));
+    this.hood.add(this.makePool(mapX(345), mapZ(700)));
+    this.sheep = [];
+    [[500, 705], [548, 722], [468, 728]].forEach((p, i) => {
+      const sheep = this.makeSheep();
+      sheep.position.set(mapX(p[0]), 0, mapZ(p[1]));
+      sheep.userData.home = { x: p[0], y: p[1] };
+      sheep.userData.phase = i * 1.7;
+      this.markPick(sheep, { type: "sheep", id: "sheep-" + i });
+      this.hood.add(sheep);
+      this.sheep.push(sheep);
+    });
     this.pet = null;
+    this.yardPets = [];
     this.nursery = null;
     this.toddler = null;
     this.hearts = [];
+    this.confetti = [];
   }
 
   markPick(mesh, info) {
@@ -489,6 +519,23 @@ export class FamilieWorld {
     return g;
   }
 
+  makeToilet() {
+    const g = new THREE.Group();
+    const bowl = cyl(0.26, 0.2, 0.36, 0xffffff, 18);
+    bowl.position.y = 0.26;
+    g.add(bowl);
+    const seat = cyl(0.28, 0.28, 0.05, 0xf7fbff, 18);
+    seat.position.y = 0.46;
+    g.add(seat);
+    const tank = box(0.46, 0.48, 0.2, 0xffffff);
+    tank.position.set(0, 0.7, -0.26);
+    g.add(tank);
+    const lid = cyl(0.26, 0.26, 0.035, 0xffffff, 18);
+    lid.position.set(0, 0.5, 0.02);
+    g.add(lid);
+    return g;
+  }
+
   makeShower() {
     const g = new THREE.Group();
     const stall = box(1.05, 1.7, 1.05, 0xd7eef5, { transparent: true, opacity: 0.55 });
@@ -497,9 +544,20 @@ export class FamilieWorld {
     const tray = box(1.1, 0.08, 1.1, 0xf4f7f8);
     tray.position.y = 0.04;
     g.add(tray);
-    const sink = box(0.55, 0.7, 0.38, 0xf7f4ee);
-    sink.position.set(-0.85, 0.35, 0);
-    g.add(sink);
+    return g;
+  }
+
+  makeSink() {
+    const g = new THREE.Group();
+    const cabinet = box(0.62, 0.72, 0.42, 0xf7f4ee);
+    cabinet.position.y = 0.36;
+    g.add(cabinet);
+    const basin = box(0.5, 0.08, 0.32, 0xd5dde2);
+    basin.position.y = 0.76;
+    g.add(basin);
+    const tap = cyl(0.025, 0.025, 0.22, 0xc5ced4, 10);
+    tap.position.set(0, 0.9, -0.1);
+    g.add(tap);
     return g;
   }
 
@@ -516,13 +574,13 @@ export class FamilieWorld {
   }
 
   makeVilla(x, z, house, roofColor, sofaColor) {
-    const einar = house === "einar";
+    const einar = house === "gerd" || house === "einar";
     const g = new THREE.Group();
-    const floor = box(7.4, 0.12, 5.6, einar ? 0xcbb892 : 0xe4d2b0);
+    const floor = box(7.4, 0.12, 5.6, einar ? 0xd8c09a : 0xe4d2b0);
     floor.position.y = 0.06;
     g.add(floor);
-    const plaster = einar ? 0x3a4148 : 0xf6f1e8;
-    const timber = einar ? 0x2c333a : 0xd7b48a;
+    const plaster = einar ? 0xf4ece3 : 0xf6f1e8;
+    const timber = einar ? 0xc4a574 : 0xd7b48a;
     const back = this.cladWall(7.4, 3.15, 0.16, plaster, false);
     back.position.set(0, 0, -2.8);
     g.add(back);
@@ -541,23 +599,23 @@ export class FamilieWorld {
     const win2 = this.nordicWindow(1.6, 2.15);
     win2.position.set(1.7, 1.55, -2.68);
     g.add(win2);
-    const roof = box(8.4, 0.14, 6.6, roofColor || (einar ? 0x242a30 : 0x3a332c));
+    const roof = box(8.4, 0.14, 6.6, roofColor || (einar ? 0x8d5a45 : 0x3a332c));
     roof.position.set(0.35, 3.28, -0.15);
-    roof.rotation.x = einar ? -0.16 : -0.06;
+    roof.rotation.x = einar ? -0.12 : -0.06;
     g.add(roof);
     if (einar) {
-      const ridge = box(8.2, 0.1, 0.18, 0x1b2024);
+      const ridge = box(8.2, 0.1, 0.18, 0x6e4334);
       ridge.position.set(0, 3.55, -0.2);
       g.add(ridge);
     }
-    const deck = this.makeDeck(4.2, 1.8, einar ? 0xb08968 : 0xc4a574);
+    const deck = this.makeDeck(4.2, 1.8, einar ? 0xc4b49a : 0xc4a574);
     deck.position.set(0.2, 0, 3.5);
     g.add(deck);
     this.addHomeSet(g, house || "stine", sofaColor || 0x3d7a5a, 0xf4efe6);
     const lamp = this.pendant();
     lamp.position.set(-0.4, 0, -0.2);
     g.add(lamp);
-    const door = box(1.05, 2.15, 0.1, einar ? 0xc4a574 : 0x8a5a32);
+    const door = box(1.05, 2.15, 0.1, einar ? 0xa56b45 : 0x8a5a32);
     door.position.set(0.15, 1.08, 2.78);
     this.markPick(door, { type: "door", house: house || "stine" });
     g.add(door);
@@ -713,6 +771,281 @@ export class FamilieWorld {
     return g;
   }
 
+  makeFootballHouse(x, z) {
+    const g = new THREE.Group();
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(3.15, 28, 20), mat(0xf7f7f4, { roughness: 0.48 }));
+    ball.position.y = 2.55;
+    ball.castShadow = true;
+    g.add(ball);
+    const patches = [
+      [0, 1, 0], [0.85, 0.45, 0.4], [-0.8, 0.5, 0.35], [0.2, 0.35, -0.9],
+      [-0.35, 0.2, 0.95], [0.95, -0.05, -0.35], [-0.95, 0.05, -0.25], [0.15, -0.55, 0.85]
+    ];
+    patches.forEach((p) => {
+      const patch = new THREE.Mesh(new THREE.CircleGeometry(0.62, 5), mat(0x1a1d22));
+      const dir = new THREE.Vector3(p[0], p[1], p[2]).normalize();
+      patch.position.copy(dir.multiplyScalar(3.16)).add(new THREE.Vector3(0, 2.55, 0));
+      patch.lookAt(patch.position.clone().add(dir));
+      g.add(patch);
+    });
+    const door = box(1.15, 2.05, 0.16, 0x1f4d3a);
+    door.position.set(0, 1.05, 3.05);
+    this.markPick(door, { type: "door", house: "nusa" });
+    g.add(door);
+    const winL = this.nordicWindow(1.15, 0.9);
+    winL.position.set(-1.55, 2.15, 2.55);
+    g.add(winL);
+    const winR = this.nordicWindow(1.15, 0.9);
+    winR.position.set(1.55, 2.15, 2.55);
+    g.add(winR);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  makePitch(x, z) {
+    const g = new THREE.Group();
+    const turf = box(5.4, 0.06, 7.2, 0x3f9a4a);
+    turf.position.y = 0.03;
+    g.add(turf);
+    const lineMat = 0xf4f7f2;
+    const mid = box(5.1, 0.02, 0.06, lineMat);
+    mid.position.y = 0.07;
+    g.add(mid);
+    const circle = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.03, 8, 24), mat(lineMat));
+    circle.rotation.x = Math.PI / 2;
+    circle.position.y = 0.08;
+    g.add(circle);
+    [[-2.45, 0], [2.45, 0]].forEach((p) => {
+      const side = box(0.06, 0.02, 6.9, lineMat);
+      side.position.set(p[0], 0.07, 0);
+      g.add(side);
+    });
+    const goal = new THREE.Group();
+    const postL = cyl(0.05, 0.05, 1.35, 0xf4f7f2, 8);
+    postL.position.set(-0.85, 0.68, 0);
+    goal.add(postL);
+    const postR = postL.clone();
+    postR.position.x = 0.85;
+    goal.add(postR);
+    const bar = cyl(0.045, 0.045, 1.8, 0xf4f7f2, 8);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.y = 1.35;
+    goal.add(bar);
+    const net = box(1.7, 1.2, 0.7, 0xe8eef2, { transparent: true, opacity: 0.35 });
+    net.position.set(0, 0.65, -0.4);
+    goal.add(net);
+    goal.position.set(0, 0, -3.15);
+    g.add(goal);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat(0xf7f7f4));
+    ball.position.set(0.15, 0.24, 1.3);
+    g.add(ball);
+    const spot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 10), mat(0x1a1d22));
+    spot.rotation.x = -Math.PI / 2;
+    spot.position.set(0.2, 0.3, 1.42);
+    g.add(spot);
+    this.football = ball;
+    this.markPick(g, { type: "pitch", id: "pitch" });
+    ball.userData.pick = { type: "ball", id: "ball" };
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  makePool(x, z) {
+    const g = new THREE.Group();
+    const coping = box(3.3, 0.16, 2.3, 0xd9c7a4);
+    coping.position.y = 0.08;
+    g.add(coping);
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(2.9, 0.12, 1.9),
+      new THREE.MeshStandardMaterial({ color: 0x3ec6d8, transparent: true, opacity: 0.82, roughness: 0.12, metalness: 0.15 })
+    );
+    water.position.y = 0.12;
+    g.add(water);
+    const ladder = new THREE.Group();
+    [-0.16, 0.16].forEach((sx) => {
+      const rail = cyl(0.025, 0.025, 0.7, 0xd5dde2, 8);
+      rail.position.set(sx, 0.4, 0);
+      ladder.add(rail);
+    });
+    [0.22, 0.42].forEach((yy) => {
+      const rung = box(0.36, 0.03, 0.03, 0xd5dde2);
+      rung.position.set(0, yy, 0);
+      ladder.add(rung);
+    });
+    ladder.position.set(1.15, 0, 0.85);
+    g.add(ladder);
+    const lounger = box(0.7, 0.12, 1.5, 0xf4efe6);
+    lounger.position.set(-2.05, 0.18, 0.1);
+    g.add(lounger);
+    const back = box(0.7, 0.45, 0.1, 0xe7d7c3);
+    back.position.set(-2.05, 0.4, -0.6);
+    back.rotation.x = -0.4;
+    g.add(back);
+    this.markPick(g, { type: "pool", id: "pool" });
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  makeSheep() {
+    const g = new THREE.Group();
+    const wool = 0xf7f4ee;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), mat(wool, { roughness: 0.95 }));
+    body.scale.set(1.15, 0.95, 1.35);
+    body.position.y = 0.48;
+    g.add(body);
+    [[-0.22, 0.62, 0.1], [0.2, 0.64, -0.08], [0, 0.72, 0.16], [-0.08, 0.58, -0.22]].forEach((p) => {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), mat(wool, { roughness: 0.95 }));
+      puff.position.set(p[0], p[1], p[2]);
+      g.add(puff);
+    });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0x3a332c));
+    head.position.set(0, 0.52, 0.42);
+    g.add(head);
+    const earL = box(0.08, 0.05, 0.12, 0x2c2824);
+    earL.position.set(-0.14, 0.6, 0.4);
+    g.add(earL);
+    const earR = earL.clone();
+    earR.position.x = 0.14;
+    g.add(earR);
+    [[-0.14, 0.16], [0.14, 0.16], [-0.14, -0.16], [0.14, -0.16]].forEach((p) => {
+      const leg = cyl(0.035, 0.03, 0.28, 0x2c2824, 8);
+      leg.position.set(p[0], 0.14, p[1]);
+      g.add(leg);
+    });
+    return g;
+  }
+
+  makePug() {
+    const g = new THREE.Group();
+    const fur = 0xd7b48a;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), mat(fur));
+    body.scale.set(1.05, 0.85, 1.15);
+    body.position.y = 0.32;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), mat(fur));
+    head.position.set(0, 0.46, 0.26);
+    g.add(head);
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), mat(0x3a332c));
+    muzzle.scale.set(1.1, 0.8, 0.7);
+    muzzle.position.set(0, 0.4, 0.4);
+    g.add(muzzle);
+    const earL = box(0.08, 0.14, 0.05, 0x3a332c);
+    earL.position.set(-0.14, 0.58, 0.22);
+    earL.rotation.z = 0.4;
+    g.add(earL);
+    const earR = earL.clone();
+    earR.position.x = 0.14;
+    earR.rotation.z = -0.4;
+    g.add(earR);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 14), mat(0xf2a0b8));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 0.36, 0.16);
+    g.add(collar);
+    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 12), mat(fur));
+    tail.position.set(0, 0.4, -0.28);
+    g.add(tail);
+    [[-0.12, 0.1], [0.12, 0.1], [-0.12, -0.1], [0.12, -0.1]].forEach((p) => {
+      const leg = cyl(0.045, 0.04, 0.18, fur, 8);
+      leg.position.set(p[0], 0.09, p[1]);
+      g.add(leg);
+    });
+    g.userData.tail = tail;
+    return g;
+  }
+
+  makeDachshund() {
+    const g = new THREE.Group();
+    const fur = 0x8a4b2a;
+    const body = box(0.72, 0.18, 0.22, fur);
+    body.position.y = 0.24;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat(fur));
+    head.position.set(0.4, 0.3, 0);
+    g.add(head);
+    const snout = box(0.16, 0.07, 0.08, 0x6b3a22);
+    snout.position.set(0.52, 0.27, 0);
+    g.add(snout);
+    const earL = box(0.05, 0.2, 0.08, 0x6b3a22);
+    earL.position.set(0.36, 0.28, 0.1);
+    g.add(earL);
+    const earR = earL.clone();
+    earR.position.z = -0.1;
+    g.add(earR);
+    const tail = box(0.22, 0.04, 0.04, fur);
+    tail.position.set(-0.42, 0.3, 0);
+    g.add(tail);
+    [[-0.22, 0.08], [0.22, 0.08], [-0.22, -0.08], [0.22, -0.08]].forEach((p) => {
+      const leg = box(0.06, 0.14, 0.06, 0x6b3a22);
+      leg.position.set(p[0], 0.07, p[1]);
+      g.add(leg);
+    });
+    g.userData.tail = tail;
+    return g;
+  }
+
+  spawnYardPet(opts) {
+    this.yardPets = this.yardPets || [];
+    const existing = this.yardPets.find((p) => p.id === opts.id);
+    if (existing) this.scene.remove(existing.root);
+    this.yardPets = this.yardPets.filter((p) => p.id !== opts.id);
+    const root = opts.kind === "pug" ? this.makePug() : this.makeDachshund();
+    root.scale.setScalar(1.45);
+    root.userData.pick = { type: "dog", id: opts.id };
+    root.traverse((o) => { o.userData.pick = root.userData.pick; });
+    this.scene.add(root);
+    const pet = { id: opts.id, root };
+    this.yardPets.push(pet);
+    this.placeYardPet(pet, opts.x, opts.y, opts.zone);
+    return pet;
+  }
+
+  placeYardPet(pet, x, y, zone) {
+    if (!pet) return;
+    const indoor = zone && zone !== "hood";
+    const px = indoor ? (x - 320) * 0.016 : mapX(x);
+    const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    pet.root.position.set(px, 0, pz);
+    pet.root.visible = !this.playerZone || zone === this.playerZone;
+  }
+
+  updateYardPets(list) {
+    (list || []).forEach((pet) => {
+      const live = (this.yardPets || []).find((p) => p.id === pet.id);
+      if (!live) return;
+      const prev = live.root.position.clone();
+      this.placeYardPet(live, pet.x, pet.y, pet.zone);
+      const dx = live.root.position.x - prev.x;
+      const dz = live.root.position.z - prev.z;
+      if (Math.hypot(dx, dz) > 0.004) live.root.rotation.y = Math.atan2(dx, dz);
+      if (live.root.userData.tail) live.root.userData.tail.rotation.y = Math.sin(performance.now() / 90) * 0.6;
+    });
+  }
+
+  tickSheep(t) {
+    (this.sheep || []).forEach((sheep) => {
+      sheep.position.y = Math.abs(Math.sin(t * 1.4 + sheep.userData.phase)) * 0.03;
+      sheep.rotation.y = Math.sin(t * 0.4 + sheep.userData.phase) * 0.4;
+    });
+  }
+
+  kickBall() {
+    if (!this.football) return;
+    this.ballKickUntil = performance.now() + 900;
+    this.ballFrom = this.football.position.clone();
+  }
+
+  tickBall() {
+    if (!this.football || !this.ballKickUntil) return;
+    const left = this.ballKickUntil - performance.now();
+    if (left <= 0) {
+      this.football.position.set(0.15, 0.24, 1.3);
+      this.ballKickUntil = 0;
+      return;
+    }
+    const t = 1 - left / 900;
+    this.football.position.set(0.15 * (1 - t), 0.24 + Math.sin(t * Math.PI) * 0.7, 1.3 - t * 4.2);
+  }
+
   buildInterior(kind, items, houseId) {
     this.pickables = this.pickables.filter((mesh) => {
       let p = mesh;
@@ -723,8 +1056,8 @@ export class FamilieWorld {
       return false;
     });
     while (this.room.children.length) this.room.remove(this.room.children[0]);
-    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : houseId === "einar" ? 0xcbb892 : 0xd7b48a;
-    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : houseId === "einar" ? 0xe8edf1 : 0xf7f3ec;
+    const floorColor = kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : houseId === "gerd" || houseId === "einar" ? 0xd8c09a : 0xd7b48a;
+    const wallColor = kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : houseId === "gerd" || houseId === "einar" ? 0xf6efe6 : 0xf7f3ec;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
       new THREE.MeshStandardMaterial({ map: kind === "bank" ? null : woodTex(), color: floorColor, roughness: 0.62 })
@@ -767,7 +1100,9 @@ export class FamilieWorld {
     const rug = this.makeRug(1.7, kind === "castle" ? 0xf0c2d4 : 0xd8c7a6);
     rug.position.set(-2.15, 0.03, -0.35);
     this.room.add(rug);
-    if (kind === "bank") {
+    if (kind === "library" || kind === "bar" || kind === "museum" || kind === "cinema" || kind === "cafe") {
+      this.buildVenueInterior(kind, houseId);
+    } else if (kind === "bank") {
       const counter = box(3.4, 1.05, 0.8, 0xc4a574);
       counter.position.set(0, 0.52, -1.2);
       this.markPick(counter, { type: "arve", house: "bank" });
@@ -780,7 +1115,7 @@ export class FamilieWorld {
       this.room.add(plant);
     } else {
       const house = houseId || (kind === "castle" ? "karoline" : "home");
-      const sofaColor = kind === "castle" ? 0xe8b7c8 : houseId === "einar" ? 0x4d5966 : 0xe7d7c3;
+      const sofaColor = kind === "castle" ? 0xe8b7c8 : houseId === "gerd" || houseId === "einar" ? 0xc4785a : 0xe7d7c3;
       const sofa = this.makeSofa(sofaColor);
       sofa.position.set(-2.35, 0, 0.35);
       sofa.rotation.y = Math.PI;
@@ -817,6 +1152,19 @@ export class FamilieWorld {
       this.markPick(shower, { type: "shower", house: house });
       this.addHitPad(shower, 0.8, 1.0, 0.8);
       this.room.add(shower);
+      const bathFloor = box(2.8, 0.04, 2.4, 0xe7eef2);
+      bathFloor.position.set(3.7, 0.03, 2.55);
+      this.room.add(bathFloor);
+      const toilet = this.makeToilet();
+      toilet.position.set(3.05, 0, 2.35);
+      this.markPick(toilet, { type: "toilet", house: house });
+      this.addHitPad(toilet, 0.85, 1.05, 0.9);
+      this.room.add(toilet);
+      const sink = this.makeSink();
+      sink.position.set(4.55, 0, 1.55);
+      this.markPick(sink, { type: "sink", house: house });
+      this.addHitPad(sink, 0.7, 0.9, 0.55);
+      this.room.add(sink);
       const stereo = this.makeStereo();
       stereo.position.set(-0.15, 0, 2.85);
       this.markPick(stereo, { type: "stereo", house: house });
@@ -838,6 +1186,21 @@ export class FamilieWorld {
         dogBed.position.set(0.55, 0, 2.55);
         this.room.add(dogBed);
       }
+      this.addHomeHobbies(house);
+      if (houseId === "nusa") {
+        const trophy = cyl(0.12, 0.16, 0.42, 0xe0c36a, 12);
+        trophy.position.set(-4.3, 0.55, -3.4);
+        this.room.add(trophy);
+        const cup = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0xf0d36a, { metalness: 0.45, roughness: 0.3 }));
+        cup.position.set(-4.3, 0.86, -3.4);
+        this.room.add(cup);
+        const frame = box(0.7, 0.9, 0.05, 0xc4a574);
+        frame.position.set(4.6, 1.7, -5.7);
+        this.room.add(frame);
+        const jersey = box(0.48, 0.62, 0.03, 0xba0c2f);
+        jersey.position.set(4.6, 1.7, -5.66);
+        this.room.add(jersey);
+      }
     }
     (items || []).forEach((item) => {
       if (item.kind === "sofa") return;
@@ -858,17 +1221,23 @@ export class FamilieWorld {
       leg.position.set(p[0], 0.11, p[1]);
       g.add(leg);
     });
-    const seat = box(2.15, 0.22, 0.92, fabric);
-    seat.position.y = 0.34;
+    const seat = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12), mat(fabric, { roughness: 0.78 }));
+    seat.scale.set(1.7, 0.28, 0.78);
+    seat.position.y = 0.36;
+    seat.castShadow = true;
     g.add(seat);
-    const cushion = box(0.95, 0.12, 0.78, 0xf3eadc);
-    cushion.position.set(-0.48, 0.48, 0.02);
+    const cushion = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), mat(0xf3eadc, { roughness: 0.8 }));
+    cushion.scale.set(1.15, 0.28, 0.9);
+    cushion.position.set(-0.48, 0.5, 0.02);
+    cushion.castShadow = true;
     g.add(cushion);
     const cushion2 = cushion.clone();
     cushion2.position.x = 0.48;
     g.add(cushion2);
-    const back = box(2.15, 0.52, 0.18, fabric);
-    back.position.set(0, 0.68, -0.4);
+    const back = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), mat(fabric, { roughness: 0.78 }));
+    back.scale.set(1.9, 0.55, 0.28);
+    back.position.set(0, 0.7, -0.38);
+    back.castShadow = true;
     g.add(back);
     const armL = box(0.16, 0.38, 0.92, fabric);
     armL.position.set(-1.12, 0.46, 0);
@@ -905,7 +1274,7 @@ export class FamilieWorld {
       this.room.add(board);
     });
     for (let i = 0; i < 7; i++) {
-      const slat = box(0.04, 2.2, 0.07, houseId === "einar" ? 0xc4a574 : 0xd7b48a);
+      const slat = box(0.04, 2.2, 0.07, houseId === "gerd" || houseId === "einar" ? 0xc4a574 : 0xd7b48a);
       slat.position.set(-5.74, 1.65, -2.4 + i * 0.14);
       this.room.add(slat);
     }
@@ -1172,11 +1541,12 @@ export class FamilieWorld {
       o.receiveShadow = true;
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      const nextMats = mats.map((m) => (look === "tjome" && m ? m.clone() : m));
-      if (look === "tjome") o.material = Array.isArray(o.material) ? nextMats : nextMats[0];
+      const nextMats = mats.map((m) => (m ? m.clone() : m));
+      o.material = Array.isArray(o.material) ? nextMats : nextMats[0];
       nextMats.forEach((m) => {
         if (!m) return;
         if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+        if (m.roughness != null) m.roughness = Math.min(0.78, Math.max(0.42, m.roughness * 0.92));
         const label = (o.name || "") + " " + (m.name || "");
         if (/Hair|opacity/i.test(label)) {
           m.transparent = true;
@@ -1207,6 +1577,64 @@ export class FamilieWorld {
       }
     });
     if (look === "tjome") this.addWatch(root);
+    if (look === "norge") this.dressNorge(root);
+  }
+
+  dressNorge(root) {
+    if (!root || root.getObjectByName("norge-kit")) return;
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (!m || !m.color) return;
+        if (/Outfit_original/i.test(o.name || "")) m.color = new THREE.Color(0xba0c2f);
+        if (/Shoes/i.test(o.name || "")) m.color = new THREE.Color(0x1b2430);
+      });
+    });
+    const kit = new THREE.Group();
+    kit.name = "norge-kit";
+    const jersey = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.42, 14), mat(0xba0c2f, { roughness: 0.55 }));
+    jersey.position.y = 1.12;
+    kit.add(jersey);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 16), mat(0xf4f7fb));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.32;
+    kit.add(collar);
+    const stripe = box(0.05, 0.4, 0.02, 0x00205b);
+    stripe.position.set(0, 1.12, 0.2);
+    kit.add(stripe);
+    const shorts = box(0.34, 0.2, 0.24, 0xf7f7f4);
+    shorts.position.y = 0.86;
+    kit.add(shorts);
+    [[-0.09, 0.42], [0.09, 0.42]].forEach((p) => {
+      const sock = cyl(0.055, 0.05, 0.28, 0xf4f7fb, 10);
+      sock.position.set(p[0], p[1], 0.01);
+      kit.add(sock);
+      const boot = box(0.1, 0.07, 0.18, 0x1b2430);
+      boot.position.set(p[0], 0.05, 0.04);
+      kit.add(boot);
+    });
+    root.add(kit);
+    root.userData.norgeKit = kit;
+  }
+
+  placeNorgeKit(person) {
+    const kit = person && person.root && person.root.userData.norgeKit;
+    if (!kit) return;
+    person.root.updateMatrixWorld(true);
+    const spine = findBone(person.root, "mixamorig:Spine1") || findBone(person.root, "mixamorig:Spine");
+    const hips = findBone(person.root, "mixamorig:Hips");
+    if (!spine) return;
+    const world = new THREE.Vector3();
+    spine.getWorldPosition(world);
+    person.root.worldToLocal(world);
+    kit.position.set(world.x, world.y - 1.12, world.z);
+    if (hips) {
+      const hw = new THREE.Vector3();
+      hips.getWorldPosition(hw);
+      person.root.worldToLocal(hw);
+      kit.position.y = hw.y - 0.86;
+    }
   }
 
   addWatch(root) {
@@ -1309,23 +1737,35 @@ export class FamilieWorld {
     group.add(pad);
   }
 
-  highlight(pick) {
-    if (this.highlightUntil && this.highlightMesh) {
-      this.highlightMesh.traverse((o) => {
-        if (o.isMesh && o.material && o.material.emissive) o.material.emissive.setHex(0x000000);
-      });
-    }
+  clearHighlight() {
+    (this.highlightSaved || []).forEach((entry) => {
+      if (entry.mesh) entry.mesh.material = entry.material;
+    });
+    this.highlightSaved = [];
     this.highlightMesh = null;
-    if (!pick) return;
-    const roots = this.pickables.concat(Array.from(this.people.values()).map((p) => p.root));
-    const found = roots.find((mesh) => mesh.userData && mesh.userData.pick && mesh.userData.pick.type === pick.type && (mesh.userData.pick.id === pick.id || mesh.userData.pick.house === pick.house));
+    this.highlightUntil = 0;
+  }
+
+  highlight(pick) {
+    this.clearHighlight();
+    if (!pick || pick.type === "sim" || pick.type === "arve" || pick.type === "baby" || pick.type === "toddler" || pick.type === "dog" || pick.type === "sheep") return;
+    const found = this.pickables.find((mesh) => mesh.userData && mesh.userData.pick && mesh.userData.pick.type === pick.type && (mesh.userData.pick.id === pick.id || mesh.userData.pick.house === pick.house));
     if (!found) return;
+    let node = found;
+    while (node) {
+      if (node.userData && node.userData.pick && (node.userData.pick.type === "sim" || node.userData.pick.type === "arve" || node.userData.pick.type === "baby" || node.userData.pick.type === "toddler" || node.userData.pick.type === "dog" || node.userData.pick.type === "sheep")) return;
+      node = node.parent;
+    }
+    this.highlightSaved = [];
     found.traverse((o) => {
-      if (o.isMesh && o.material && o.material.emissive) {
-        o.material = o.material.clone();
-        o.material.emissive = new THREE.Color(0x3dcc6e);
-        o.material.emissiveIntensity = 0.28;
+      if (!o.isMesh || !o.material || o.material.transparent) return;
+      this.highlightSaved.push({ mesh: o, material: o.material });
+      const next = o.material.clone();
+      if (next.emissive) {
+        next.emissive = new THREE.Color(0xf0d36a);
+        next.emissiveIntensity = 0.18;
       }
+      o.material = next;
     });
     this.highlightMesh = found;
     this.highlightUntil = performance.now() + 700;
@@ -1409,15 +1849,32 @@ export class FamilieWorld {
     const dist = indoor ? (zone === "bank" ? 12.8 : 16.8) : 13.5;
     const height = indoor ? (zone === "bank" ? 10.4 : 13.2) : 11.2;
     const holdCam = this.userCam || (this.userCamUntil && this.userCamUntil > performance.now());
-    if (!holdCam) this.controls.target.lerp(new THREE.Vector3(tx, indoor ? 1.0 : 0.9, tz), 0.1);
-    if (!holdCam && (!this.controls.state || this.controls.state === -1)) {
+    const nextTarget = new THREE.Vector3(tx, indoor ? 1.0 : 0.9, tz);
+    if (!holdCam && this.controls.target.distanceTo(nextTarget) > 3.5) this.snapCam = true;
+    if (!holdCam) this.controls.target.lerp(nextTarget, this.snapCam ? 1 : 0.12);
+    if (!holdCam) {
       const desired = new THREE.Vector3(tx + dist * 0.62, height, tz + dist * 0.78);
-      this.camera.position.lerp(desired, this.snapCam ? 1 : 0.08);
+      this.camera.position.lerp(desired, this.snapCam ? 1 : 0.1);
       this.snapCam = false;
     }
     this.controls.minDistance = indoor ? 7 : 8;
     this.controls.maxDistance = indoor ? 20 : 26;
+    this.controls.minPolarAngle = THREE.MathUtils.degToRad(25);
+    this.controls.maxPolarAngle = THREE.MathUtils.degToRad(65);
     this.controls.update();
+    const polar = this.controls.getPolarAngle();
+    if (polar < this.controls.minPolarAngle || polar > this.controls.maxPolarAngle) {
+      const clamped = Math.min(this.controls.maxPolarAngle, Math.max(this.controls.minPolarAngle, polar));
+      const offset = this.camera.position.clone().sub(this.controls.target);
+      const radius = offset.length() || 1;
+      const theta = Math.atan2(offset.x, offset.z);
+      this.camera.position.set(
+        this.controls.target.x + radius * Math.sin(clamped) * Math.sin(theta),
+        this.controls.target.y + radius * Math.cos(clamped),
+        this.controls.target.z + radius * Math.sin(clamped) * Math.cos(theta)
+      );
+      this.camera.lookAt(this.controls.target);
+    }
     const self = this.people.get(this.selfId);
     if (self) {
       this.plumbob.visible = true;
@@ -1434,6 +1891,7 @@ export class FamilieWorld {
       seen.add(p.id);
       const person = this.people.get(p.id);
       if (!person) return;
+      if (p.scale) person.root.scale.set(p.scale.x || 1, p.scale.y || 1, p.scale.z || 1);
       const prev = person.root.position.clone();
       this.placePerson(p.id, p.x, p.y, p.zone || this.playerZone, null);
       const dx = person.root.position.x - prev.x;
@@ -1444,12 +1902,14 @@ export class FamilieWorld {
       const acting = p.action && p.actionUntil && p.actionUntil > performance.now();
       this.playMove(person, moving ? "Walk" : (acting ? p.action : "Idle"));
       person.mixer.update(dt);
-      this.applyPose(person, moving ? null : p.pose);
+      this.applyPose(person, moving ? null : p.pose, p.poseSide || 0);
       this.setBelly(person, p.preg || 0);
+      this.setWedding(person, p.wedding || null);
+      this.placeNorgeKit(person);
       if (p.pose === "lie" && !moving) {
         person.root.position.y = 0.48;
         person.root.rotation.x = -Math.PI / 2;
-      } else if (p.pose === "sit" && !moving) person.root.position.y = 0.22;
+      } else if (p.pose === "sit" && !moving) person.root.position.y = 0;
       else if (p.pose === "dance" && !moving) person.root.position.y = Math.abs(Math.sin(performance.now() / 140)) * 0.08;
       else person.root.position.y = 0;
     });
@@ -1542,46 +2002,83 @@ export class FamilieWorld {
     this.ghost = null;
   }
 
-  setNursery(baby) {
-    if (this.nursery) {
-      this.scene.remove(this.nursery);
-      this.nursery = null;
-    }
-    if (!baby || baby.stage === "toddler") return;
+  makeStroller(baby) {
     const g = new THREE.Group();
-    const wood = 0xc4a574;
-    const base = box(1.05, 0.12, 0.68, wood);
-    base.position.y = 0.18;
-    g.add(base);
-    [[-0.46, -0.28], [0.46, -0.28], [-0.46, 0.28], [0.46, 0.28]].forEach((p) => {
-      const leg = cyl(0.03, 0.03, 0.22, wood, 8);
-      leg.position.set(p[0], 0.11, p[1]);
-      g.add(leg);
+    const frame = 0x3f4a52;
+    const cloth = baby.gender === "girl" ? 0xf4c6d4 : 0xc9dced;
+    const chassis = box(0.95, 0.07, 0.52, frame);
+    chassis.position.y = 0.34;
+    g.add(chassis);
+    [[-0.36, -0.26], [0.36, -0.26], [-0.36, 0.26], [0.36, 0.26]].forEach((p) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 16), mat(0x2b3136));
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(p[0], 0.14, p[1]);
+      g.add(wheel);
     });
-    for (let i = 0; i < 6; i++) {
-      const slat = box(0.04, 0.38, 0.04, 0xe8d3ae);
-      slat.position.set(-0.42 + i * 0.17, 0.4, -0.3);
-      g.add(slat);
-      const slat2 = slat.clone();
-      slat2.position.z = 0.3;
-      g.add(slat2);
-    }
-    const mattress = box(0.92, 0.08, 0.52, 0xf7f1e4);
-    mattress.position.y = 0.28;
-    g.add(mattress);
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat(baby.gender === "girl" ? 0xf3c6d6 : 0xd7e7f2));
-    body.scale.set(1.15, 0.7, 0.85);
-    body.position.set(0, 0.4, 0);
+    const bassinet = box(0.78, 0.28, 0.5, cloth);
+    bassinet.position.set(0.04, 0.56, 0);
+    g.add(bassinet);
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(cloth));
+    hood.rotation.x = Math.PI;
+    hood.position.set(-0.18, 0.72, 0);
+    g.add(hood);
+    const blanket = box(0.42, 0.06, 0.38, 0xf7f1e4);
+    blanket.position.set(0.16, 0.7, 0);
+    g.add(blanket);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), mat(0xf6efe6));
+    body.scale.set(1.25, 0.72, 0.85);
+    body.position.set(0.14, 0.72, 0);
     g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), mat(0xf3d2b3));
-    head.position.set(0.16, 0.46, 0);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), mat(0xf3d2b3));
+    head.position.set(0.28, 0.82, 0);
     g.add(head);
-    g.position.set(2.4, 0, 1.6);
-    g.userData.pick = { type: "baby", id: baby.id };
-    g.traverse((o) => { o.userData.pick = g.userData.pick; });
-    this.pickables.push(g);
-    this.room.add(g);
-    this.nursery = g;
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), mat(0xe7a090));
+    cheek.position.set(0.34, 0.8, 0.05);
+    g.add(cheek);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.022, 8, 18, Math.PI), mat(frame));
+    handle.rotation.y = Math.PI / 2;
+    handle.position.set(-0.5, 0.78, 0);
+    g.add(handle);
+    const grip = cyl(0.022, 0.022, 0.42, 0xc4a574, 8);
+    grip.rotation.x = Math.PI / 2;
+    grip.position.set(-0.5, 0.98, 0);
+    g.add(grip);
+    g.scale.setScalar(1.15);
+    return g;
+  }
+
+  setNursery(baby) {
+    if (!baby || (baby.stage && baby.stage !== "baby")) {
+      if (this.nursery) {
+        this.scene.remove(this.nursery);
+        this.pickables = this.pickables.filter((mesh) => mesh !== this.nursery);
+        this.nursery = null;
+      }
+      return;
+    }
+    if (!this.nursery || this.nursery.userData.babyId !== baby.id) {
+      if (this.nursery) {
+        this.scene.remove(this.nursery);
+        this.pickables = this.pickables.filter((mesh) => mesh !== this.nursery);
+      }
+      const g = this.makeStroller(baby);
+      g.userData.babyId = baby.id;
+      g.userData.pick = { type: "baby", id: baby.id };
+      g.traverse((o) => { o.userData.pick = g.userData.pick; });
+      this.scene.add(g);
+      this.pickables.push(g);
+      this.nursery = g;
+    }
+    const indoor = baby.zone && baby.zone !== "hood";
+    const px = indoor ? (baby.x - 320) * 0.016 : mapX(baby.x);
+    const pz = indoor ? (baby.y - 360) * 0.016 : mapZ(baby.y);
+    this.nursery.position.set(px, 0, pz);
+    this.nursery.visible = true;
+    if (this.rockStroller && this.rockStroller > performance.now()) {
+      this.nursery.rotation.z = Math.sin(performance.now() / 140) * 0.08;
+    } else {
+      this.nursery.rotation.z = 0;
+    }
   }
 
   spawnToddler(baby) {
@@ -1625,53 +2122,363 @@ export class FamilieWorld {
     let found = null;
     root.traverse((o) => {
       if (!o.isMesh || !o.material || found) return;
-      const label = (o.name || "") + " " + ((o.material && o.material.name) || "");
-      if (/Outfit|Shirt|Top|Dress|Cloth/i.test(label)) found = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (/Outfit_original/i.test(o.name || "")) found = Array.isArray(o.material) ? o.material[0] : o.material;
     });
     return found;
   }
 
   readShirtHex(root, tint) {
-    let hex = tint ? new THREE.Color(tint).getHex() : 0xcfc6b8;
+    return this.visualShirtHex(root, tint);
+  }
+
+  readShirtMesh(root) {
+    let found = null;
     root.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach((m) => {
-        if (!m || !m.color) return;
-        const label = (o.name || "") + " " + (m.name || "");
-        if (/Outfit|Shirt|Top|Dress|Cloth/i.test(label)) hex = m.color.getHex();
-      });
+      if (!found && o.isMesh && /Outfit_original/i.test(o.name || "")) found = o;
     });
-    return hex;
+    return found;
+  }
+
+  visualShirtHex(root, tint) {
+    const shirt = this.readShirtMaterial(root);
+    const mesh = this.readShirtMesh(root);
+    const color = new THREE.Color(shirt && shirt.color ? shirt.color.getHex() : (tint ? new THREE.Color(tint).getHex() : 0xcfc6b8));
+    const image = shirt && shirt.map && shirt.map.image;
+    const uv = mesh && mesh.geometry && mesh.geometry.attributes && mesh.geometry.attributes.uv;
+    if (image && image.width && image.height && uv) {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(image, 0, 0);
+        let r = 0, g = 0, b = 0, n = 0;
+        const step = Math.max(1, Math.floor(uv.count / 80));
+        for (let i = 0; i < uv.count; i += step) {
+          const u = uv.getX(i);
+          const v = uv.getY(i);
+          const x = Math.max(0, Math.min(image.width - 1, Math.floor(u * image.width)));
+          const y = Math.max(0, Math.min(image.height - 1, Math.floor((1 - v) * image.height)));
+          const px = ctx.getImageData(x, y, 1, 1).data;
+          if (px[3] < 40) continue;
+          const lum = (px[0] * 0.3 + px[1] * 0.5 + px[2] * 0.2) / 255;
+          if (lum < 0.12) continue;
+          r += px[0];
+          g += px[1];
+          b += px[2];
+          n += 1;
+        }
+        if (n) {
+          color.setRGB((r / n) / 255, (g / n) / 255, (b / n) / 255);
+          color.lerp(new THREE.Color(0xffffff), 0.08);
+        }
+      } catch (err) {}
+    }
+    const lum = color.r * 0.3 + color.g * 0.5 + color.b * 0.2;
+    if (lum < 0.18) color.lerp(new THREE.Color(tint || 0xe7d3c0), 0.35);
+    return color.getHex();
   }
 
   shirtColor(person) {
+    if (person.visualShirtHex != null) return person.visualShirtHex;
+    const sampled = this.visualShirtHex(person.root, person.shirtHex);
+    if (sampled != null) person.visualShirtHex = sampled;
+    if (sampled != null) return sampled;
     if (person.shirtHex != null) return person.shirtHex;
-    return this.readShirtHex(person.root);
+    return 0xcfc6b8;
+  }
+
+  applyBellyMaterial(person, shirtHex) {
+    const material = person.belly.material;
+    material.map = null;
+    material.roughness = 0.75;
+    material.metalness = 0;
+    material.side = THREE.FrontSide;
+    material.color.setHex(shirtHex);
+    if (material.emissive) {
+      material.emissive.setHex(shirtHex);
+      material.emissiveIntensity = 0.14;
+    }
+    material.needsUpdate = true;
+  }
+
+  bellyForward(person) {
+    const left = findBone(person.root, "mixamorig:LeftArm") || findBone(person.root, "mixamorig:LeftShoulder");
+    const right = findBone(person.root, "mixamorig:RightArm") || findBone(person.root, "mixamorig:RightShoulder");
+    const head = findBone(person.root, "mixamorig:Head") || findBone(person.root, "mixamorig:Neck");
+    const hips = findBone(person.root, "mixamorig:Hips");
+    const forward = new THREE.Vector3(0, 0, 1);
+    if (left && right && head && hips) {
+      const l = new THREE.Vector3();
+      const r = new THREE.Vector3();
+      const h = new THREE.Vector3();
+      const p = new THREE.Vector3();
+      left.getWorldPosition(l);
+      right.getWorldPosition(r);
+      head.getWorldPosition(h);
+      hips.getWorldPosition(p);
+      const across = r.sub(l);
+      const up = h.sub(p);
+      forward.crossVectors(across, up);
+      if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1);
+      else forward.normalize();
+      const rootForward = new THREE.Vector3(0, 0, 1).applyQuaternion(person.root.getWorldQuaternion(new THREE.Quaternion()));
+      if (forward.dot(rootForward) < 0) forward.negate();
+    } else {
+      forward.applyQuaternion(person.root.getWorldQuaternion(new THREE.Quaternion()));
+    }
+    forward.y = 0;
+    if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1);
+    return forward.normalize();
   }
 
   setBelly(person, trimester) {
     if (!person) return;
-    const torso = findBone(person.root, "mixamorig:Spine2") || findBone(person.root, "mixamorig:Spine1") || findBone(person.root, "mixamorig:Spine") || person.root;
+    const shirtHex = this.shirtColor(person);
     if (!person.belly) {
-      const src = person.shirtMat || this.readShirtMaterial(person.root);
-      const matBelly = src ? src.clone() : new THREE.MeshStandardMaterial({ color: this.shirtColor(person), roughness: 0.62 });
-      if (matBelly.color) matBelly.color.setHex(this.shirtColor(person));
-      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 14), matBelly);
+      const belly = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 24, 18),
+        new THREE.MeshStandardMaterial({
+          color: shirtHex,
+          roughness: 0.75,
+          metalness: 0,
+          emissive: shirtHex,
+          emissiveIntensity: 0.08
+        })
+      );
+      belly.castShadow = false;
+      belly.receiveShadow = false;
+      belly.name = "gravidmage";
+      belly.frustumCulled = false;
       person.root.add(belly);
       person.belly = belly;
     }
-    if (person.belly.material && person.belly.material.color) person.belly.material.color.setHex(this.shirtColor(person));
+    if (person.belly.parent !== person.root) person.root.add(person.belly);
+    if (person.belly.material) this.applyBellyMaterial(person, shirtHex);
     const t = Math.max(0, Math.min(3, trimester || 0));
-    person.belly.visible = t > 0;
-    const s = t === 1 ? 0.48 : t === 2 ? 0.66 : 0.84;
-    person.belly.scale.set(s * 1.2, s * 0.95, s * 0.7);
+    person.belly.visible = t > 0 && !person.weddingKind;
+    const grow = t === 1 ? 1.08 : t === 2 ? 1.38 : 1.68;
+    person.belly.scale.set(Math.abs(grow * 1.08), Math.abs(grow * 0.9), Math.abs(grow * 1.16));
     person.root.updateMatrixWorld(true);
-    const anchor = new THREE.Vector3(0, 0.88, 0.055 + t * 0.008);
-    person.root.localToWorld(anchor);
-    if (person.belly.parent !== torso) torso.add(person.belly);
-    torso.worldToLocal(anchor);
-    person.belly.position.copy(anchor);
+    const spine = findBone(person.root, "mixamorig:Spine") || findBone(person.root, "mixamorig:Spine1");
+    const spine1 = findBone(person.root, "mixamorig:Spine1") || spine;
+    const stomach = new THREE.Vector3();
+    if (spine && spine1) {
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      spine.getWorldPosition(a);
+      spine1.getWorldPosition(b);
+      stomach.copy(a).lerp(b, 0.48);
+    } else {
+      stomach.set(0, 1.06, 0);
+      person.root.localToWorld(stomach);
+    }
+    stomach.addScaledVector(this.bellyForward(person), 0.09 + t * 0.02);
+    person.root.worldToLocal(stomach);
+    person.belly.position.copy(stomach);
+    person.belly.quaternion.identity();
+    person.belly.updateMatrixWorld(true);
+  }
+
+  makeWeddingOutfit(kind) {
+    const g = new THREE.Group();
+    g.name = "wedding-outfit";
+    if (kind === "dress") {
+      const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.36, 16), mat(0xfffdf8, { roughness: 0.42 }));
+      bodice.position.y = 1.14;
+      g.add(bodice);
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.02, 22, 1, true), mat(0xfffaf4, { roughness: 0.48, side: THREE.DoubleSide }));
+      skirt.position.y = 0.54;
+      g.add(skirt);
+      const hem = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.028, 8, 24), mat(0xf7f1e6));
+      hem.rotation.x = Math.PI / 2;
+      hem.position.y = 0.06;
+      g.add(hem);
+      const veil = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, roughness: 0.28, side: THREE.DoubleSide }));
+      veil.position.set(0, 1.58, -0.1);
+      g.add(veil);
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), mat(0xf4c6d4));
+      flower.position.set(0.12, 1.7, 0.05);
+      g.add(flower);
+      g.add(this.makeBouquet());
+    } else {
+      const jacket = box(0.46, 0.54, 0.28, 0x14171c);
+      jacket.position.y = 1.14;
+      g.add(jacket);
+      const shirt = box(0.18, 0.36, 0.045, 0xfffdf8);
+      shirt.position.set(0, 1.16, 0.15);
+      g.add(shirt);
+      const bow = box(0.14, 0.055, 0.045, 0x111318);
+      bow.position.set(0, 1.34, 0.17);
+      g.add(bow);
+      const leftLeg = cyl(0.08, 0.075, 0.78, 0x14171c, 10);
+      leftLeg.position.set(-0.1, 0.42, 0);
+      g.add(leftLeg);
+      const rightLeg = cyl(0.08, 0.075, 0.78, 0x14171c, 10);
+      rightLeg.position.set(0.1, 0.42, 0);
+      g.add(rightLeg);
+    }
+    const ring = this.makeGoldRing(0.07);
+    ring.position.set(kind === "dress" ? -0.3 : 0.3, 0.98, 0.2);
+    ring.rotation.x = Math.PI / 2.4;
+    g.add(ring);
+    return g;
+  }
+
+  makeGoldRing(radius) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius || 0.04, (radius || 0.04) * 0.28, 10, 22),
+      new THREE.MeshStandardMaterial({
+        color: 0xf0d36a,
+        metalness: 0.88,
+        roughness: 0.18,
+        emissive: 0xc9a227,
+        emissiveIntensity: 0.45
+      })
+    );
+    ring.name = "wedding-ring";
+    ring.castShadow = true;
+    const spark = new THREE.Mesh(
+      new THREE.SphereGeometry((radius || 0.04) * 0.35, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfff6d2, emissive: 0xffe08a, emissiveIntensity: 0.9, roughness: 0.2 })
+    );
+    spark.position.set(0, radius || 0.04, 0);
+    ring.add(spark);
+    return ring;
+  }
+
+  makeBouquet() {
+    const g = new THREE.Group();
+    g.name = "bridal-bouquet";
+    const wrap = cyl(0.035, 0.05, 0.22, 0xf7f1e4, 10);
+    wrap.position.y = 0.08;
+    g.add(wrap);
+    const colors = [0xf4c6d4, 0xfff6f0, 0xe27aa3, 0xf7e7a8, 0xffffff];
+    for (let i = 0; i < 9; i++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(colors[i % colors.length], { roughness: 0.55 }));
+      const a = (i / 9) * Math.PI * 2;
+      bloom.position.set(Math.cos(a) * 0.07, 0.22 + (i % 3) * 0.03, Math.sin(a) * 0.07);
+      g.add(bloom);
+    }
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat(0x4f8a45));
+    leaf.position.set(0.08, 0.16, 0.02);
+    g.add(leaf);
+    g.position.set(-0.28, 0.82, 0.24);
+    g.rotation.z = 0.35;
+    g.scale.setScalar(1.35);
+    return g;
+  }
+
+  clearWeddingClothes(person) {
+    (person.weddingClothes || []).forEach((entry) => {
+      if (entry.mesh) entry.mesh.material = entry.material;
+    });
+    person.weddingClothes = null;
+  }
+
+  dressWeddingClothes(person, kind) {
+    if (person.weddingClothes) return;
+    person.weddingClothes = [];
+    person.root.traverse((o) => {
+      if (!o.isMesh || !o.material || o === person.belly) return;
+      if (person.wedding && (o === person.wedding || o.parent === person.wedding)) return;
+      const label = (o.name || "") + " " + ((o.material && o.material.name) || "");
+      if (!/Outfit|Shirt|Top|Dress|Cloth|Bottom|Pants|Shoe|Suit/i.test(label)) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      person.weddingClothes.push({ mesh: o, material: o.material });
+      const next = mats.map((m) => {
+        const copy = m.clone();
+        if (copy.color) copy.color.setHex(kind === "dress" ? 0xfffaf4 : 0x171a1f);
+        if (copy.emissive) copy.emissive.setHex(0x000000);
+        return copy;
+      });
+      o.material = Array.isArray(o.material) ? next : next[0];
+    });
+  }
+
+  setWedding(person, kind) {
+    if (!person) return;
+    if (!kind) {
+      if (person.wedding) {
+        person.root.remove(person.wedding);
+        person.wedding = null;
+      }
+      person.weddingKind = null;
+      this.clearWeddingClothes(person);
+      return;
+    }
+    if (person.weddingKind !== kind) {
+      if (person.wedding) person.root.remove(person.wedding);
+      this.clearWeddingClothes(person);
+      person.wedding = this.makeWeddingOutfit(kind);
+      person.weddingKind = kind;
+      person.root.add(person.wedding);
+      this.dressWeddingClothes(person, kind);
+    }
+    if (person.wedding) {
+      person.wedding.position.set(0, 0, 0.02);
+      const ring = person.wedding.getObjectByName("wedding-ring");
+      if (ring) ring.rotation.y += 0.04;
+    }
+  }
+
+  burstRingExchange(x, y, zone) {
+    const indoor = zone && zone !== "hood";
+    const px = indoor ? (x - 320) * 0.016 : mapX(x);
+    const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    const ring = this.makeGoldRing(0.12);
+    ring.position.set(px, 1.35, pz);
+    ring.userData.life = 2.8;
+    ring.userData.rise = 0.18;
+    this.scene.add(ring);
+    this.hearts = this.hearts || [];
+    this.hearts.push(ring);
+    for (let i = 0; i < 8; i++) {
+      const spark = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff4c8, emissive: 0xf0d36a, emissiveIntensity: 0.8 })
+      );
+      spark.position.set(px + (Math.random() - 0.5) * 0.35, 1.3 + Math.random() * 0.25, pz + (Math.random() - 0.5) * 0.35);
+      spark.userData.life = 1.4 + Math.random() * 0.5;
+      spark.userData.rise = 0.4;
+      this.scene.add(spark);
+      this.hearts.push(spark);
+    }
+  }
+
+  burstConfetti(x, y, zone) {
+    const indoor = zone && zone !== "hood";
+    const px = indoor ? (x - 320) * 0.016 : mapX(x);
+    const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    const colors = [0xf0d36a, 0xfff4c8, 0xf7e7a8, 0xffffff, 0xe8c872];
+    this.confetti = this.confetti || [];
+    for (let i = 0; i < 28; i++) {
+      const bit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.012, 0.08),
+        new THREE.MeshStandardMaterial({ color: colors[i % colors.length], emissive: 0xc9a227, emissiveIntensity: 0.25, roughness: 0.4 })
+      );
+      bit.position.set(px + (Math.random() - 0.5) * 0.8, 1.7 + Math.random() * 0.6, pz + (Math.random() - 0.5) * 0.8);
+      bit.userData.life = 2.4 + Math.random() * 0.8;
+      bit.userData.vy = -0.35 - Math.random() * 0.35;
+      bit.userData.spin = (Math.random() - 0.5) * 6;
+      this.scene.add(bit);
+      this.confetti.push(bit);
+    }
+  }
+
+  tickConfetti(dt) {
+    if (!this.confetti) return;
+    this.confetti = this.confetti.filter((bit) => {
+      bit.userData.life -= dt;
+      bit.position.y += bit.userData.vy * dt;
+      bit.rotation.x += bit.userData.spin * dt;
+      bit.rotation.z += bit.userData.spin * 0.6 * dt;
+      if (bit.userData.life <= 0 || bit.position.y < 0.05) {
+        this.scene.remove(bit);
+        return false;
+      }
+      return true;
+    });
   }
 
   burstHearts(x, y, zone, color) {
@@ -1714,43 +2521,92 @@ export class FamilieWorld {
     });
   }
 
-  applyPose(person, pose) {
+  rememberBind(person) {
+    if (!person || person.bindPose) return;
+    person.bindPose = {};
+    person.root.traverse((o) => {
+      if (!o.isBone) return;
+      person.bindPose[o.name] = { q: o.quaternion.clone(), p: o.position.clone() };
+    });
+  }
+
+  restoreBind(person) {
+    if (!person || !person.bindPose) return;
+    Object.keys(person.bindPose).forEach((name) => {
+      const bone = person.root.getObjectByName(name);
+      const bind = person.bindPose[name];
+      if (!bone || !bind) return;
+      bone.quaternion.copy(bind.q);
+      bone.position.copy(bind.p);
+    });
+  }
+
+  applyPose(person, pose, side) {
     if (!person) return;
+    this.rememberBind(person);
     const bone = (name) => findBone(person.root, name);
     person.root.rotation.x = 0;
     person.root.rotation.z = 0;
+    if (!pose) {
+      if (person.posed) {
+        this.restoreBind(person);
+        person.posed = false;
+      }
+      return;
+    }
+    person.posed = true;
+    const tilt = side || 1;
+    const sway = Math.sin(performance.now() / 300) * 0.045;
     if (pose === "sit") {
+      const hips = bone("mixamorig:Hips");
+      if (hips && person.bindPose && person.bindPose[hips.name]) hips.position.y = person.bindPose[hips.name].p.y - 0.38;
       const spine = bone("mixamorig:Spine");
-      if (spine) spine.rotation.x = 0.12;
-      [["mixamorig:LeftUpLeg", -0.7], ["mixamorig:RightUpLeg", -0.7]].forEach((pair) => {
-        const b = bone(pair[0]);
-        if (b) b.rotation.x = pair[1];
-      });
-      [["mixamorig:LeftLeg", 0.85], ["mixamorig:RightLeg", 0.85]].forEach((pair) => {
-        const b = bone(pair[0]);
-        if (b) b.rotation.x = pair[1];
-      });
+      if (spine) spine.rotation.x = 0.08;
+      const bend = (name, axis, angle) => {
+        const b = bone(name);
+        const bind = b && person.bindPose && person.bindPose[b.name];
+        if (!b || !bind) return;
+        b.quaternion.copy(bind.q);
+        if (axis === "x") b.rotateX(angle);
+        else b.rotateZ(angle);
+      };
+      bend("mixamorig:LeftUpLeg", "x", -1.45);
+      bend("mixamorig:RightUpLeg", "x", -1.45);
+      bend("mixamorig:LeftLeg", "x", 1.45);
+      bend("mixamorig:RightLeg", "x", 1.45);
+      const lArm = bone("mixamorig:LeftArm");
+      const rArm = bone("mixamorig:RightArm");
+      if (lArm) { lArm.rotation.z = 0.22; lArm.rotation.x = -0.18; }
+      if (rArm) { rArm.rotation.z = -0.22; rArm.rotation.x = -0.18; }
     } else if (pose === "lie") {
       person.root.rotation.x = -Math.PI / 2;
     } else if (pose === "kiss") {
-      person.root.rotation.x = 0.22;
+      person.root.rotation.x = 0.28;
+      person.root.rotation.z = sway;
       const spine = bone("mixamorig:Spine") || bone("mixamorig:Spine1");
       const spine1 = bone("mixamorig:Spine1");
       const head = bone("mixamorig:Head") || bone("mixamorig:Neck");
-      if (spine) spine.rotation.x = 0.38;
-      if (spine1) spine1.rotation.x = 0.18;
-      if (head) head.rotation.x = 0.32;
-      const sway = Math.sin(performance.now() / 280) * 0.05;
-      person.root.rotation.z = sway;
+      if (spine) spine.rotation.x = 0.55;
+      if (spine1) spine1.rotation.x = 0.28;
+      if (head) { head.rotation.x = 0.48; head.rotation.z = tilt * 0.36; }
+      const lArm = bone("mixamorig:LeftArm");
+      const rArm = bone("mixamorig:RightArm");
+      if (lArm) { lArm.rotation.x = -0.72; lArm.rotation.z = 0.42; }
+      if (rArm) { rArm.rotation.x = -0.72; rArm.rotation.z = -0.42; }
     } else if (pose === "hug") {
+      person.root.rotation.z = sway * 0.7;
+      const spine = bone("mixamorig:Spine");
+      const head = bone("mixamorig:Head") || bone("mixamorig:Neck");
+      if (spine) spine.rotation.x = 0.18;
+      if (head) head.rotation.y = tilt * 0.42;
       const lArm = bone("mixamorig:LeftArm");
       const rArm = bone("mixamorig:RightArm");
       const lFore = bone("mixamorig:LeftForeArm");
       const rFore = bone("mixamorig:RightForeArm");
-      if (lArm) { lArm.rotation.z = 0.85; lArm.rotation.x = -0.55; }
-      if (rArm) { rArm.rotation.z = -0.85; rArm.rotation.x = -0.55; }
-      if (lFore) lFore.rotation.y = 0.45;
-      if (rFore) rFore.rotation.y = -0.45;
+      if (lArm) { lArm.rotation.x = -1.15; lArm.rotation.z = 0.62; }
+      if (rArm) { rArm.rotation.x = -1.15; rArm.rotation.z = -0.62; }
+      if (lFore) lFore.rotation.y = 0.7;
+      if (rFore) rFore.rotation.y = -0.7;
     } else if (pose === "dance") {
       const t = performance.now() / 160;
       person.root.rotation.z = Math.sin(t) * 0.12;
@@ -1758,11 +2614,268 @@ export class FamilieWorld {
       const rArm = bone("mixamorig:RightArm");
       if (lArm) lArm.rotation.z = 0.9 + Math.sin(t) * 0.25;
       if (rArm) rArm.rotation.z = -0.9 - Math.sin(t) * 0.25;
+    } else if (pose === "sick") {
+      person.root.rotation.x = 0.55;
+      const spine = bone("mixamorig:Spine");
+      const head = bone("mixamorig:Head") || bone("mixamorig:Neck");
+      if (spine) spine.rotation.x = 0.45;
+      if (head) head.rotation.x = 0.35;
     } else if (pose === "preg") {
       const lArm = bone("mixamorig:LeftArm");
       const rArm = bone("mixamorig:RightArm");
       if (lArm) { lArm.rotation.x = -0.55; lArm.rotation.z = 0.35; }
       if (rArm) { rArm.rotation.x = -0.55; rArm.rotation.z = -0.35; }
+    }
+  }
+
+  addGreenery() {
+    [[-9.5, -1.2], [9.2, 1.4], [-7.4, 6.2], [7.8, -5.6], [-2.4, 8.4], [3.2, -7.6], [11.5, 4.2], [-12.2, -4.8]].forEach((p, i) => {
+      const bush = new THREE.Group();
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.42 + (i % 3) * 0.06, 12, 10), mat(i % 2 ? 0x3f7d4c : 0x5d9a58, { roughness: 0.9 }));
+      leaf.position.y = 0.38;
+      leaf.castShadow = true;
+      bush.add(leaf);
+      const leaf2 = leaf.clone();
+      leaf2.scale.setScalar(0.72);
+      leaf2.position.set(0.28, 0.32, 0.1);
+      bush.add(leaf2);
+      bush.position.set(p[0], 0, p[1]);
+      this.hood.add(bush);
+    });
+  }
+
+  makeHobby(kind) {
+    const g = new THREE.Group();
+    if (kind === "easel") {
+      const legL = cyl(0.025, 0.025, 1.35, 0xc4a574, 8);
+      legL.position.set(-0.22, 0.68, 0.08);
+      legL.rotation.z = 0.18;
+      g.add(legL);
+      const legR = legL.clone();
+      legR.position.x = 0.22;
+      legR.rotation.z = -0.18;
+      g.add(legR);
+      const canvas = box(0.62, 0.78, 0.04, 0xf7f1e4);
+      canvas.position.set(0, 1.05, 0);
+      g.add(canvas);
+      const paint = box(0.42, 0.28, 0.02, 0x7eafc4);
+      paint.position.set(0, 1.12, 0.03);
+      g.add(paint);
+    } else if (kind === "guitar") {
+      const stand = cyl(0.03, 0.04, 0.7, 0x3d4a52, 8);
+      stand.position.y = 0.35;
+      g.add(stand);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), mat(0xc4a574, { roughness: 0.45 }));
+      body.scale.set(1, 1.15, 0.35);
+      body.position.y = 0.85;
+      g.add(body);
+      const neck = box(0.06, 0.7, 0.04, 0x8a5a32);
+      neck.position.set(0, 1.35, 0);
+      g.add(neck);
+    } else if (kind === "yoga") {
+      const matPad = box(0.7, 0.03, 1.5, 0x7eafc4);
+      matPad.position.y = 0.02;
+      g.add(matPad);
+      const roll = cyl(0.08, 0.08, 0.7, 0x5d8eaa, 12);
+      roll.rotation.z = Math.PI / 2;
+      roll.position.set(0, 0.1, -0.7);
+      g.add(roll);
+    } else {
+      const boxA = box(0.9, 0.28, 0.38, 0xc4a574);
+      boxA.position.y = 0.16;
+      g.add(boxA);
+      const soil = box(0.82, 0.06, 0.3, 0x5a4634);
+      soil.position.y = 0.3;
+      g.add(soil);
+      for (let i = 0; i < 4; i++) {
+        const herb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat(0x4f8a45));
+        herb.position.set(-0.28 + i * 0.18, 0.4, 0);
+        g.add(herb);
+      }
+    }
+    return g;
+  }
+
+  addHobbyStations() {
+    const spots = [
+      { kind: "easel", type: "easel", x: 430, y: 470 },
+      { kind: "guitar", type: "guitar", x: 570, y: 470 },
+      { kind: "yoga", type: "yoga", x: 430, y: 318 },
+      { kind: "herbs", type: "herbs", x: 570, y: 318 }
+    ];
+    spots.forEach((spot) => {
+      const mesh = this.makeHobby(spot.kind);
+      mesh.position.set(mapX(spot.x), 0, mapZ(spot.y));
+      this.markPick(mesh, { type: spot.type, id: spot.type });
+      this.addHitPad(mesh, 0.9, 1.2, 0.9);
+      this.hood.add(mesh);
+    });
+  }
+
+  addHomeHobbies(house) {
+    const easel = this.makeHobby("easel");
+    easel.position.set(2.15, 0, 0.15);
+    easel.scale.setScalar(0.85);
+    this.markPick(easel, { type: "easel", house: house });
+    this.room.add(easel);
+    const guitar = this.makeHobby("guitar");
+    guitar.position.set(2.85, 0, 0.55);
+    this.markPick(guitar, { type: "guitar", house: house });
+    this.room.add(guitar);
+    const yoga = this.makeHobby("yoga");
+    yoga.position.set(-0.2, 0, 1.55);
+    yoga.rotation.y = 0.4;
+    this.markPick(yoga, { type: "yoga", house: house });
+    this.room.add(yoga);
+    const herbs = this.makeHobby("herbs");
+    herbs.position.set(-4.6, 0, 1.7);
+    this.markPick(herbs, { type: "herbs", house: house });
+    this.room.add(herbs);
+  }
+
+  makeVenue(x, z, id) {
+    const g = new THREE.Group();
+    const palette = {
+      bibliotek: { wall: 0xf4f1ea, trim: 0xc4a574, roof: 0x8d9aa3 },
+      kafe: { wall: 0xf7efe4, trim: 0xb08968, roof: 0xa56b45 },
+      bar: { wall: 0x4a4038, trim: 0xc4a574, roof: 0x6e5644 },
+      museum: { wall: 0xeef2f4, trim: 0x8aa4b5, roof: 0x7f93a3 },
+      kino: { wall: 0x3a3344, trim: 0xc4922a, roof: 0x5a4a3a }
+    }[id] || { wall: 0xf4f1ea, trim: 0xc4a574, roof: 0x3d4a52 };
+    const patio = box(5.2, 0.08, 4.2, 0xd5cfc4);
+    patio.position.y = 0.04;
+    g.add(patio);
+    const body = box(4.4, 2.7, 3.4, palette.wall);
+    body.position.y = 1.4;
+    g.add(body);
+    const roof = box(4.8, 0.12, 3.8, palette.roof);
+    roof.position.y = 2.82;
+    g.add(roof);
+    const glass = this.nordicWindow(id === "bibliotek" || id === "museum" ? 2.6 : 1.8, 2.15);
+    glass.position.set(-0.7, 1.45, 1.72);
+    g.add(glass);
+    const glass2 = this.nordicWindow(1.2, 2.15);
+    glass2.position.set(1.35, 1.45, 1.72);
+    g.add(glass2);
+    const slat = box(0.08, 2.4, 3.2, palette.trim);
+    slat.position.set(-2.15, 1.3, 0);
+    g.add(slat);
+    if (id === "kino") {
+      const marquee = box(2.6, 0.42, 0.16, 0xc4922a);
+      marquee.position.set(0, 2.45, 1.82);
+      g.add(marquee);
+    }
+    if (id === "kafe") {
+      const awning = box(2.4, 0.08, 0.8, 0xc4785a);
+      awning.position.set(0, 2.15, 2.05);
+      g.add(awning);
+    }
+    const door = box(0.9, 1.9, 0.1, palette.trim);
+    door.position.set(0.15, 0.98, 1.74);
+    this.markPick(door, { type: "door", house: id });
+    g.add(door);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  buildVenueInterior(kind, houseId) {
+    const house = houseId || kind;
+    if (kind === "library") {
+      for (let i = 0; i < 4; i++) {
+        const shelf = box(1.6, 2.1, 0.38, 0xc4a574);
+        shelf.position.set(-3.6 + i * 2.1, 1.05, -4.6);
+        this.markPick(shelf, { type: "books", house: house });
+        this.room.add(shelf);
+        for (let row = 0; row < 4; row++) {
+          const books = box(1.4, 0.28, 0.22, row % 2 ? 0x8a5a32 : 0x3a5f9a);
+          books.position.set(-3.6 + i * 2.1, 0.45 + row * 0.42, -4.42);
+          this.room.add(books);
+        }
+      }
+      const lounge = this.makeSofa(0xd7c4ae);
+      lounge.position.set(-1.6, 0, 1.2);
+      this.markPick(lounge, { type: "books", house: house });
+      this.room.add(lounge);
+      const desk = box(1.4, 0.72, 0.7, 0xe7d3b0);
+      desk.position.set(2.2, 0.36, 0.4);
+      this.markPick(desk, { type: "study", house: house });
+      this.room.add(desk);
+    } else if (kind === "bar") {
+      const counter = box(3.6, 1.05, 0.7, 0x3d2a22);
+      counter.position.set(0, 0.52, -2.4);
+      this.markPick(counter, { type: "bar", house: house });
+      this.room.add(counter);
+      const top = box(3.8, 0.08, 0.82, 0xc4a574);
+      top.position.set(0, 1.08, -2.4);
+      this.room.add(top);
+      [-1.2, 0, 1.2].forEach((x) => {
+        const stool = cyl(0.22, 0.18, 0.62, 0x6e4334, 12);
+        stool.position.set(x, 0.31, -1.5);
+        this.markPick(stool, { type: "bar", house: house });
+        this.room.add(stool);
+      });
+      const glow = new THREE.PointLight(0xffc978, 1.1, 8);
+      glow.position.set(0, 2.4, -1.2);
+      this.room.add(glow);
+    } else if (kind === "museum") {
+      [[-3.2, 0x7eafc4], [0, 0xe27aa3], [3.2, 0xc4a574]].forEach((p) => {
+        const frame = box(1.5, 1.1, 0.08, 0xf7f1e4);
+        frame.position.set(p[0], 1.8, -5.7);
+        this.markPick(frame, { type: "art", house: house });
+        this.room.add(frame);
+        const art = box(1.2, 0.82, 0.03, p[1]);
+        art.position.set(p[0], 1.8, -5.64);
+        this.room.add(art);
+      });
+      const sculpture = new THREE.Mesh(new THREE.TorusKnotGeometry(0.38, 0.12, 48, 8), mat(0xd9c7a4, { metalness: 0.25, roughness: 0.35 }));
+      sculpture.position.set(-1.8, 0.85, 0.4);
+      this.markPick(sculpture, { type: "art", house: house });
+      this.room.add(sculpture);
+      const bust = cyl(0.28, 0.34, 1.1, 0xe7e1d6, 14);
+      bust.position.set(2.1, 0.55, 0.2);
+      this.markPick(bust, { type: "art", house: house });
+      this.room.add(bust);
+    } else if (kind === "cinema") {
+      const screen = box(4.6, 2.2, 0.08, 0x111318);
+      screen.position.set(0, 1.7, -5.5);
+      this.markPick(screen, { type: "film", house: house });
+      this.room.add(screen);
+      const glow = box(4.2, 1.9, 0.03, 0x8ecae6);
+      glow.position.set(0, 1.7, -5.44);
+      this.room.add(glow);
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          const seat = box(0.55, 0.42, 0.55, 0x7a1f3d);
+          seat.position.set(-1.5 + col * 1.0, 0.28, -1.6 + row * 1.15);
+          this.markPick(seat, { type: "film", house: house });
+          this.room.add(seat);
+        }
+      }
+      const popcorn = box(0.7, 1.0, 0.5, 0xc4922a);
+      popcorn.position.set(4.2, 0.5, 2.2);
+      this.markPick(popcorn, { type: "popcorn", house: house });
+      this.room.add(popcorn);
+    } else if (kind === "cafe") {
+      const counter = box(3.2, 1.0, 0.7, 0xc4a574);
+      counter.position.set(-0.4, 0.5, -3.2);
+      this.markPick(counter, { type: "coffee", house: house });
+      this.room.add(counter);
+      const machine = box(0.55, 0.55, 0.4, 0x2c333a);
+      machine.position.set(-1.2, 1.28, -3.2);
+      this.room.add(machine);
+      const pastry = box(1.3, 0.7, 0.55, 0xf7f1e4, { transparent: true, opacity: 0.55 });
+      pastry.position.set(1.5, 0.85, -3.15);
+      this.markPick(pastry, { type: "pastry", house: house });
+      this.room.add(pastry);
+      [[-1.6, 0.8], [1.5, 1.1]].forEach((p) => {
+        const table = cyl(0.42, 0.42, 0.08, 0xe7d3b0, 16);
+        table.position.set(p[0], 0.72, p[1]);
+        this.markPick(table, { type: "cafe", house: house });
+        this.room.add(table);
+        const stem = cyl(0.05, 0.06, 0.7, 0x8a5a32, 8);
+        stem.position.set(p[0], 0.35, p[1]);
+        this.room.add(stem);
+      });
     }
   }
 
@@ -1785,7 +2898,11 @@ export class FamilieWorld {
   }
 
   render() {
+    if (this.highlightUntil && performance.now() > this.highlightUntil) this.clearHighlight();
     this.tickHearts(0.016);
+    this.tickConfetti(0.016);
+    this.tickSheep(performance.now() / 1000);
+    this.tickBall();
     this.renderer.render(this.scene, this.camera);
   }
 }
@@ -1824,8 +2941,22 @@ export async function renderPreview(canvas, opts) {
         if (/Outfit_original/i.test(o.name)) m.color = new THREE.Color(0x1e3a5f);
         if (/Shoes/i.test(o.name)) m.color = new THREE.Color(0x6b4226);
       }
+      if (opts.look === "norge" && m) {
+        if (/Outfit_original/i.test(o.name)) m.color = new THREE.Color(0xba0c2f);
+        if (/Shoes/i.test(o.name)) m.color = new THREE.Color(0x1b2430);
+      }
     });
   });
+  if (opts.look === "norge") {
+    const kit = new THREE.Group();
+    const jersey = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.42, 14), new THREE.MeshStandardMaterial({ color: 0xba0c2f, roughness: 0.55 }));
+    jersey.position.y = 1.12;
+    kit.add(jersey);
+    const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.24), new THREE.MeshStandardMaterial({ color: 0xf7f7f4 }));
+    shorts.position.y = 0.86;
+    kit.add(shorts);
+    root.add(kit);
+  }
   const scale = opts.scale || { x: 1, y: 1, z: 1 };
   root.scale.set(scale.x || 1, scale.y || 1, scale.z || 1);
   scene.add(root);

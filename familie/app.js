@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=11";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=13";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -16,9 +16,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   const SLOTS = [
     { id: "stine", name: "Stine", house: "stine", blurb: "Stines hus", role: "", style: "bun", color: "#1aa38a" },
     { id: "karoline", name: "Karoline", house: "karoline", blurb: "Karolines rosa slott", role: "Ungdom", style: "long", color: "#e27aa3", isTeen: true },
-    { id: "einar", name: "Einar", house: "einar", blurb: "Einars hus", role: "34 år", style: "short", color: "#3a5f9a" },
+    { id: "gerd", name: "Gerd", house: "gerd", blurb: "Gerds hus", role: "Voksen", style: "long", color: "#b86b4a" },
     { id: "sondre", name: "Sondre", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "short", color: "#6a4324" },
     { id: "johanne", name: "Johanne", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "long", color: "#d4784a" },
+    { id: "nusa", name: "Nusa", house: "nusa", blurb: "Nusas fotballhus", role: "Fotball", style: "short", color: "#ba0c2f" },
     { id: "gjest", name: "Gjest", house: "stine", blurb: "Ekstra spelar", role: "", style: "short", color: "#c4922a" }
   ];
   const HOUSES = {
@@ -27,10 +28,35 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       x: 40, y: 100, w: 230, h: 170, doorX: 155, doorY: 270,
       wall: "#f4efe4", floor: "#e7d3b0", roof: "#1aa38a", accent: "#14806c"
     },
-    einar: {
-      id: "einar", name: "Einars hus", kind: "home",
+    gerd: {
+      id: "gerd", name: "Gerds hus", kind: "home",
       x: 385, y: 48, w: 230, h: 168, doorX: 500, doorY: 216,
-      wall: "#eef3f8", floor: "#d5deea", roof: "#3a5f9a", accent: "#2f4d6e"
+      wall: "#f4ece3", floor: "#d8c09a", roof: "#8d5a45", accent: "#b86b4a"
+    },
+    bibliotek: {
+      id: "bibliotek", name: "Bibliotek", kind: "library",
+      x: 278, y: 292, w: 118, h: 92, doorX: 337, doorY: 384,
+      wall: "#f4f1ea", floor: "#e7dcc8", roof: "#3d4a52", accent: "#c4a574"
+    },
+    kafe: {
+      id: "kafe", name: "Kafé", kind: "cafe",
+      x: 622, y: 292, w: 100, h: 92, doorX: 672, doorY: 384,
+      wall: "#f7efe4", floor: "#e7d3b0", roof: "#6e4334", accent: "#c4785a"
+    },
+    bar: {
+      id: "bar", name: "Bar", kind: "bar",
+      x: 278, y: 408, w: 118, h: 88, doorX: 337, doorY: 496,
+      wall: "#2c333a", floor: "#3d2a22", roof: "#1b2024", accent: "#c4a574"
+    },
+    museum: {
+      id: "museum", name: "Museum", kind: "museum",
+      x: 612, y: 418, w: 118, h: 88, doorX: 671, doorY: 506,
+      wall: "#eef2f4", floor: "#e7e1d6", roof: "#243040", accent: "#8aa4b5"
+    },
+    kino: {
+      id: "kino", name: "Kino", kind: "cinema",
+      x: 770, y: 688, w: 150, h: 60, doorX: 845, doorY: 748,
+      wall: "#1d2430", floor: "#2a2230", roof: "#12161c", accent: "#c4922a"
     },
     karoline: {
       id: "karoline", name: "Karolines rosa slott", kind: "castle",
@@ -46,6 +72,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       id: "bank", name: "SimBanken", kind: "bank",
       x: 730, y: 510, w: 240, h: 180, doorX: 850, doorY: 690,
       wall: "#e7f6f1", floor: "#d5ebe3", roof: "#14806c", accent: "#c4922a"
+    },
+    nusa: {
+      id: "nusa", name: "Nusas fotballhus", kind: "football",
+      x: 330, y: 500, w: 210, h: 150, doorX: 435, doorY: 652,
+      wall: "#f7f7f4", floor: "#d7b48a", roof: "#1a1d22", accent: "#ba0c2f"
     }
   };
   const CATALOG = [
@@ -94,11 +125,16 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       { id: "son-sofa", kind: "sofa", x: 180, y: 460 },
       { id: "son-paint", kind: "painting", x: 500, y: 230 }
     ],
-    einar: [
-      { id: "einar-sofa", kind: "sofa", x: 180, y: 380 },
-      { id: "einar-lamp", kind: "lamp", x: 480, y: 250 },
-      { id: "einar-plant", kind: "plant", x: 140, y: 250 }
+    gerd: [
+      { id: "gerd-sofa", kind: "sofa", x: 180, y: 380 },
+      { id: "gerd-lamp", kind: "lamp", x: 480, y: 250 },
+      { id: "gerd-plant", kind: "plant", x: 140, y: 250 }
     ],
+    bibliotek: [],
+    kafe: [],
+    bar: [],
+    museum: [],
+    kino: [],
     bank: [
       { id: "bank-table", kind: "table", x: 320, y: 340 },
       { id: "bank-plant", kind: "plant", x: 120, y: 250 }
@@ -145,15 +181,19 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let actionBusy = 0;
   let npcs = {};
   let ludo = null;
+  let yardDogs = [];
+  let sheepBaaAt = 0;
   let rels = {};
   let romance = {};
-  let life = { status: {}, homes: {}, babies: [], preg: null };
+  let life = { status: {}, homes: {}, babies: [], preg: null, wedding: null };
   let fx = [];
   let pieTarget = null;
   let pieTab = "social";
   let pieSocial = [];
   let pieRomance = [];
   let pairAct = null;
+  let sickAct = null;
+  let weddingAct = null;
   let babyGender = "surprise";
   let toddler = null;
   const NEED_LABELS = { hunger: "Sult", energy: "Energi", fun: "Moro", social: "Sosialt", hygiene: "Hygiene" };
@@ -175,8 +215,63 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
+  function renameEinar(value) {
+    if (value === "einar") return "gerd";
+    if (typeof value !== "string") return value;
+    return value.replace(/einar/g, "gerd").replace(/Einar/g, "Gerd");
+  }
+
+  function migrateSave(saved) {
+    if (!saved || typeof saved !== "object") return saved;
+    const swapKey = (obj) => {
+      if (!obj || typeof obj !== "object") return obj;
+      const next = {};
+      Object.keys(obj).forEach((key) => {
+        next[renameEinar(key)] = obj[key];
+      });
+      return next;
+    };
+    if (saved.player) {
+      if (saved.player.slot === "einar") {
+        saved.player.slot = "gerd";
+        if (!saved.player.name || saved.player.name === "Einar") saved.player.name = "Gerd";
+      }
+      if (saved.player.zone === "einar") saved.player.zone = "gerd";
+    }
+    if (saved.houses) {
+      if (saved.houses.einar && !saved.houses.gerd) saved.houses.gerd = saved.houses.einar;
+      delete saved.houses.einar;
+    }
+    saved.rels = swapKey(saved.rels);
+    saved.romance = swapKey(saved.romance);
+    if (saved.life) {
+      saved.life.homes = swapKey(saved.life.homes);
+      saved.life.status = swapKey(saved.life.status);
+      if (saved.life.preg) {
+        if (saved.life.preg.carrier === "einar") saved.life.preg.carrier = "gerd";
+        if (saved.life.preg.partner === "einar") saved.life.preg.partner = "gerd";
+        if (saved.life.preg.house === "einar") saved.life.preg.house = "gerd";
+      }
+      if (saved.life.wedding) {
+        if (saved.life.wedding.a === "einar") saved.life.wedding.a = "gerd";
+        if (saved.life.wedding.b === "einar") saved.life.wedding.b = "gerd";
+      }
+    }
+    if (Array.isArray(saved.chat)) {
+      saved.chat = saved.chat.map((entry) => {
+        if (!entry) return entry;
+        const next = Object.assign({}, entry);
+        if (next.slot === "einar") next.slot = "gerd";
+        if (next.name === "Einar") next.name = "Gerd";
+        if (typeof next.text === "string") next.text = next.text.replace(/Einar/g, "Gerd");
+        return next;
+      });
+    }
+    return saved;
+  }
+
   function loadSave() {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { return null; }
+    try { return migrateSave(JSON.parse(localStorage.getItem(SAVE_KEY) || "null")); } catch (e) { return null; }
   }
 
   function persist() {
@@ -222,8 +317,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const house = HOUSES.sondre;
       return { x: house.doorX + 28, y: house.doorY + 42, zone: "hood" };
     }
-    if (slotId === "einar") {
-      const house = HOUSES.einar;
+    if (slotId === "gerd" || slotId === "einar") {
+      const house = HOUSES.gerd;
       return { x: house.doorX, y: house.doorY + 46, zone: "hood" };
     }
     const slot = SLOTS.find((s) => s.id === slotId) || SLOTS[0];
@@ -289,6 +384,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     return presence.find((p) => p.slot === slot && (!player || p.id !== player.id));
   }
 
+  function isGhostGuest(person) {
+    if (!person || person.slot !== "gjest") return false;
+    if (player && player.slot === "gjest") return false;
+    return !(person.live && !person.npc && FamilieNet.isConnected());
+  }
+
   function familyPeople() {
     return SLOTS.map((slot) => {
       if (player && player.slot === slot.id) return Object.assign({}, player, { live: false, self: true });
@@ -298,7 +399,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         return Object.assign({}, remote, live, { live: FamilieNet.isConnected(), npc: false });
       }
       return npcs[slot.id] || null;
-    }).filter(Boolean);
+    }).filter((person) => person && !isGhostGuest(person));
   }
 
   function renderOnline() {
@@ -307,6 +408,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       return '<button type="button" class="online-chip' + (p.npc ? " is-npc" : "") + '" data-goto="' + escapeHtml(p.slot || p.id) + '"><i style="background:' + (p.color || "#1aa38a") + '"></i>' + escapeHtml(p.name || "Spiller") + live + "</button>";
     });
     if (ludo) chips.push('<button type="button" class="online-chip is-npc" data-goto="ludo"><i style="background:#8a5a32"></i>Ludo 🐶</button>');
+    yardDogs.forEach((dog) => {
+      chips.push('<button type="button" class="online-chip is-npc" data-goto="' + dog.id + '"><i style="background:' + (dog.kind === "pug" ? "#d7b48a" : "#8a4b2a") + '"></i>' + escapeHtml(dog.name) + "</button>");
+    });
+    (life.babies || []).forEach((baby) => {
+      chips.push('<button type="button" class="online-chip is-npc" data-goto="' + baby.id + '"><i style="background:' + (baby.color || "#e27aa3") + '"></i>' + escapeHtml(baby.name) + " · " + stageLabel(baby.stage) + "</button>");
+    });
     $("onlineRow").innerHTML = chips.join("");
   }
 
@@ -323,7 +430,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     document.querySelector(".dock").classList.toggle("has-exit", player.zone !== "hood");
     $("hint").textContent = player.zone === "hood"
       ? "Trykk for å gå · gå til en dør for å komme inn"
-      : (player.zone === "bank" ? "Snakk med Arve i skranken · Ut tar deg tilbake" : (player.zone === "sondre" ? "Snakk med Sondre og Johanne · Ut tar deg tilbake" : "Pynt rommet · Ut tar deg tilbake"));
+      : (player.zone === "bank" ? "Snakk med Arve i skranken · Ut tar deg tilbake" : (player.zone === "sondre" ? "Snakk med Sondre og Johanne · Ut tar deg tilbake" : (["bibliotek", "bar", "museum", "kino", "kafe"].indexOf(player.zone) >= 0 ? "Trykk på ting i rommet · Ut tar deg tilbake" : "Pynt rommet · Ut tar deg tilbake")));
     fillTransferTargets();
   }
 
@@ -384,6 +491,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function blockedHood(x, y) {
     if (x < 24 || y < 24 || x > WORLD.w - 24 || y > WORLD.h - 24) return true;
+    if (Math.hypot(x - 500, y - 390) < 62) return true;
+    if (Math.hypot((x - 345) / 52, (y - 700) / 36) < 1) return true;
+
     return Object.keys(HOUSES).some((id) => {
       const h = HOUSES[id];
       const inside = x > h.x + 8 && x < h.x + h.w - 8 && y > h.y + 8 && y < h.y + h.h - 8;
@@ -395,7 +505,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function blockedRoom(x, y) {
     if (x < 46 || y < 100 || x > ROOM.w - 46 || y > ROOM.h - 42) return true;
     if (player && player.zone === "bank" && x > 188 && x < 452 && y > 236 && y < 338) return true;
-    if (player && player.zone !== "hood" && player.zone !== "bank") {
+    if (player && ["stine", "gerd", "einar", "karoline", "sondre", "nusa"].indexOf(player.zone) >= 0) {
       const blocks = [
         { x: 173, y: 382, w: 72, h: 38 },
         { x: 479, y: 182, w: 72, h: 82 },
@@ -404,12 +514,24 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         { x: 142, y: 98, w: 82, h: 30 },
         { x: 404, y: 476, w: 58, h: 40 },
         { x: 592, y: 538, w: 42, h: 42 },
+        { x: 511, y: 507, w: 28, h: 30 },
         { x: 17, y: 201, w: 22, h: 22 },
         { x: 614, y: 338, w: 22, h: 22 }
       ];
       if (blocks.some((b) => Math.abs(x - b.x) < b.w && Math.abs(y - b.y) < b.h)) return true;
     }
     return false;
+  }
+
+  function keepOutOfFountain(person) {
+    if (!person || (person.zone && person.zone !== "hood")) return;
+    const dx = person.x - 500;
+    const dy = person.y - 390;
+    const d = Math.hypot(dx, dy);
+    if (d >= 62) return;
+    const push = 64 / (d || 1);
+    person.x = 500 + (d ? dx * push : 0);
+    person.y = 390 + (d ? dy * push : 64);
   }
 
   function blocked(x, y) {
@@ -472,6 +594,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       $("arveLine").textContent = "Hei! Jeg er Arve. Velkommen til SimBanken.";
     }
     placeLudo(id);
+    placeYardDogs(id);
     syncNursery(id);
   }
 
@@ -493,6 +616,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
     placeFamilyHomes("hood");
     placeLudo("hood");
+    placeYardDogs("hood");
+    syncNursery("hood");
   }
 
   function addBubble(ownerId, text, x, y) {
@@ -527,6 +652,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function findPerson(idOrSlot) {
     if (idOrSlot === "ludo") return ludo;
+    const yard = yardDogs.find((d) => d.id === idOrSlot);
+    if (yard) return yard;
+    const kid = (life.babies || []).find((b) => b.id === idOrSlot);
+    if (kid) return Object.assign({ slot: kid.id, child: true }, kid);
     return familyPeople().find((p) => p.id === idOrSlot || p.slot === idOrSlot) || (idOrSlot === "arve" ? { id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank" } : null);
   }
 
@@ -1030,20 +1159,25 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     bubbles = bubbles.filter((b) => b.until > now);
     fx = fx.filter((b) => b.until > now);
     const people = currentPeople();
-    layer.innerHTML = bubbles.map((b) => {
-      const owner = people.find((p) => p.id === b.ownerId || p.slot === b.ownerId);
-      const x = owner ? owner.x : b.x;
-      const y = owner ? owner.y : b.y;
-      if (owner && player && owner.zone && owner.zone !== player.zone && b.ownerId !== "arve") return "";
-      const s = owner && world3d ? world3d.projectPerson(owner.id, x, y, player ? player.zone : "hood") : worldToScreen(x, y);
-      return '<div class="bubble" style="left:' + s.x + "px;top:" + (s.y - 18) + 'px">' + escapeHtml(b.text) + "</div>";
+    const loose = bubbles.filter((b) => !people.some((p) => p.id === b.ownerId || p.slot === b.ownerId));
+    layer.innerHTML = loose.map((b) => {
+      const s = worldToScreen(b.x, b.y);
+      return '<div class="bubble" style="left:' + s.x + "px;top:" + (s.y - 46) + 'px">' + escapeHtml(b.text) + "</div>";
     }).join("");
     if (tags) {
       tags.innerHTML = people.filter((p) => !player || p.zone === player.zone || p.id === "arve").map((p) => {
         const s = world3d ? world3d.projectPerson(p.id, p.x, p.y, player ? player.zone : "hood") : worldToScreen(p.x, p.y);
         const live = p.live && !p.self && !p.npc && FamilieNet.isConnected() ? '<span class="live-tag">LIVE</span>' : "";
-        return '<div class="nametag" style="left:' + s.x + "px;top:" + (s.y - 28) + 'px">' + escapeHtml(p.name || "") + live + "</div>";
-      }).join("");
+        let speech = "";
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          if (b.ownerId === p.id || b.ownerId === p.slot) { speech = b.text; break; }
+        }
+        const bubble = speech ? '<div class="bubble">' + escapeHtml(speech) + "</div>" : "";
+        return '<div class="sim-label" style="left:' + s.x + "px;top:" + s.y + 'px">' + bubble + '<div class="nametag">' + escapeHtml(p.name || "") + live + "</div></div>";
+      }).join("") + babyLabels() + yardLabels();
+      separateNameplates();
+      separateSpeechLabels();
     }
     drawHouseTags();
     if (fxLayer) {
@@ -1056,15 +1190,116 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
   }
 
+  function babyNeedBadge(baby) {
+    if (!baby) return "";
+    if ((baby.food ?? 80) < 35) return "🍼";
+    if ((baby.diaper ?? 80) < 35) return "🧷";
+    if ((baby.comfort ?? 80) < 35) return "😴";
+    return "";
+  }
+
+  function babyLabels() {
+    if (!world3d || !player) return "";
+    return (life.babies || []).filter((baby) => (!baby.stage || baby.stage === "baby") && babyVisible(baby)).map((baby) => {
+      const s = world3d.projectAt(baby.x, baby.y, baby.zone || player.zone, 1.15);
+      const badge = babyNeedBadge(baby);
+      let speech = "";
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        if (bubbles[i].ownerId === baby.id) { speech = bubbles[i].text; break; }
+      }
+      return '<div class="sim-label" style="left:' + s.x + "px;top:" + s.y + 'px">' +
+        (speech ? '<div class="bubble">' + escapeHtml(speech) + "</div>" : "") +
+        (badge ? '<div class="care-badge">' + badge + "</div>" : "") +
+        '<div class="nametag">' + escapeHtml(baby.name || "Baby") + "</div></div>";
+    }).join("");
+  }
+
+  function babyVisible(baby) {
+    if (!baby || !player) return false;
+    if (baby.pushing) return baby.zone === player.zone;
+    if (player.zone === baby.house) return true;
+    return player.zone === "hood" && (baby.zone === "hood" || baby.zone === baby.house);
+  }
+
+  function separateNameplates() {
+    const stacks = Array.from(document.querySelectorAll("#nametags .sim-label"));
+    for (let pass = 0; pass < 10; pass++) {
+      let moved = false;
+      for (let i = 0; i < stacks.length; i++) {
+        const a = stacks[i].querySelector(".nametag");
+        if (!a) continue;
+        const ar = a.getBoundingClientRect();
+        for (let j = i + 1; j < stacks.length; j++) {
+          const b = stacks[j].querySelector(".nametag");
+          if (!b) continue;
+          const br = b.getBoundingClientRect();
+          const hit = !(ar.right < br.left - 2 || ar.left > br.right + 2 || ar.bottom < br.top - 2 || ar.top > br.bottom + 2);
+          if (!hit) continue;
+          const lower = ar.top <= br.top ? stacks[j] : stacks[i];
+          const upperRect = ar.top <= br.top ? ar : br;
+          const lowerRect = ar.top <= br.top ? br : ar;
+          const top = parseFloat(lower.style.top) || 0;
+          lower.style.top = (top + (upperRect.bottom - lowerRect.top + 4)) + "px";
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
+  function separateSpeechLabels() {
+    const stacks = Array.from(document.querySelectorAll(".sim-label"));
+    for (let pass = 0; pass < 8; pass++) {
+      let moved = false;
+      stacks.forEach((stack) => {
+        const bubble = stack.querySelector(".bubble");
+        if (!bubble) return;
+        const br = bubble.getBoundingClientRect();
+        stacks.forEach((other) => {
+          if (other === stack) return;
+          const tag = other.querySelector(".nametag");
+          if (!tag) return;
+          const tr = tag.getBoundingClientRect();
+          const hit = !(br.right < tr.left - 2 || br.left > tr.right + 2 || br.bottom < tr.top - 2 || br.top > tr.bottom + 2);
+          if (!hit) return;
+          const top = parseFloat(stack.style.top) || 0;
+          stack.style.top = (top - (br.bottom - tr.top + 10)) + "px";
+          moved = true;
+        });
+      });
+      if (!moved) break;
+    }
+  }
+
   function currentPeople() {
-    const list = familyPeople();
+    const list = familyPeople().concat(householdKids());
     if (player && player.zone === "bank") list.push({ id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank", style: "short", color: "#243040" });
     if (ludo) list.push(ludo);
+    yardDogs.forEach((dog) => list.push(dog));
     list.forEach((p) => {
       p.preg = pregLevelFor(p.slot);
+      p.wedding = weddingLookFor(p.slot);
       if (life.preg && life.preg.carrier === p.slot && life.preg.trimester >= 3 && !p.pose) p.pose = "preg";
     });
     return list;
+  }
+
+  function yardLabels() {
+    if (!world3d || !player || player.zone !== "hood") return "";
+    const sheep = [
+      { id: "sheep-0", name: "Sau", x: 500, y: 705 },
+      { id: "sheep-1", name: "Sau", x: 548, y: 722 },
+      { id: "sheep-2", name: "Sau", x: 468, y: 728 }
+    ];
+    return sheep.map((s) => {
+      let speech = "";
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        if (bubbles[i].ownerId === s.id) { speech = bubbles[i].text; break; }
+      }
+      if (!speech) return "";
+      const p = world3d.projectAt(s.x, s.y, "hood", 1.05);
+      return '<div class="sim-label" style="left:' + p.x + "px;top:" + p.y + 'px"><div class="bubble">' + escapeHtml(speech) + "</div></div>";
+    }).join("");
   }
 
   function drawHouseTags() {
@@ -1076,7 +1311,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
     layer.innerHTML = Object.keys(HOUSES).map((id) => {
       const h = HOUSES[id];
-      const s = world3d.projectAt(h.x + h.w / 2, h.y + 18, "hood", id === "karoline" ? 5.4 : 4.35);
+      const tall = id === "karoline" ? 5.4 : id === "nusa" ? 6.2 : (id === "bibliotek" || id === "kafe" || id === "bar" || id === "museum" || id === "kino" ? 3.4 : 4.35);
+      const s = world3d.projectAt(h.x + h.w / 2, h.y + 18, "hood", tall);
       return '<div class="house-tag' + (id === "sondre" ? " is-family" : "") + '" style="left:' + s.x + "px;top:" + s.y + 'px">' + escapeHtml(h.name) + "</div>";
     }).join("");
   }
@@ -1099,7 +1335,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (p.pet) return;
       if (world3d && !world3d.people.has(p.id) && !spawning[p.id] && p.id !== player.id) {
         spawning[p.id] = true;
-        world3d.spawnPerson({ id: p.id, model: modelFor(p.slot || "stine", p.style), tint: p.color, look: lookFor(p.slot), scale: scaleFor(p.slot), x: p.x, y: p.y, zone: p.zone || player.zone })
+        world3d.spawnPerson({ id: p.id, model: modelFor(p.child ? "" : (p.slot || "stine"), p.style), tint: p.color, look: lookFor(p.slot), scale: p.scale || scaleFor(p.slot), x: p.x, y: p.y, zone: p.zone || player.zone })
           .catch((err) => console.warn("spawn", err))
           .finally(() => { delete spawning[p.id]; });
       }
@@ -1108,6 +1344,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (ludo && world3d) {
       if (!world3d.pet) world3d.spawnPet(ludo);
       world3d.updatePet(ludo, 0.016);
+    }
+    if (world3d) {
+      yardDogs.forEach((dog) => {
+        if (!(world3d.yardPets || []).some((p) => p.id === dog.id)) world3d.spawnYardPet(dog);
+      });
+      world3d.updateYardPets(yardDogs);
     }
     if (world3d && toddler) {
       if (!world3d.toddler) world3d.spawnToddler(toddler);
@@ -1146,7 +1388,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (keys.ArrowRight || keys.d || keys.D || pad.right) dx += 1;
       if (keys.ArrowUp || keys.w || keys.W || pad.up) dy -= 1;
       if (keys.ArrowDown || keys.s || keys.S || pad.down) dy += 1;
-      if (dx || dy) {
+      if (pairAct || sickAct) {
+        target = null;
+      } else if (dx || dy) {
         target = null;
         player.pose = null;
         const len = Math.hypot(dx, dy) || 1;
@@ -1177,11 +1421,18 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       });
       tickNpcs(dt);
       tickLudo(dt);
+      tickYardDogs(dt);
+      tickSheepNear();
       tickPair(dt);
       tickPreg(dt);
+      tickSick(dt);
+      tickWedding();
+      keepOutOfFountain(player);
+      tickBabies(dt);
       tickToddler(dt);
-      needs.hunger = Math.max(0, needs.hunger - dt * 0.35);
-      needs.energy = Math.max(0, needs.energy - dt * 0.22);
+      const pregDrain = life.preg && life.preg.trimester >= 2 && (life.preg.carrier === player.slot || life.preg.partner === player.slot) ? 1.35 : 1;
+      needs.hunger = Math.max(0, needs.hunger - dt * 0.35 * pregDrain);
+      needs.energy = Math.max(0, needs.energy - dt * 0.22 * pregDrain);
       needs.fun = Math.max(0, needs.fun - dt * 0.28);
       needs.social = Math.max(0, needs.social - dt * 0.2);
       needs.hygiene = Math.max(0, needs.hygiene - dt * 0.18);
@@ -1227,11 +1478,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       persist();
     }
     if (evt.type === "life" && payload) {
-      life = Object.assign({ status: {}, homes: {}, babies: [], preg: null }, payload);
+      life = Object.assign({ status: {}, homes: {}, babies: [], preg: null, wedding: null }, payload);
       persist();
       renderFamily();
       renderPregHud();
-      if (player && player.zone !== "hood") syncNursery(player.zone);
+      if (player) syncNursery(player.zone);
     }
     if (evt.type === "act" && payload && payload.id) {
       const who = remotes[payload.id];
@@ -1301,7 +1552,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (saved && saved.needs) needs = Object.assign(needs, saved.needs);
     if (saved && saved.rels) rels = saved.rels;
     if (saved && saved.romance) romance = saved.romance;
-    if (saved && saved.life) life = Object.assign({ status: {}, homes: {}, babies: [], preg: null }, saved.life);
+    if (saved && saved.life) life = Object.assign({ status: {}, homes: {}, babies: [], preg: null, wedding: null }, saved.life);
     lobby.hidden = true;
     app.hidden = false;
     document.body.classList.add("playing");
@@ -1329,7 +1580,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     placeFamilyHomes(player.zone);
     spawnLudo();
     placeLudo(player.zone);
-    if (player.zone !== "hood") syncNursery(player.zone);
+    spawnYardDogs();
+    placeYardDogs(player.zone);
+    syncNursery(player.zone);
     running = true;
     loopId += 1;
     lastTs = performance.now();
@@ -1438,6 +1691,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       }
       if (pick) {
         if (world3d.highlight) world3d.highlight(pick);
+        if (pick.type === "shower") doNeed("shower");
+        if (pick.type === "sink") doNeed("fresh");
         openPie(pick, e.clientX, e.clientY);
         return;
       }
@@ -1490,6 +1745,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     });
     $("btnMenu").addEventListener("click", () => openSheet("menuSheet"));
     $("btnFamily").addEventListener("click", () => { renderFamily(); openSheet("familySheet"); });
+    $("familyList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-birthday]");
+      if (btn) ageUpChild((life.babies || []).find((b) => b.id === btn.getAttribute("data-birthday")), true);
+    });
     $("babyForm").addEventListener("submit", (e) => {
       e.preventDefault();
       nameBaby($("babyName").value);
@@ -1504,7 +1763,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     $("btnBirth").addEventListener("click", startBirth);
     $("babyCareSheet").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-baby]");
-      if (btn) careBaby(btn.getAttribute("data-baby") === "feed" ? "feedbaby" : btn.getAttribute("data-baby") === "diaper" ? "diaper" : btn.getAttribute("data-baby") === "cuddle" ? "cuddlebaby" : "growbaby");
+      if (btn) {
+        const act = btn.getAttribute("data-baby");
+        careBaby(act === "feed" ? "feedbaby" : act === "diaper" ? "diaper" : act === "cuddle" ? "cuddlebaby" : act === "walk" ? "walkbaby" : "growbaby", $("babyCareSheet").dataset.baby);
+      }
     });
     $("talkTopics").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-topic]");
@@ -1658,7 +1920,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     else if (pick.type === "fridge" || pick.type === "kitchen") { title = "Kjøkken"; actions = [{ id: "cook", label: "Lag mat" }, { id: "snack", label: "Ta en snack" }, { id: "wash", label: "Vask deg" }]; }
     else if (pick.type === "dining") { title = "Spisebord"; actions = [{ id: "eat", label: "Spis middag" }, { id: "snack", label: "Ta en snack" }]; }
     else if (pick.type === "bed") { title = "Seng"; actions = [{ id: "sleep", label: "Sov" }, { id: "nap", label: "Ta en lur" }]; }
-    else if (pick.type === "shower") { title = "Bad"; actions = [{ id: "shower", label: "Ta en dusj" }, { id: "fresh", label: "Frisk opp" }]; }
+    else if (pick.type === "shower" || pick.type === "toilet" || pick.type === "sink") { title = "Bad"; actions = [{ id: "shower", label: "Ta en dusj" }, { id: "fresh", label: "Vask hendene" }]; }
     else if (pick.type === "stereo") { title = "Stereo"; actions = [{ id: "dance", label: "Dans" }]; }
     else if (pick.type === "fountain") { title = "Fontene"; actions = [{ id: "wish", label: "Ønsk deg noe" }]; }
     else if (pick.type === "garden") { title = "Hage"; actions = [{ id: "water", label: "Vann blomster" }]; }
@@ -1674,13 +1936,28 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
     else if (pick.type === "door") { title = (houseById(pick.house) || {}).name || "Dør"; actions = [{ id: "enter", label: "Gå inn", house: pick.house }]; }
     else if (pick.type === "dog") {
-      title = "Ludo 🐶";
-      actions = [
-        { id: "pet", label: "Klapp Ludo" },
-        { id: "treat", label: "Gi godbit" },
-        { id: "fetch", label: "Lek apport" }
-      ];
+      const dog = findPerson(pick.id) || ludo;
+      title = (dog && dog.name) || "Ludo 🐶";
+      actions = pick.id === "ludo" || !pick.id
+        ? [{ id: "pet", label: "Klapp Ludo" }, { id: "treat", label: "Gi godbit" }, { id: "fetch", label: "Lek apport" }]
+        : [{ id: "pet", label: "Klapp" }, { id: "treat", label: "Gi godbit" }, { id: "fetch", label: "Lek med" }];
     }
+    else if (pick.type === "pitch" || pick.type === "ball") { title = "Fotballbane"; actions = [{ id: "football", label: "Spill fotball" }, { id: "shoot", label: "Skyt mål!" }]; }
+    else if (pick.type === "pool") { title = "Svømmebasseng"; actions = [{ id: "swim", label: "Bad i bassenget" }]; }
+    else if (pick.type === "sheep") { title = "Sau"; actions = [{ id: "baa", label: "Si hei til sauen" }]; }
+    else if (pick.type === "easel") { title = "Staffeli"; actions = [{ id: "paint", label: "Mal på staffeli" }]; }
+    else if (pick.type === "guitar") { title = "Gitar"; actions = [{ id: "guitar", label: "Spill gitar" }]; }
+    else if (pick.type === "yoga") { title = "Yogamatte"; actions = [{ id: "yoga", label: "Tren / yoga" }]; }
+    else if (pick.type === "herbs") { title = "Blomsterkasse"; actions = [{ id: "garden", label: "Vann urtene" }]; }
+    else if (pick.type === "books") { title = "Bibliotek"; actions = [{ id: "read", label: "Les bok" }, { id: "study", label: "Studer" }]; }
+    else if (pick.type === "study") { title = "Lesesal"; actions = [{ id: "study", label: "Studer" }, { id: "read", label: "Les bok" }]; }
+    else if (pick.type === "bar") { title = "Bar"; actions = [{ id: "drink", label: "Ta ein drink" }, { id: "barchat", label: "Prat i baren" }]; }
+    else if (pick.type === "art") { title = "Museum"; actions = [{ id: "art", label: "Sjå kunst" }, { id: "discuss", label: "Diskuter utstilling" }]; }
+    else if (pick.type === "film") { title = "Kino"; actions = [{ id: "film", label: "Sjå film" }, { id: "popcorn", label: "Kjøp popcorn" }]; }
+    else if (pick.type === "popcorn") { title = "Popcorn"; actions = [{ id: "popcorn", label: "Kjøp popcorn" }, { id: "film", label: "Sjå film" }]; }
+    else if (pick.type === "coffee") { title = "Kafé"; actions = [{ id: "coffee", label: "Drikk kaffi" }, { id: "bun", label: "Kjøp bolle" }, { id: "cafechat", label: "Prat på kafé" }]; }
+    else if (pick.type === "pastry") { title = "Kakefat"; actions = [{ id: "bun", label: "Kjøp bolle" }, { id: "coffee", label: "Drikk kaffi" }]; }
+    else if (pick.type === "cafe") { title = "Kafébord"; actions = [{ id: "cafechat", label: "Prat på kafé" }, { id: "coffee", label: "Drikk kaffi" }]; }
     else if (pick.type === "placed") {
       title = "Møbel";
       actions = [
@@ -1692,9 +1969,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
     else if (pick.type === "baby" || pick.type === "toddler") {
       const baby = (life.babies || []).find((b) => b.id === pick.id) || (life.babies || [])[0];
-      $("babyCareName").textContent = baby ? baby.name : "Baby";
-      $("babyCareSheet").dataset.baby = baby ? baby.id : "";
-      openSheet("babyCareSheet");
+      openBabyCare(baby);
       return;
     }
     else if (pick.type === "sim" && pick.id !== player.id) {
@@ -1733,7 +2008,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         { id: "diaper", label: "Skift bleie" },
         { id: "cuddlebaby", label: "Kos / Vugg" }
       ];
-      if (baby && baby.stage !== "toddler") actions.push({ id: "growbaby", label: "La babyen vekse opp (Småbarn)" });
+      if (baby && baby.stage !== "adult") actions.push({ id: "growbaby", label: "Feir bursdag 🎂" });
     }
     if (!actions.length && !pieSocial.length) return;
     menu.hidden = false;
@@ -1824,7 +2099,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (["flirt", "kiss", "godate", "date", "marry", "movein", "baby"].indexOf(id) >= 0) {
       doRomance(id, pick && pick.id);
     }
-    if (id === "pet" || id === "treat" || id === "fetch") doPet(id);
+    if (id === "pet" || id === "treat" || id === "fetch") doPet(id, pieTarget && pieTarget.id);
+    if (id === "football" || id === "shoot") playFootball();
+    if (id === "swim") swimPool();
+    if (id === "baa") baaSheep(pieTarget && pieTarget.id);
+    if (["paint", "guitar", "yoga", "garden", "read", "study", "drink", "barchat", "art", "discuss", "film", "popcorn", "coffee", "bun", "cafechat"].indexOf(id) >= 0) doHobby(id);
     persist();
   }
 
@@ -1851,8 +2130,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "sofa") sitOnSofa();
     if (kind === "bed") lieOnBed();
     if (kind === "dining") {
-      player.x = 404;
-      player.y = 500;
+      player.x = 439;
+      player.y = 521;
       player.pose = "sit";
       player.face = Math.PI;
       addBubble(player.id, "🍽️", player.x, player.y);
@@ -1865,8 +2144,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function sitOnSofa() {
     if (!player || player.zone === "hood") return;
+    pairAct = null;
     player.x = 173;
-    player.y = 382;
+    player.y = 378;
     player.pose = "sit";
     player.face = Math.PI;
     target = null;
@@ -1982,6 +2262,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (payload.toSlot && payload.toSlot !== player.slot && payload.toId !== player.id) return;
     if (["flirt", "kiss", "godate", "date", "marry", "movein", "baby"].indexOf(payload.kind) >= 0 && !canRomance(player.slot, payload.fromSlot)) return;
     const from = remotes[payload.from] || findPerson(payload.from);
+    if (payload.kind === "marry" && from) {
+      setLifeStatus(payload.fromSlot, "married");
+      startWedding(from, false);
+      return;
+    }
     addBubble(payload.from, payload.kind === "hug" ? "❤️" : payload.kind === "joke" ? "😂" : "💬", payload.x, payload.y);
     if (from) setAction(from, payload.kind === "joke" ? "Laugh" : payload.kind === "highfive" ? "Cheer" : "Talk", 2400);
     setAction(player, payload.kind === "joke" ? "Laugh" : "Talk", 2400);
@@ -2054,6 +2339,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const slot = SLOTS[i];
       if (player && player.slot === slot.id) continue;
       if (liveBySlot(slot.id)) continue;
+      if (slot.id === "gjest") continue;
       npcs[slot.id] = makeNpc(slot);
       if (world3d) {
         await world3d.spawnPerson({
@@ -2101,6 +2387,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (!player) return;
     SLOTS.forEach((slot) => {
       if (slot.id === player.slot) return;
+      if (slot.id === "gjest" && !liveBySlot(slot.id)) {
+        if (npcs[slot.id]) {
+          if (world3d) world3d.removePerson(npcs[slot.id].id);
+          delete npcs[slot.id];
+        }
+        return;
+      }
       const live = liveBySlot(slot.id);
       if (live && npcs[slot.id]) {
         if (world3d) world3d.removePerson(npcs[slot.id].id);
@@ -2127,6 +2420,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function canRomance(a, b) {
     if (!a || !b || a === b) return false;
     if (isTeen(a) || isTeen(b)) return false;
+    const kidA = (life.babies || []).find((baby) => baby.id === a);
+    const kidB = (life.babies || []).find((baby) => baby.id === b);
+    if ((kidA && kidA.stage !== "adult") || (kidB && kidB.stage !== "adult")) return false;
     if (a === "arve" || b === "arve" || a === "ludo" || b === "ludo") return false;
     return true;
   }
@@ -2201,12 +2497,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "marry") {
       bumpRomance(other.slot, 10);
       setLifeStatus(other.slot, "married");
-      addBubble(player.id, "Ja! 💍", player.x, player.y);
-      addBubble(other.id, "💍", other.x, other.y);
-      addFx(player.id, "💍");
-      addFx(other.id, "🎉");
-      sfx("fanfare");
-      toast("Gratulerer! Dere er gift");
+      startWedding(other, true);
     }
     if (kind === "movein") {
       const home = (SLOTS.find((s) => s.id === player.slot) || {}).house || "stine";
@@ -2231,22 +2522,167 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (!name || !player || !canRomance(player.slot, partner)) return;
     const home = (life.preg && life.preg.house) || life.homes[player.slot] || ((SLOTS.find((s) => s.id === player.slot) || {}).house) || "stine";
     const gender = babyGender === "surprise" ? (Math.random() < 0.5 ? "boy" : "girl") : babyGender;
-    life.babies.push({ id: "baby-" + Date.now(), name: name, gender: gender, stage: "baby", parents: [player.slot, partner], house: home, x: 470, y: 460, zone: home });
+    life.babies.push({
+      id: "baby-" + Date.now(), name: name, gender: gender, stage: "baby", parents: [player.slot, partner], house: home,
+      x: player.x + 26, y: player.y + 8, zone: player.zone === "hood" ? "hood" : home,
+      food: 78, diaper: 74, comfort: 80, pushing: false, cryAt: 0,
+      bornAt: Date.now(), nextAgeAt: Date.now() + 120000,
+      style: gender === "girl" ? "long" : "short",
+      color: gender === "girl" ? "#e27aa3" : "#3a5f9a"
+    });
     life.preg = null;
     FamilieNet.send("life", life);
     persist();
     $("babySheet").hidden = true;
-    addBubble(player.id, "Velkommen, " + name + "!", player.x, player.y);
-    if (world3d) world3d.burstHearts(player.x, player.y, player.zone, 0xf0d36a);
+    addBubble(player.id, "Velkommen, " + name + "! Nyfødt 👶", player.x, player.y);
+    if (world3d) {
+      world3d.burstHearts(player.x, player.y, player.zone, 0xf0d36a);
+      if (world3d.burstConfetti) world3d.burstConfetti(player.x, player.y, player.zone);
+    }
     sfx("fanfare");
-    toast(name + " er født");
+    toast(name + " er født · Nyfødt i barnevogna");
     syncNursery(player.zone);
     renderFamily();
+    renderOnline();
     renderPregHud();
   }
 
+  function stageLabel(stage) {
+    if (stage === "toddler") return "Småbarn";
+    if (stage === "child") return "Barn";
+    if (stage === "teen") return "Ungdom";
+    if (stage === "adult") return "Voksen";
+    return "Nyfødt";
+  }
+
+  function nextStage(stage) {
+    if (stage === "baby" || !stage) return "toddler";
+    if (stage === "toddler") return "child";
+    if (stage === "child") return "teen";
+    if (stage === "teen") return "adult";
+    return "adult";
+  }
+
+  function childScale(stage) {
+    if (stage === "child") return { x: 0.62, y: 0.58, z: 0.62 };
+    if (stage === "teen") return { x: 0.84, y: 0.8, z: 0.84 };
+    return { x: 1, y: 1, z: 1 };
+  }
+
+  function householdKids() {
+    return (life.babies || []).filter((baby) => baby.stage === "child" || baby.stage === "teen" || baby.stage === "adult").map((baby) => ({
+      id: baby.id,
+      slot: baby.id,
+      name: baby.name,
+      child: true,
+      stage: baby.stage,
+      gender: baby.gender,
+      style: baby.style || (baby.gender === "girl" ? "long" : "short"),
+      color: baby.color || (baby.gender === "girl" ? "#e27aa3" : "#3a5f9a"),
+      x: baby.x || 320,
+      y: baby.y || 430,
+      zone: baby.zone || baby.house,
+      scale: childScale(baby.stage),
+      npc: true,
+      live: false
+    }));
+  }
+
+  function ageUpChild(baby, manual) {
+    if (!baby || baby.stage === "adult") return;
+    baby.stage = nextStage(baby.stage);
+    baby.nextAgeAt = Date.now() + (baby.stage === "toddler" ? 150000 : baby.stage === "child" ? 180000 : baby.stage === "teen" ? 210000 : 0);
+    baby.zone = baby.stage === "toddler" ? baby.house : (player && player.zone === "hood" ? "hood" : baby.house);
+    baby.x = baby.x || 320;
+    baby.y = baby.y || 430;
+    FamilieNet.send("life", life);
+    persist();
+    toast((manual ? "Bursdag! " : "") + baby.name + " er blitt " + stageLabel(baby.stage).toLowerCase() + " 🎂");
+    sfx("fanfare");
+    addBubble(baby.id, stageLabel(baby.stage) + "!", baby.x, baby.y);
+    if (world3d) world3d.burstHearts(baby.x, baby.y, baby.zone || (player && player.zone) || "hood", 0xf0d36a);
+    syncNursery(player ? player.zone : baby.house);
+    renderFamily();
+    renderOnline();
+  }
+
+  function tickAging() {
+    if (!player) return;
+    (life.babies || []).forEach((baby) => {
+      if (!baby.nextAgeAt) baby.nextAgeAt = Date.now() + 120000;
+      if (baby.stage !== "adult" && Date.now() >= baby.nextAgeAt) ageUpChild(baby, false);
+    });
+  }
+
   function isFemale(slot) {
-    return slot === "stine" || slot === "johanne";
+    return slot === "stine" || slot === "johanne" || slot === "gerd";
+  }
+
+  function weddingLookFor(slot) {
+    if (!life.wedding || Date.now() > (life.wedding.until || 0)) return null;
+    if (life.wedding.a !== slot && life.wedding.b !== slot) return null;
+    return isFemale(slot) ? "dress" : "tuxedo";
+  }
+
+  function showWeddingBanner(on) {
+    const banner = $("weddingBanner");
+    if (banner) banner.hidden = !on;
+  }
+
+  function startWedding(other, local) {
+    if (!player || !other || !canRomance(player.slot, other.slot)) {
+      toast("Dette er bare for voksne");
+      return;
+    }
+    if (other.zone !== player.zone) {
+      other.zone = player.zone;
+      other.x = player.x + 36;
+      other.y = player.y + 8;
+    }
+    life.wedding = { a: player.slot, b: other.slot, until: Date.now() + 11000 };
+    FamilieNet.send("life", life);
+    persist();
+    weddingAct = { otherId: other.id, otherSlot: other.slot, until: performance.now() + 11000 };
+    startPair("wedding", other);
+    addBubble(player.id, "Vil du gifte deg? 💍", player.x, player.y);
+    addBubble(other.id, "Ja! 💐", other.x, other.y);
+    addFx(player.id, "💍");
+    addFx(other.id, "💐");
+    showWeddingBanner(true);
+    sfx("wedding");
+    toast("💍 Ringen blir bytta!");
+    if (world3d) {
+      const mx = (player.x + other.x) / 2;
+      const my = (player.y + other.y) / 2;
+      world3d.burstHearts(mx, my, player.zone, 0xf0d36a);
+      if (world3d.burstRingExchange) world3d.burstRingExchange(mx, my, player.zone);
+      if (world3d.burstConfetti) world3d.burstConfetti(mx, my, player.zone);
+    }
+    setTimeout(() => {
+      if (!player || !other) return;
+      addBubble(player.id, "💍", player.x, player.y);
+      addBubble(other.id, "Nygift! 💍", other.x, other.y);
+      toast("💍 Nygift!");
+    }, 1600);
+    if (local) renderFamily();
+  }
+
+  function tickWedding() {
+    if (life.wedding && Date.now() > (life.wedding.until || 0)) {
+      life.wedding = null;
+      persist();
+    }
+    if (life.wedding && Date.now() <= (life.wedding.until || 0)) showWeddingBanner(true);
+    if (!weddingAct) {
+      if (!life.wedding) showWeddingBanner(false);
+      return;
+    }
+    if (performance.now() > weddingAct.until) {
+      weddingAct = null;
+      life.wedding = null;
+      showWeddingBanner(false);
+      persist();
+    }
   }
 
   function pregLevelFor(slot) {
@@ -2276,65 +2712,124 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     return !!(player && canRomance(player.slot, slot) && !life.preg);
   }
 
-  function startPair(kind, other) {
-    if (!player || !other) return;
-    const dx = other.x - player.x;
-    const dy = other.y - player.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const gap = 20;
-    const tx = other.x - (dx / dist) * gap;
-    const ty = other.y - (dy / dist) * gap;
-    target = { x: tx, y: ty };
-    if (other.npc) {
-      other.x = player.x + (dx / dist) * Math.min(dist, gap + 8);
-      other.y = player.y + (dy / dist) * Math.min(dist, gap + 8);
-    }
-    pairAct = { kind: kind, otherId: other.id, otherSlot: other.slot, phase: "walk", until: 0 };
+  function pairGap(kind) {
+    const world = kind === "hug" ? 0.38 : (kind === "kiss" || kind === "wedding") ? 0.44 : 0.56;
+    const scale = player && player.zone !== "hood" ? 0.016 : 0.036;
+    return world / scale;
   }
 
-  function tickPair() {
+  function pairLocked(person) {
+    if (!person) return false;
+    if (weddingAct && (person === player || person.id === weddingAct.otherId || person.slot === weddingAct.otherSlot)) return true;
+    if (!pairAct) return false;
+    return person === player || person.id === pairAct.otherId || person.slot === pairAct.otherSlot;
+  }
+
+  function stepPerson(person, tx, ty, dt, isPlayer) {
+    const vx = tx - person.x;
+    const vy = ty - person.y;
+    const dist = Math.hypot(vx, vy);
+    if (dist < 1.1) {
+      person.x = tx;
+      person.y = ty;
+      return true;
+    }
+    const step = Math.min(dist, 78 * dt);
+    const nx = person.x + (vx / dist) * step;
+    const ny = person.y + (vy / dist) * step;
+    if (isPlayer) tryMove(nx, ny);
+    else if (person.zone === "hood") {
+      if (!blockedHood(nx, person.y)) person.x = nx;
+      if (!blockedHood(person.x, ny)) person.y = ny;
+    } else {
+      if (!blockedRoom(nx, person.y)) person.x = nx;
+      if (!blockedRoom(person.x, ny)) person.y = ny;
+    }
+    return false;
+  }
+
+  function startPair(kind, other) {
+    if (!player || !other) return;
+    target = null;
+    player.pose = null;
+    other.pose = null;
+    other.tx = other.x;
+    other.ty = other.y;
+    other.wanderAt = performance.now() + 8000;
+    const hold = kind === "wedding" ? 7000 : kind === "kiss" ? 3200 : kind === "hug" ? 3000 : 2600;
+    pairAct = { kind: kind, otherId: other.id, otherSlot: other.slot, phase: "walk", until: 0, hold: hold, heartsAt: 0 };
+  }
+
+  function tickPair(dt) {
     if (!pairAct || !player) return;
     const other = findPerson(pairAct.otherId) || findPerson(pairAct.otherSlot);
     if (!other) { pairAct = null; return; }
-    const dist = Math.hypot(other.x - player.x, other.y - player.y);
+    const gap = pairGap(pairAct.kind);
+    const mx = (player.x + other.x) / 2;
+    const my = (player.y + other.y) / 2;
+    let dx = other.x - player.x;
+    let dy = other.y - player.y;
+    let dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const playerSpot = { x: mx - ux * gap / 2, y: my - uy * gap / 2 };
+    const otherSpot = { x: mx + ux * gap / 2, y: my + uy * gap / 2 };
     if (pairAct.phase === "walk") {
-      if (dist > 26) {
-        target = { x: other.x - 16, y: other.y + 4 };
-        return;
-      }
       target = null;
-      if (other.npc) {
-        other.x = player.x + 16;
-        other.y = player.y;
-      }
-      player.pose = pairAct.kind;
-      other.pose = pairAct.kind;
+      const playerThere = stepPerson(player, playerSpot.x, playerSpot.y, dt || 0.016, true);
+      const otherThere = stepPerson(other, otherSpot.x, otherSpot.y, dt || 0.016, false);
+      other.tx = other.x;
+      other.ty = other.y;
       if (world3d) {
         player.face = world3d.faceToward(player.id, other.x, other.y, player.zone);
         other.face = world3d.faceToward(other.id, player.x, player.y, other.zone || player.zone);
-        world3d.burstHearts((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone, pairAct.kind === "dance" ? 0xf0d36a : 0xe27aa3);
       }
-      if (pairAct.kind === "kiss") {
+      dist = Math.hypot(other.x - player.x, other.y - player.y);
+      if ((!playerThere || !otherThere) && dist > gap + 1.5) return;
+      player.x = playerSpot.x;
+      player.y = playerSpot.y;
+      other.x = otherSpot.x;
+      other.y = otherSpot.y;
+      player.pose = pairAct.kind === "wedding" ? "kiss" : pairAct.kind;
+      other.pose = pairAct.kind === "wedding" ? "kiss" : pairAct.kind;
+      player.poseSide = 1;
+      other.poseSide = -1;
+      if (world3d) {
+        player.face = world3d.faceToward(player.id, other.x, other.y, player.zone);
+        other.face = world3d.faceToward(other.id, player.x, player.y, other.zone || player.zone);
+        world3d.burstHearts((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone, pairAct.kind === "dance" || pairAct.kind === "wedding" ? 0xf0d36a : 0xe27aa3);
+        if (pairAct.kind === "wedding" && world3d.burstConfetti) world3d.burstConfetti((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone);
+      }
+      if (pairAct.kind === "kiss" || pairAct.kind === "wedding") {
         addBubble(player.id, "💋", player.x, player.y);
         sfx("kiss");
       }
       if (pairAct.kind === "hug") addBubble(player.id, "Klem!", player.x, player.y);
       if (pairAct.kind === "dance") addBubble(player.id, "🎵", player.x, player.y);
       pairAct.phase = "act";
-      pairAct.until = performance.now() + 2500;
+      pairAct.until = performance.now() + (pairAct.kind === "wedding" ? 6500 : pairAct.kind === "kiss" ? 2500 : pairAct.kind === "hug" ? 2400 : 2200);
+      pairAct.heartsAt = performance.now() + 700;
       return;
+    }
+    player.pose = pairAct.kind === "wedding" ? "kiss" : pairAct.kind;
+    other.pose = pairAct.kind === "wedding" ? "kiss" : pairAct.kind;
+    player.poseSide = 1;
+    other.poseSide = -1;
+    if (world3d) {
+      player.face = world3d.faceToward(player.id, other.x, other.y, player.zone);
+      other.face = world3d.faceToward(other.id, player.x, player.y, other.zone || player.zone);
+      if (performance.now() > pairAct.heartsAt) {
+        world3d.burstHearts((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone, pairAct.kind === "wedding" ? 0xf0d36a : pairAct.kind === "hug" ? 0xf2b6c8 : 0xe27aa3);
+        if (pairAct.kind === "wedding" && world3d.burstConfetti) world3d.burstConfetti((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone);
+        pairAct.heartsAt = performance.now() + 650;
+      }
     }
     if (performance.now() > pairAct.until) {
       player.pose = null;
       other.pose = null;
+      player.poseSide = 0;
+      other.poseSide = 0;
       pairAct = null;
-    } else {
-      player.pose = pairAct.kind;
-      other.pose = pairAct.kind;
-      if (world3d) {
-        player.face = world3d.faceToward(player.id, other.x, other.y, player.zone);
-        other.face = world3d.faceToward(other.id, player.x, player.y, other.zone || player.zone);
-      }
     }
   }
 
@@ -2346,7 +2841,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const carrier = isFemale(player.slot) ? player.slot : (isFemale(other.slot) ? other.slot : player.slot);
     const partner = carrier === player.slot ? other.slot : player.slot;
     const home = life.homes[player.slot] || ((SLOTS.find((s) => s.id === carrier) || {}).house) || "stine";
-    life.preg = { carrier: carrier, partner: partner, trimester: 1, startedAt: Date.now(), nextAt: Date.now() + 35000, house: home };
+    life.preg = { carrier: carrier, partner: partner, trimester: 1, startedAt: Date.now(), nextAt: Date.now() + 55000, house: home };
     FamilieNet.send("life", life);
     persist();
     const who = (SLOTS.find((s) => s.id === carrier) || {}).name || player.name;
@@ -2356,6 +2851,81 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     toast("Hurra! " + who + " er gravid!");
     renderPregHud();
     renderFamily();
+    startMorningSickness(carrier);
+  }
+
+  function carrierPerson(slot) {
+    if (player && player.slot === slot) return player;
+    return npcs[slot] || null;
+  }
+
+  function startMorningSickness(slot) {
+    const who = carrierPerson(slot);
+    if (!who) return;
+    sickAct = { slot: slot, phase: "go", until: 0 };
+    addBubble(who.id, "🤢 Kvalm!", who.x, who.y);
+    sfx("nausea");
+    toast("Morgonkvalme!");
+  }
+
+  function tickSick(dt) {
+    if (!sickAct || !player || !life.preg) { sickAct = null; return; }
+    const who = carrierPerson(sickAct.slot);
+    if (!who) { sickAct = null; return; }
+    const home = life.preg.house || "stine";
+    const house = HOUSES[home] || HOUSES.stine;
+    if (sickAct.phase === "go") {
+      if (who.zone === "hood") {
+        const dx = house.doorX - who.x;
+        const dy = house.doorY - who.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist > 18) {
+          who.x += (dx / dist) * 150 * dt;
+          who.y += (dy / dist) * 150 * dt;
+          return;
+        }
+        who.zone = home;
+        who.x = 520;
+        who.y = 530;
+        if (who === player) enterHouse(home);
+      }
+      if (who.zone !== home) return;
+      const tx = 511;
+      const ty = 548;
+      const dx = tx - who.x;
+      const dy = ty - who.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        who.x += (dx / dist) * 140 * dt;
+        who.y += (dy / dist) * 140 * dt;
+        who.pose = null;
+        return;
+      }
+      who.x = tx;
+      who.y = ty;
+      who.pose = "sick";
+      who.face = Math.PI;
+      addBubble(who.id, "Å nei, morgonkvalme!", who.x, who.y);
+      sickAct.phase = "sick";
+      sickAct.until = performance.now() + 2200;
+      return;
+    }
+    if (sickAct.phase === "sick") {
+      who.pose = "sick";
+      if (performance.now() > sickAct.until) {
+        who.pose = "preg";
+        addBubble(who.id, "Puh, bedre nå", who.x, who.y);
+        sickAct.phase = "recover";
+        sickAct.until = performance.now() + 1600;
+      }
+      return;
+    }
+    if (performance.now() > sickAct.until) {
+      who.pose = null;
+      sickAct = null;
+    } else {
+      who.pose = "preg";
+    }
   }
 
   function tickPreg() {
@@ -2371,10 +2941,14 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       return;
     }
     life.preg.trimester += 1;
-    life.preg.nextAt = Date.now() + 35000;
+    life.preg.nextAt = Date.now() + 55000;
     FamilieNet.send("life", life);
     persist();
     toast(life.preg.trimester + ". trimester");
+    if (life.preg.trimester >= 2) {
+      addBubble(player.id, "Gravid-cravings!", player.x, player.y);
+      toast("Gravid-cravings! Sult og energi går litt raskere");
+    }
     renderPregHud();
   }
 
@@ -2393,11 +2967,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function syncNursery(zone) {
     if (!world3d) return;
-    const baby = (life.babies || []).find((b) => b.house === zone && b.stage !== "toddler") || null;
+    const baby = (life.babies || []).find((b) => (!b.stage || b.stage === "baby") && babyVisible(b)) || null;
     world3d.setNursery(baby);
-    const grown = (life.babies || []).find((b) => b.house === zone && b.stage === "toddler");
+    const grown = (life.babies || []).find((b) => b.stage === "toddler" && (b.zone === zone || b.house === zone || zone === "hood"));
     if (grown) {
-      toddler = Object.assign({ x: grown.x || 300, y: grown.y || 430, zone: grown.house }, grown);
+      toddler = Object.assign({ x: grown.x || 300, y: grown.y || 430, zone: grown.zone || grown.house }, grown);
       world3d.spawnToddler(toddler);
     } else if (world3d.toddler) {
       world3d.spawnToddler(null);
@@ -2409,40 +2983,92 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const baby = (life.babies || []).find((b) => b.id === babyId) || (life.babies || [])[0];
     if (!baby || !player) return;
     if (kind === "feedbaby" || kind === "feed") {
+      baby.food = Math.min(100, (baby.food ?? 70) + 32);
       needs.fun = Math.min(100, needs.fun + 8);
       addBubble(player.id, baby.name + " fikk mat", player.x, player.y);
+      if (world3d) world3d.burstHearts(baby.x, baby.y, baby.zone || player.zone, 0xe27aa3);
       toast("Matet " + baby.name);
     }
     if (kind === "diaper") {
+      baby.diaper = 100;
       needs.hygiene = Math.min(100, needs.hygiene + 6);
       toast("Skiftet bleie på " + baby.name);
     }
     if (kind === "cuddlebaby" || kind === "cuddle") {
+      baby.comfort = Math.min(100, (baby.comfort ?? 70) + 30);
       needs.social = Math.min(100, needs.social + 10);
       addBubble(player.id, "Så fin du er, " + baby.name, player.x, player.y);
+      if (world3d) world3d.rockStroller = performance.now() + 1800;
       toast("Koset med " + baby.name);
       sfx("tap");
     }
-    if (kind === "growbaby" || kind === "grow") {
-      baby.stage = "toddler";
-      baby.x = 300;
-      baby.y = 430;
-      baby.zone = baby.house;
-      FamilieNet.send("life", life);
-      persist();
-      toast(baby.name + " er blitt småbarn!");
-      sfx("fanfare");
-      syncNursery(player.zone);
-      renderFamily();
+    if (kind === "walkbaby") {
+      baby.pushing = !baby.pushing;
+      baby.zone = baby.pushing ? player.zone : (player.zone === "hood" ? "hood" : baby.house);
+      toast(baby.pushing ? "Du triller " + baby.name : baby.name + " står i vogna");
     }
+    if (kind === "growbaby" || kind === "grow") {
+      ageUpChild(baby, true);
+    }
+    persist();
     $("babyCareSheet").hidden = true;
+    syncNursery(player.zone);
+  }
+
+  function openBabyCare(baby) {
+    if (!baby) return;
+    $("babyCareName").textContent = baby.name || "Baby";
+    $("babyCareSheet").dataset.baby = baby.id;
+    const meters = $("babyMeters");
+    if (meters) {
+      meters.innerHTML = [["Mat", baby.food ?? 80], ["Bleie", baby.diaper ?? 80], ["Kos/Søvn", baby.comfort ?? 80]].map((row) =>
+        '<div class="baby-meter"><span>' + row[0] + '</span><i><b style="width:' + Math.round(row[1]) + '%"></b></i></div>'
+      ).join("");
+    }
+    openSheet("babyCareSheet");
+  }
+
+  function tickBabies(dt) {
+    if (!player) return;
+    (life.babies || []).forEach((baby) => {
+      if (baby.stage && baby.stage !== "baby") return;
+      baby.food = Math.max(0, (baby.food ?? 80) - dt * 0.55);
+      baby.diaper = Math.max(0, (baby.diaper ?? 80) - dt * 0.42);
+      baby.comfort = Math.max(0, (baby.comfort ?? 80) - dt * 0.38);
+      if (baby.pushing) {
+        baby.zone = player.zone;
+        const face = player.face || 0;
+        const ahead = player.zone === "hood" ? 34 : 28;
+        baby.x = player.x + Math.sin(face) * ahead;
+        baby.y = player.y + Math.cos(face) * ahead;
+      } else if (player.zone === "hood" && baby.zone !== "hood") {
+        const house = HOUSES[baby.house] || HOUSES.stine;
+        baby.zone = "hood";
+        baby.x = house.doorX + 28;
+        baby.y = house.doorY + 18;
+      }
+      const low = babyNeedBadge(baby);
+      if (low && performance.now() > (baby.cryAt || 0)) {
+        baby.cryAt = performance.now() + 7000;
+        addBubble(baby.id, low === "🍼" ? "Æææ!" : low === "🧷" ? "Bleie!" : "Vugg meg", baby.x, baby.y);
+        sfx("chat");
+      }
+    });
+    if (world3d) syncNursery(player.zone);
   }
 
   function tickToddler(dt) {
+    tickAging();
+    tickKids(dt);
     if (!toddler) return;
     if (!toddler.tx || Math.hypot(toddler.tx - toddler.x, toddler.ty - toddler.y) < 6) {
-      toddler.tx = 220 + Math.random() * 180;
-      toddler.ty = 300 + Math.random() * 180;
+      if (toddler.zone === "hood") {
+        toddler.tx = 180 + Math.random() * 640;
+        toddler.ty = 180 + Math.random() * 480;
+      } else {
+        toddler.tx = 220 + Math.random() * 180;
+        toddler.ty = 300 + Math.random() * 180;
+      }
     }
     const vx = toddler.tx - toddler.x;
     const vy = toddler.ty - toddler.y;
@@ -2450,7 +3076,29 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     toddler.x += (vx / dist) * 36 * dt;
     toddler.y += (vy / dist) * 36 * dt;
     const saved = (life.babies || []).find((b) => b.id === toddler.id);
-    if (saved) { saved.x = toddler.x; saved.y = toddler.y; }
+    if (saved) { saved.x = toddler.x; saved.y = toddler.y; saved.zone = toddler.zone; }
+  }
+
+  function tickKids(dt) {
+    (life.babies || []).forEach((baby) => {
+      if (baby.stage !== "child" && baby.stage !== "teen" && baby.stage !== "adult") return;
+      if (!baby.tx || Math.hypot(baby.tx - baby.x, baby.ty - baby.y) < 8) {
+        if (!baby.zone || baby.zone === "hood") {
+          baby.zone = "hood";
+          baby.tx = 160 + Math.random() * 680;
+          baby.ty = 160 + Math.random() * 500;
+        } else {
+          baby.tx = 180 + Math.random() * 260;
+          baby.ty = 220 + Math.random() * 260;
+        }
+      }
+      const vx = baby.tx - baby.x;
+      const vy = baby.ty - baby.y;
+      const dist = Math.hypot(vx, vy) || 1;
+      const speed = baby.stage === "child" ? 52 : 78;
+      baby.x += (vx / dist) * speed * dt;
+      baby.y += (vy / dist) * speed * dt;
+    });
   }
 
   function renderFamily() {
@@ -2468,7 +3116,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       rows.push('<div class="family-card"><strong>Graviditet</strong>' + escapeHtml(pregLabel()) + "</div>");
     }
     (life.babies || []).forEach((baby) => {
-      rows.push('<div class="family-card"><strong>' + escapeHtml(baby.name) + '</strong>' + (baby.stage === "toddler" ? "Småbarn" : "Baby") + " · bor i " + escapeHtml(((HOUSES[baby.house] || {}).name) || "huset") + "</div>");
+      rows.push('<div class="family-card"><strong>' + escapeHtml(baby.name) + '</strong>' + stageLabel(baby.stage) + " · bor i " + escapeHtml(((HOUSES[baby.house] || {}).name) || "huset") + (baby.stage !== "adult" ? ' <button type="button" class="hud-btn" data-birthday="' + baby.id + '">Feir bursdag 🎂</button>' : "") + "</div>");
     });
     box.innerHTML = rows.join("") || '<p class="sheet-lead">Ingen relasjoner ennå.</p>';
   }
@@ -2528,28 +3176,151 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
   }
 
-  function doPet(kind) {
-    if (!player || !ludo) return;
+  function doPet(kind, dogId) {
+    const dog = (dogId && dogId !== "ludo" ? findPerson(dogId) : ludo) || ludo;
+    if (!player || !dog) return;
     sfx("bark");
+    const name = dog.id === "ludo" ? "Ludo" : dog.name;
     if (kind === "pet") {
       needs.fun = Math.min(100, needs.fun + 14);
       needs.social = Math.min(100, needs.social + 10);
-      addBubble(player.id, "Så fin du er, Ludo!", player.x, player.y);
-      addBubble("ludo", "❤️", ludo.x, ludo.y);
-      toast("Du klappet Ludo");
+      addBubble(player.id, "Så fin du er, " + name + "!", player.x, player.y);
+      addBubble(dog.id, "❤️", dog.x, dog.y);
+      if (world3d) world3d.burstHearts(dog.x, dog.y, dog.zone || player.zone, 0xe27aa3);
+      toast("Du klappet " + name);
     }
     if (kind === "treat") {
       needs.fun = Math.min(100, needs.fun + 10);
-      addBubble("ludo", "🦴", ludo.x, ludo.y);
-      toast("Ludo fikk en godbit");
+      addBubble(dog.id, "🦴", dog.x, dog.y);
+      toast(name + " fikk en godbit");
     }
     if (kind === "fetch") {
       needs.fun = Math.min(100, needs.fun + 18);
-      ludo.bounceUntil = performance.now() + 1800;
-      addBubble("ludo", "🎾", ludo.x, ludo.y);
+      dog.bounceUntil = performance.now() + 1800;
+      addBubble(dog.id, dog.id === "ludo" ? "🎾" : "❤️", dog.x, dog.y);
       setAction(player, "Cheer", 1800);
-      toast("Ludo hopper av glede!");
+      toast(dog.id === "ludo" ? "Ludo hopper av glede!" : name + " vil leke!");
     }
+  }
+
+  function spawnYardDogs() {
+    yardDogs = [
+      { id: "mops", slot: "mops", name: "Mops", pet: true, kind: "pug", x: 820, y: 318, zone: "hood", wanderAt: 0 },
+      { id: "polse", slot: "polse", name: "Pølsehund", pet: true, kind: "dachshund", x: 878, y: 322, zone: "hood", wanderAt: 0 }
+    ];
+    if (world3d) yardDogs.forEach((dog) => world3d.spawnYardPet(dog));
+  }
+
+  function placeYardDogs(zone) {
+    yardDogs.forEach((dog, i) => {
+      if (zone === "karoline") {
+        dog.zone = "karoline";
+        dog.x = i === 0 ? 350 : 430;
+        dog.y = 530;
+      } else {
+        dog.zone = "hood";
+        dog.x = i === 0 ? 820 : 878;
+        dog.y = i === 0 ? 318 : 322;
+      }
+      dog.tx = dog.x;
+      dog.ty = dog.y;
+    });
+  }
+
+  function tickYardDogs(dt) {
+    const now = performance.now();
+    yardDogs.forEach((dog) => {
+      if (!dog.tx || now > dog.wanderAt) {
+        if (dog.zone === "karoline") {
+          dog.tx = 220 + Math.random() * 180;
+          dog.ty = 420 + Math.random() * 120;
+        } else {
+          dog.tx = 800 + Math.random() * 90;
+          dog.ty = 305 + Math.random() * 36;
+        }
+        dog.wanderAt = now + 1600 + Math.random() * 1400;
+      }
+      const vx = dog.tx - dog.x;
+      const vy = dog.ty - dog.y;
+      const dist = Math.hypot(vx, vy);
+      if (dist > 3) {
+        const step = 58 * dt;
+        dog.x += (vx / dist) * step;
+        dog.y += (vy / dist) * step;
+      }
+    });
+  }
+
+  function baaSheep(id) {
+    const sheep = [
+      { id: "sheep-0", x: 500, y: 705 },
+      { id: "sheep-1", x: 548, y: 722 },
+      { id: "sheep-2", x: 468, y: 728 }
+    ].find((s) => s.id === id) || { id: "sheep-0", x: 500, y: 705 };
+    addBubble(sheep.id, "Bææææ!", sheep.x, sheep.y);
+    sfx("baa");
+  }
+
+  function tickSheepNear() {
+    if (!player || player.zone !== "hood") return;
+    const near = [[500, 705], [548, 722], [468, 728]].some((p) => Math.hypot(player.x - p[0], player.y - p[1]) < 42);
+    if (!near || performance.now() < sheepBaaAt) return;
+    sheepBaaAt = performance.now() + 4200;
+    baaSheep("sheep-0");
+  }
+
+  function playFootball() {
+    if (!player) return;
+    needs.fun = Math.min(100, needs.fun + 22);
+    setAction(player, "Cheer", 1800);
+    if (world3d && world3d.kickBall) world3d.kickBall();
+    sfx("cheer");
+    addBubble(player.id, "Mål!", player.x, player.y);
+    toast("Skudd mot mål!");
+  }
+
+  function doHobby(kind) {
+    if (!player) return;
+    if (kind === "drink" && isTeen(player.slot)) {
+      toast("Baren er berre for vaksne");
+      return;
+    }
+    const spec = {
+      paint: { fun: 16, clip: "Idle", bubble: "🎨", toast: "Du malte på staffeliet", sfx: "paint" },
+      guitar: { fun: 18, clip: "Dance", bubble: "♪♫", toast: "Du spilte gitar", sfx: "music" },
+      yoga: { fun: 14, clip: "Idle", bubble: "🧘", toast: "God økt på yogamatta", sfx: "yoga" },
+      garden: { fun: 12, clip: "Idle", bubble: "🌱", toast: "Urtene fekk vatn", sfx: "water" },
+      read: { fun: 12, clip: "Idle", bubble: "📖", toast: "Du las ei bok", sfx: "page" },
+      study: { fun: 10, clip: "Idle", bubble: "✏️", toast: "Du studerte på biblioteket", sfx: "page" },
+      drink: { fun: 16, clip: "Idle", bubble: "🍸", toast: "Ein drink i baren", sfx: "clink" },
+      barchat: { fun: 10, clip: "Idle", bubble: "Prat i baren", toast: "God prat i baren", sfx: "chat" },
+      art: { fun: 14, clip: "Idle", bubble: "🖼️", toast: "Du såg på kunsten", sfx: "page" },
+      discuss: { fun: 12, clip: "Idle", bubble: "For ein utstilling!", toast: "De diskuterte utstillinga", sfx: "chat" },
+      film: { fun: 20, clip: "Idle", bubble: "🎬", toast: "Filmen var nydeleg", sfx: "film" },
+      popcorn: { fun: 10, clip: "Idle", bubble: "🍿", toast: "Popcorn kjøpt", sfx: "coin" },
+      coffee: { fun: 12, clip: "Idle", bubble: "☕", toast: "God kaffi", sfx: "coffee" },
+      bun: { fun: 10, clip: "Idle", bubble: "🥐", toast: "Du kjøpte ei bolle", sfx: "coin" },
+      cafechat: { fun: 10, clip: "Idle", bubble: "Kos på kafé", toast: "Prat på kaféen", sfx: "chat" }
+    }[kind];
+    if (!spec) return;
+    needs.fun = Math.min(100, needs.fun + spec.fun);
+    if (kind === "yoga") needs.energy = Math.min(100, needs.energy + 8);
+    if (kind === "coffee" || kind === "bun" || kind === "popcorn") needs.hunger = Math.min(100, (needs.hunger || 0) + 8);
+    setAction(player, spec.clip, 1800);
+    if (kind === "yoga") player.pose = "sit";
+    addBubble(player.id, spec.bubble, player.x, player.y);
+    sfx(spec.sfx);
+    toast(spec.toast);
+    setTimeout(() => { if (player && player.pose === "sit" && kind === "yoga") player.pose = null; }, 1800);
+  }
+
+  function swimPool() {
+    if (!player) return;
+    needs.hygiene = Math.min(100, needs.hygiene + 28);
+    needs.fun = Math.min(100, needs.fun + 18);
+    sfx("splash");
+    addBubble(player.id, "💦", player.x, player.y);
+    toast("Deilig bad i bassenget!");
   }
 
   function tickNpcs(dt) {
@@ -2557,6 +3328,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     Object.keys(npcs).forEach((slot) => {
       const npc = npcs[slot];
       if (!npc) return;
+      if (pairLocked(npc) || (sickAct && npc.slot === sickAct.slot)) {
+        npc.tx = npc.x;
+        npc.ty = npc.y;
+        return;
+      }
       if (npc.invite && npc.zone === "hood") {
         npc.tx = npc.invite.x;
         npc.ty = npc.invite.y;
@@ -2567,8 +3343,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
           npc.tx = 220 + Math.random() * 200;
           npc.ty = 280 + Math.random() * 220;
         } else if (slot === "gjest") {
-          npc.tx = 470 + Math.random() * 90;
-          npc.ty = 390 + Math.random() * 70;
+          npc.tx = 430 + Math.random() * 36;
+          npc.ty = 450 + Math.random() * 40;
         } else {
           npc.tx = home.doorX + (Math.random() * 90 - 45);
           npc.ty = home.doorY + 36 + Math.random() * 70;
@@ -2585,6 +3361,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         if (npc.zone === "hood") {
           if (!blockedHood(nx, npc.y)) npc.x = nx;
           if (!blockedHood(npc.x, ny)) npc.y = ny;
+          keepOutOfFountain(npc);
         } else {
           if (!blockedRoom(nx, npc.y)) npc.x = nx;
           if (!blockedRoom(npc.x, ny)) npc.y = ny;
@@ -2620,6 +3397,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (talk && (talk.slot === "sondre" || talk.slot === "johanne" || talk.slot === "karoline")) {
       topics.splice(2, 0, { id: "ludo", label: "Hunden Ludo" });
     }
+    if (talk && talk.slot === "nusa") topics.splice(1, 0, { id: "football", label: "Fotball" });
     if (talk && canRomance(player.slot, talk.slot)) topics.push({ id: "flirt", label: "Flørt / date" });
     return topics;
   }
@@ -2629,6 +3407,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       small: ["Hvordan går det?", "Hva skjer i nabolaget?", "Har du hatt en fin dag?"],
       house: ["Hvordan er huset ditt?", "Tips til innredning?", "Skal vi pynte litt?"],
       ludo: ["Hvordan har Ludo det?", "Får han godbiter?", "Vil han leke apport?"],
+      football: ["Hvem heier du på?", "Har du skåret mål i dag?", "Er norgedrakten klar?"],
       family: ["Hva skal vi gjøre i kveld?", "Vil du bli med på middag?", "Hvordan har familien det?"],
       funny: ["Fortell en vits", "Hva er det morsomste i dag?", "Kan du få meg til å le?"],
       flirt: ["Du ser fin ut i dag", "Vil du ta en kaffe?", "Skal vi se solnedgangen?"]
@@ -2639,20 +3418,28 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function personalityReply(slot, text, topic) {
     const t = String(text || "").toLowerCase();
     const rel = slot === "arve" ? 20 : relValue(slot);
+    if (slot === "nusa") {
+      if (/fotball|mål|kamp|norge|drakt/.test(t) || topic === "football") return "Jeg elsker fotball! Norgedrakten er klar, og jeg skal skåre mål på banen min.";
+      if (/basseng|svøm|pool/.test(t)) return "Bassenget mitt er iskaldt og deilig. Hopp i når du vil!";
+      if (/sau|bæ/.test(t)) return "Sauene mine sier bæææ hele dagen. De tror de er heiagjengen!";
+      if (/hus|fotballhus/.test(t)) return "Huset mitt er en diger fotball. Umulig å bomme på døra!";
+      return "Hei! Klar for en kamp, et bad eller en prat om landslaget?";
+    }
     if (slot === "karoline") {
-      if (/ludo|hund/.test(t)) return "Ludo er så søt! Jeg vil klappe ham hver dag.";
+      if (/mops|pølse|dachshund|hund/.test(t)) return "Mops og Pølsehund er bestevennene mine! Mops er rund og Pølsehund er lang.";
+      if (/ludo/.test(t)) return "Ludo er så søt! Jeg vil klappe ham hver dag.";
       if (/slott|rosa|pynt|innred/.test(t)) return "Slottet mitt må være rosa og koselig. Har du tips til puter og lys?";
       if (/musikk|skole|venn/.test(t)) return "Jeg hører på musikk og planlegger å pynte rommet med venninnene.";
       if (topic === "house") return "Jeg vil ha mer kunst og myke tepper i slottet. Vil du hjelpe meg?";
       return "Hei! Jeg er i godt humør. Skal vi prate om slottet eller finne på noe gøy?";
     }
-    if (slot === "einar") {
-      if (/tjøme|tjome|båt|sjær|sjø|sommer/.test(t)) return "Tjøme om sommeren er magisk. Salt i håret og kaffe på brygga.";
-      if (/kaffe|middag|mat/.test(t)) return "Jeg lager gjerne kaffe. Kanskje en enkel middag etterpå?";
-      if (/hus|innred/.test(t)) return "Huset mitt skal være rolig og lyst, litt som en sommerhytte ved sjøen.";
-      if (/flørt|fin|date|kyss/.test(t) && canRomance(player.slot, "einar")) return "Du er lett å like. Skal vi ta en spasertur ned mot vannet?";
-      if (topic === "funny") return "Jeg prøvde å grille i vind. Naboene trodde det var røyksignal fra skjærgården.";
-      return "Hei. Fin dag for en båttur, eller bare en rolig prat. Hva tenker du på?";
+    if (slot === "gerd" || slot === "einar") {
+      if (/kaffe|kafé|kafe|bolle/.test(t)) return "Jeg tar gjerne en kopp på kaféen. En bolle ved vinduet er perfekt.";
+      if (/bok|bibliotek|les/.test(t)) return "Biblioteket er blitt så lyst. Jeg låner ofte en roman der.";
+      if (/hus|innred/.test(t)) return "Gerds hus skal være varmt og lyst, med eik, lin og god kaffe.";
+      if (/flørt|fin|date|kyss/.test(t) && canRomance(player.slot, "gerd")) return "Du er lett å like. Skal vi ta en spasertur ned mot vannet?";
+      if (topic === "funny") return "Jeg prøvde å vanne urtene og endte med våte sokker. Klassisk meg.";
+      return "Hei. Fin dag for en kaffe, en bok eller bare en rolig prat. Hva tenker du på?";
     }
     if (slot === "sondre" || slot === "johanne") {
       if (/ludo|hund|godbit/.test(t)) return "Ludo er bortskjemt, ja. Han tror sofaen er hans.";
@@ -2771,6 +3558,19 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "cook") { tone(420, 0.06, "square", 0.025); tone(640, 0.08, "triangle", 0.03, 0.07); }
     if (kind === "sit") tone(180, 0.12, "sine", 0.04);
     if (kind === "bark") { tone(520, 0.08, "square", 0.03); tone(390, 0.1, "square", 0.025, 0.09); }
+    if (kind === "baa") { tone(280, 0.18, "sawtooth", 0.035); tone(240, 0.22, "sawtooth", 0.03, 0.16); tone(210, 0.28, "triangle", 0.025, 0.34); }
+    if (kind === "cheer") { tone(523, 0.1, "square", 0.04); tone(659, 0.12, "square", 0.035, 0.1); tone(784, 0.2, "triangle", 0.04, 0.2); }
+    if (kind === "splash") { tone(420, 0.08, "sine", 0.03); tone(280, 0.14, "triangle", 0.03, 0.06); tone(180, 0.16, "sine", 0.025, 0.14); }
+    if (kind === "nausea") { tone(310, 0.16, "sawtooth", 0.03); tone(240, 0.18, "sawtooth", 0.028, 0.12); tone(180, 0.22, "triangle", 0.025, 0.28); }
+    if (kind === "wedding") { tone(523, 0.14, "sine", 0.05); tone(659, 0.14, "sine", 0.05, 0.12); tone(784, 0.16, "sine", 0.05, 0.24); tone(1046, 0.32, "triangle", 0.045, 0.38); }
+    if (kind === "paint") { tone(520, 0.08, "triangle", 0.03); tone(680, 0.1, "sine", 0.025, 0.08); }
+    if (kind === "music") { tone(392, 0.12, "triangle", 0.04); tone(494, 0.12, "triangle", 0.035, 0.1); tone(587, 0.18, "sine", 0.03, 0.2); }
+    if (kind === "yoga") { tone(220, 0.2, "sine", 0.03); tone(330, 0.24, "sine", 0.025, 0.16); }
+    if (kind === "water") { tone(640, 0.08, "sine", 0.025); tone(420, 0.12, "triangle", 0.02, 0.06); }
+    if (kind === "page") tone(480, 0.08, "triangle", 0.025);
+    if (kind === "clink") { tone(980, 0.08, "sine", 0.035); tone(1240, 0.1, "sine", 0.025, 0.05); }
+    if (kind === "film") { tone(196, 0.16, "sine", 0.03); tone(247, 0.2, "triangle", 0.025, 0.12); }
+    if (kind === "coffee") { tone(340, 0.1, "triangle", 0.03); tone(510, 0.12, "sine", 0.025, 0.08); }
   }
 
   function boot() {
@@ -2822,6 +3622,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     startPair: function (kind, id) { startPair(kind, findPerson(id)); },
     getPair: function () { return pairAct; },
     tryBaby: function (id) { tryBaby(findPerson(id)); },
+    startWedding: function (id) { startWedding(findPerson(id), true); },
+    getWedding: function () { return life.wedding; },
     advanceTrimester: advanceTrimester,
     startBirth: startBirth,
     nameBaby: nameBaby,
