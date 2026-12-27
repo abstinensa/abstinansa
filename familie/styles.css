@@ -265,6 +265,31 @@ button, .slot-card, .swatch {
   font-weight: 650;
   margin-top: 2px;
 }
+.pie-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.pie-tab {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 0 8px;
+}
+.pie-tab.is-on {
+  background: #d9f4ec;
+  border-color: var(--green);
+  color: var(--green-deep);
+}
+.pie-tab[data-pie-tab="romance"].is-on {
+  background: #fff0f5;
+  border-color: rgba(226, 122, 163, 0.45);
+  color: var(--pink-deep);
+}
 .pie-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
