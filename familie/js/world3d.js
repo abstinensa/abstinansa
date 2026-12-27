@@ -344,6 +344,23 @@ export class FamilieWorld {
     return g;
   }
 
+  makeDogBed() {
+    const g = new THREE.Group();
+    const rim = cyl(0.42, 0.46, 0.12, 0x8a5a32, 18);
+    rim.position.y = 0.06;
+    g.add(rim);
+    const cushion = cyl(0.34, 0.34, 0.08, 0xe7d3b0, 18);
+    cushion.position.y = 0.12;
+    g.add(cushion);
+    const bowl = cyl(0.12, 0.14, 0.08, 0xdfe7ea, 14);
+    bowl.position.set(0.58, 0.05, 0.08);
+    g.add(bowl);
+    const water = cyl(0.09, 0.09, 0.02, 0x8ecae6, 12);
+    water.position.set(0.58, 0.09, 0.08);
+    g.add(water);
+    return g;
+  }
+
   pendant() {
     const g = new THREE.Group();
     const cord = cyl(0.015, 0.015, 0.45, 0x2a2a2a, 6);
@@ -597,53 +614,49 @@ export class FamilieWorld {
 
   makeWoodHouse(x, z) {
     const g = new THREE.Group();
-    const floor = box(7.2, 0.12, 5.4, 0xd9c09a);
+    const floor = box(7.6, 0.12, 5.8, 0xd9c09a);
     floor.position.y = 0.06;
     g.add(floor);
-    const back = this.cladWall(7.2, 2.9, 0.16, 0xf4f0e6, false);
-    back.position.set(0, 0, -2.7);
+    const back = this.cladWall(7.6, 3.15, 0.16, 0xc4a574, true);
+    back.position.set(0, 0, -2.9);
     g.add(back);
-    const left = this.cladWall(0.16, 2.9, 5.4, 0xd5ddd2, false);
-    left.position.set(-3.6, 0, 0);
+    const left = this.cladWall(0.16, 3.15, 5.8, 0xb08968, true);
+    left.position.set(-3.8, 0, 0);
     g.add(left);
-    const right = this.cladWall(0.16, 1.25, 5.4, 0xd5ddd2, false);
-    right.position.set(3.6, 0, 0);
+    const right = this.cladWall(0.16, 1.35, 5.8, 0xb08968, true);
+    right.position.set(3.8, 0, 0);
     g.add(right);
-    const roofL = box(4.3, 0.12, 6.0, 0x6e4634);
-    roofL.position.set(-1.55, 3.35, -0.1);
-    roofL.rotation.z = 0.46;
-    g.add(roofL);
-    const roofR = box(4.3, 0.12, 6.0, 0x6e4634);
-    roofR.position.set(1.55, 3.35, -0.1);
-    roofR.rotation.z = -0.46;
-    g.add(roofR);
-    const trim = box(7.4, 0.08, 0.12, 0xf7f3ea);
-    trim.position.set(0, 2.85, 2.72);
-    g.add(trim);
-    const chimney = box(0.48, 1.35, 0.48, 0xb08978);
-    chimney.position.set(2.15, 3.7, -1.15);
-    g.add(chimney);
-    const porch = box(2.4, 0.1, 1.3, 0xc4a574);
-    porch.position.set(0, 0.08, 3.25);
-    g.add(porch);
-    const win = this.nordicWindow(1.5, 1.2);
-    win.position.set(-1.8, 1.55, -2.58);
+    const oakBand = box(7.7, 0.16, 0.2, 0xe8d3ae);
+    oakBand.position.set(0, 3.05, -2.82);
+    g.add(oakBand);
+    const win = this.nordicWindow(2.5, 2.05);
+    win.position.set(-1.55, 1.55, -2.78);
     g.add(win);
-    const boxL = box(1.3, 0.18, 0.28, 0x8a5a32);
-    boxL.position.set(-1.8, 0.9, -2.5);
-    g.add(boxL);
-    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), mat(0xe27aa3));
-    bloom.position.set(-1.8, 1.08, -2.5);
-    g.add(bloom);
+    const win2 = this.nordicWindow(1.7, 2.05);
+    win2.position.set(1.75, 1.55, -2.78);
+    g.add(win2);
+    const roof = box(8.5, 0.14, 6.7, 0x5c3b28);
+    roof.position.set(0.2, 3.28, -0.12);
+    roof.rotation.x = -0.08;
+    g.add(roof);
+    const ridge = box(8.3, 0.1, 0.16, 0x3f281c);
+    ridge.position.set(0.1, 3.52, -0.18);
+    g.add(ridge);
+    const chimney = box(0.48, 1.25, 0.48, 0xb08978);
+    chimney.position.set(2.25, 3.85, -1.2);
+    g.add(chimney);
+    const deck = this.makeDeck(4.4, 1.8, 0xc4a574);
+    deck.position.set(0.1, 0, 3.55);
+    g.add(deck);
     this.addHomeSet(g, "sondre", 0x8a5a32, 0xf3ead7);
-    const bed = box(0.7, 0.12, 0.5, 0xc4a574);
-    bed.position.set(2.3, 0.08, 1.7);
-    g.add(bed);
-    const bowl = cyl(0.12, 0.14, 0.08, 0xdfe7ea, 12);
-    bowl.position.set(2.7, 0.06, 1.7);
-    g.add(bowl);
-    const door = box(1.05, 2.1, 0.1, 0xb08968);
-    door.position.set(0, 1.05, 2.68);
+    const yardBed = this.makeDogBed();
+    yardBed.position.set(2.55, 0, 2.15);
+    g.add(yardBed);
+    const lamp = this.pendant();
+    lamp.position.set(-0.3, 0, -0.15);
+    g.add(lamp);
+    const door = box(1.1, 2.15, 0.1, 0x8a5a32);
+    door.position.set(0.1, 1.08, 2.88);
     this.markPick(door, { type: "door", house: "sondre" });
     g.add(door);
     g.position.set(x, 0, z);
@@ -801,12 +814,9 @@ export class FamilieWorld {
       plant2.position.set(4.4, 0, -3.6);
       this.room.add(plant2);
       if (houseId === "sondre") {
-        const dogBed = box(0.8, 0.12, 0.55, 0xc4a574);
-        dogBed.position.set(2.2, 0.08, 1.8);
+        const dogBed = this.makeDogBed();
+        dogBed.position.set(0.55, 0, 2.55);
         this.room.add(dogBed);
-        const bowl = cyl(0.14, 0.16, 0.08, 0xdfe7ea, 12);
-        bowl.position.set(2.8, 0.05, 1.8);
-        this.room.add(bowl);
       }
     }
     (items || []).forEach((item) => {
@@ -970,16 +980,20 @@ export class FamilieWorld {
     const kettle = cyl(0.07, 0.08, 0.12, 0xd5dde2, 12);
     kettle.position.set(-0.28, 1.04, -0.08);
     g.add(kettle);
-    const sink = box(0.48, 0.06, 0.36, 0xc5d0d6);
-    sink.position.set(0.55, 0.9, 0.02);
+    const sinkRim = box(0.52, 0.03, 0.4, 0xd5dde2);
+    sinkRim.position.set(0.55, 0.9, 0.02);
+    g.add(sinkRim);
+    const sink = box(0.42, 0.1, 0.3, 0x9aafb8);
+    sink.position.set(0.55, 0.84, 0.02);
     g.add(sink);
-    const faucet = cyl(0.018, 0.018, 0.22, 0xb0b7bc, 8);
-    faucet.position.set(0.55, 1.04, -0.12);
+    const faucet = cyl(0.018, 0.018, 0.2, 0xb0b7bc, 8);
+    faucet.position.set(0.55, 1.04, -0.14);
     g.add(faucet);
-    const spout = cyl(0.015, 0.015, 0.16, 0xb0b7bc, 8);
-    spout.rotation.x = Math.PI / 2;
-    spout.position.set(0.55, 1.14, -0.02);
-    g.add(spout);
+    const curve = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 8, 16, Math.PI), mat(0xb0b7bc));
+    curve.rotation.y = Math.PI / 2;
+    curve.rotation.z = Math.PI;
+    curve.position.set(0.55, 1.12, -0.06);
+    g.add(curve);
     const upper = box(2.2, 0.58, 0.34, 0xf7f4ee);
     upper.position.set(0, 1.95, -0.16);
     g.add(upper);
@@ -1025,8 +1039,11 @@ export class FamilieWorld {
     seam.position.set(0, 0.86, 0.35);
     g.add(seam);
     const handle = box(0.04, 0.42, 0.04, 0x8d99a0);
-    handle.position.set(0.22, 0.95, 0.36);
+    handle.position.set(0.22, 1.12, 0.36);
     g.add(handle);
+    const handle2 = box(0.04, 0.32, 0.04, 0x8d99a0);
+    handle2.position.set(0.22, 0.48, 0.36);
+    g.add(handle2);
     return g;
   }
 
@@ -1286,10 +1303,14 @@ export class FamilieWorld {
   }
 
   project(x, y, zone) {
+    return this.projectAt(x, y, zone, 1.85);
+  }
+
+  projectAt(x, y, zone, height) {
     const indoor = zone && zone !== "hood";
     const v = new THREE.Vector3(
       indoor ? (x - 320) * 0.016 : mapX(x),
-      1.85,
+      height == null ? 1.85 : height,
       indoor ? (y - 360) * 0.016 : mapZ(y)
     );
     v.project(this.camera);

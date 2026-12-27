@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=7";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=8";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -17,11 +17,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     { id: "stine", name: "Stine", house: "stine", blurb: "Stines hus", role: "", style: "bun", color: "#1aa38a" },
     { id: "karoline", name: "Karoline", house: "karoline", blurb: "Karolines rosa slott", role: "Ungdom", style: "long", color: "#e27aa3", isTeen: true },
     { id: "einar", name: "Einar", house: "einar", blurb: "Einars hus", role: "34 år", style: "short", color: "#3a5f9a" },
-    { id: "gjest", name: "Gjest", house: "stine", blurb: "4. spelar (Gjest)", role: "", style: "short", color: "#c4922a" }
-  ];
-  const HOUSEMATES = [
-    { id: "sondre", name: "Sondre", house: "sondre", style: "short", color: "#6a4324" },
-    { id: "johanne", name: "Johanne", house: "sondre", style: "long", color: "#d4784a" }
+    { id: "sondre", name: "Sondre", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "short", color: "#6a4324" },
+    { id: "johanne", name: "Johanne", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "long", color: "#d4784a" },
+    { id: "gjest", name: "Gjest", house: "stine", blurb: "Ekstra spelar", role: "", style: "short", color: "#c4922a" }
   ];
   const HOUSES = {
     stine: {
@@ -146,7 +144,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let needs = { hunger: 72, energy: 80, fun: 64, social: 58, hygiene: 76 };
   let actionBusy = 0;
   let npcs = {};
-  let locals = {};
   let ludo = null;
   let rels = {};
   let romance = {};
@@ -211,6 +208,14 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function spawnFor(slotId) {
     if (slotId === "gjest") return { x: 500, y: 430, zone: "hood" };
+    if (slotId === "sondre") {
+      const house = HOUSES.sondre;
+      return { x: house.doorX - 28, y: house.doorY + 42, zone: "hood" };
+    }
+    if (slotId === "johanne") {
+      const house = HOUSES.sondre;
+      return { x: house.doorX + 28, y: house.doorY + 42, zone: "hood" };
+    }
     if (slotId === "einar") {
       const house = HOUSES.einar;
       return { x: house.doorX, y: house.doorY + 46, zone: "hood" };
@@ -222,7 +227,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function slotLabel(slot) {
     if (!slot) return "";
-    if (slot.id === "gjest") return "4. spelar (Gjest)";
+    if (slot.id === "gjest") return "Gjest";
     return slot.role ? slot.name + " · " + slot.role : slot.name;
   }
 
@@ -286,14 +291,16 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         return Object.assign({}, remote, live, { live: FamilieNet.isConnected(), npc: false });
       }
       return npcs[slot.id] || null;
-    }).concat(HOUSEMATES.map((mate) => locals[mate.id] || null)).filter(Boolean);
+    }).filter(Boolean);
   }
 
   function renderOnline() {
-    $("onlineRow").innerHTML = familyPeople().map((p) => {
+    const chips = familyPeople().map((p) => {
       const live = p.live && !p.npc && !p.self ? '<b class="live-tag">LIVE</b>' : "";
       return '<button type="button" class="online-chip' + (p.npc ? " is-npc" : "") + '" data-goto="' + escapeHtml(p.slot || p.id) + '"><i style="background:' + (p.color || "#1aa38a") + '"></i>' + escapeHtml(p.name || "Spiller") + live + "</button>";
-    }).join("");
+    });
+    if (ludo) chips.push('<button type="button" class="online-chip is-npc" data-goto="ludo"><i style="background:#8a5a32"></i>Ludo 🐶</button>');
+    $("onlineRow").innerHTML = chips.join("");
   }
 
   function updateHud() {
@@ -318,7 +325,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const online = presence.find((p) => p.slot === s.id);
       const label = (s.id === "gjest" ? "Gjest" : s.name) + (online ? " · pålogga" : "");
       return '<option value="' + s.id + '">' + label + "</option>";
-    }).concat(HOUSEMATES.map((mate) => '<option value="' + mate.id + '">' + mate.name + "</option>"));
+    });
     sel.innerHTML = opts.join("");
   }
 
@@ -434,7 +441,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       world3d.spawnPerson({ id: player.id, model: modelFor(player.slot, player.style), tint: player.color, look: lookFor(player.slot), scale: scaleFor(player.slot), x: player.x, y: player.y, zone: id });
       if (id === "bank") world3d.spawnPerson({ id: "arve", model: "jonas", tint: "#243040", x: 250, y: 470, zone: "bank" });
     }
-    placeHousemates(id);
+    placeFamilyHomes(id);
     toast("Du er inne i " + house.name);
     if (id === "bank") {
       addBubble("arve", "Hei! Jeg er Arve. Velkommen til SimBanken.", 320, 210);
@@ -460,7 +467,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       world3d.setZone("hood");
       world3d.spawnPerson({ id: player.id, model: modelFor(player.slot, player.style), tint: player.color, look: lookFor(player.slot), scale: scaleFor(player.slot), x: player.x, y: player.y, zone: "hood" });
     }
-    placeHousemates("hood");
+    placeFamilyHomes("hood");
     placeLudo("hood");
   }
 
@@ -495,6 +502,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function findPerson(idOrSlot) {
+    if (idOrSlot === "ludo") return ludo;
     return familyPeople().find((p) => p.id === idOrSlot || p.slot === idOrSlot) || (idOrSlot === "arve" ? { id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank" } : null);
   }
 
@@ -597,6 +605,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (!house || !Array.isArray(items)) return;
     houses[house] = items.map((item) => Object.assign({}, item));
     persist();
+    if (player && player.zone === house && world3d) {
+      world3d.setZone(house, (houseById(house) || {}).kind, houses[house]);
+    }
   }
 
   function snapshot() {
@@ -1010,6 +1021,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         return '<div class="nametag" style="left:' + s.x + "px;top:" + (s.y - 28) + 'px">' + escapeHtml(p.name || "") + live + "</div>";
       }).join("");
     }
+    drawHouseTags();
     if (fxLayer) {
       fxLayer.innerHTML = fx.map((b) => {
         const owner = people.find((p) => p.id === b.ownerId || p.slot === b.ownerId);
@@ -1025,6 +1037,20 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (player && player.zone === "bank") list.push({ id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank", style: "short", color: "#243040" });
     if (ludo) list.push(ludo);
     return list;
+  }
+
+  function drawHouseTags() {
+    const layer = $("houseTags");
+    if (!layer) return;
+    if (!player || player.zone !== "hood" || !world3d) {
+      layer.innerHTML = "";
+      return;
+    }
+    layer.innerHTML = Object.keys(HOUSES).map((id) => {
+      const h = HOUSES[id];
+      const s = world3d.projectAt(h.x + h.w / 2, h.y + 18, "hood", id === "karoline" ? 5.4 : 4.35);
+      return '<div class="house-tag' + (id === "sondre" ? " is-family" : "") + '" style="left:' + s.x + "px;top:" + s.y + 'px">' + escapeHtml(h.name) + "</div>";
+    }).join("");
   }
 
   function renderNeeds() {
@@ -1116,7 +1142,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         }
       });
       tickNpcs(dt);
-      tickHousemates(dt);
       tickLudo(dt);
       needs.hunger = Math.max(0, needs.hunger - dt * 0.35);
       needs.energy = Math.max(0, needs.energy - dt * 0.22);
@@ -1262,8 +1287,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     renderCatalog();
     persist();
     await spawnFamilyNpcs();
-    await spawnHousemates();
-    placeHousemates(player.zone);
+    placeFamilyHomes(player.zone);
     spawnLudo();
     placeLudo(player.zone);
     if (world3d && player.zone !== "hood") world3d.setNursery((life.babies || []).find((b) => b.house === player.zone) || null);
@@ -1284,7 +1308,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     player = null;
     remotes = {};
     npcs = {};
-    locals = {};
     ludo = null;
     app.hidden = true;
     lobby.hidden = false;
@@ -1864,7 +1887,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const tx = { txId: player.id + "-" + Date.now(), from: player.slot, fromName: player.name, toSlot: toSlot, amount: amount };
     if (live) FamilieNet.send("transfer", tx);
     else {
-      const npc = npcs[toSlot] || locals[toSlot];
+      const npc = npcs[toSlot];
       if (npc) {
         addBubble(npc.id, "Takk for gaven!", npc.x, npc.y);
         addFx(npc.id, "SK");
@@ -1884,6 +1907,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (!player || !other || other.self) return;
     if (other.zone && other.zone !== player.zone) {
       if (player.zone !== "hood") exitHouse();
+      if (other.zone !== "hood" && other.zone !== player.zone) enterHouse(other.zone);
     }
     target = { x: other.x, y: other.y + 18 };
     toast("Går bort til " + other.name);
@@ -1926,7 +1950,33 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         });
       }
     }
+    placeFamilyHomes(player ? player.zone : "hood");
     renderOnline();
+  }
+
+  function homeSpot(slotId, zone) {
+    const slot = SLOTS.find((s) => s.id === slotId) || SLOTS[0];
+    if (zone && zone === slot.house && slot.id !== "gjest") {
+      if (slot.id === "johanne") return { zone: zone, x: 390, y: 430 };
+      if (slot.id === "sondre") return { zone: zone, x: 250, y: 410 };
+      return { zone: zone, x: 300, y: 430 };
+    }
+    const spawn = spawnFor(slotId);
+    return { zone: "hood", x: spawn.x, y: spawn.y };
+  }
+
+  function placeFamilyHomes(zone) {
+    Object.keys(npcs).forEach((slot) => {
+      const npc = npcs[slot];
+      if (!npc) return;
+      const spot = homeSpot(slot, zone);
+      npc.zone = spot.zone;
+      npc.x = spot.x;
+      npc.y = spot.y;
+      npc.tx = spot.x;
+      npc.ty = spot.y;
+      npc.invite = null;
+    });
   }
 
   function syncNpcSlots() {
@@ -1939,106 +1989,14 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         delete npcs[slot.id];
       } else if (!live && !npcs[slot.id]) {
         npcs[slot.id] = makeNpc(slot);
+        const spot = homeSpot(slot.id, player.zone);
+        npcs[slot.id].zone = spot.zone;
+        npcs[slot.id].x = spot.x;
+        npcs[slot.id].y = spot.y;
         if (world3d) world3d.spawnPerson({
           id: npcs[slot.id].id, model: modelFor(slot.id, npcs[slot.id].style), tint: slot.color, look: lookFor(slot.id), scale: scaleFor(slot.id),
-          x: npcs[slot.id].x, y: npcs[slot.id].y, zone: "hood"
+          x: npcs[slot.id].x, y: npcs[slot.id].y, zone: npcs[slot.id].zone
         });
-      }
-    });
-  }
-
-  function makeHousemate(mate, index) {
-    const house = HOUSES[mate.house];
-    return {
-      id: "npc-" + mate.id,
-      slot: mate.id,
-      name: mate.name,
-      color: mate.color,
-      style: mate.style,
-      x: house.doorX + (index ? 28 : -28),
-      y: house.doorY + 42,
-      zone: "hood",
-      npc: true,
-      live: false,
-      wanderAt: 0
-    };
-  }
-
-  function placeHousemates(zone) {
-    HOUSEMATES.forEach((mate, index) => {
-      const person = locals[mate.id];
-      if (!person) return;
-      if (zone === "sondre") {
-        person.zone = "sondre";
-        person.x = index ? 390 : 250;
-        person.y = index ? 430 : 410;
-      } else {
-        const house = HOUSES.sondre;
-        person.zone = "hood";
-        person.x = house.doorX + (index ? 28 : -28);
-        person.y = house.doorY + 42;
-      }
-      person.tx = person.x;
-      person.ty = person.y;
-      person.invite = null;
-    });
-  }
-
-  async function spawnHousemates() {
-    locals = {};
-    for (let i = 0; i < HOUSEMATES.length; i++) {
-      const mate = HOUSEMATES[i];
-      locals[mate.id] = makeHousemate(mate, i);
-      if (world3d) {
-        await world3d.spawnPerson({
-          id: locals[mate.id].id,
-          model: modelFor(mate.id, mate.style),
-          tint: mate.color,
-          scale: scaleFor(mate.id),
-          x: locals[mate.id].x,
-          y: locals[mate.id].y,
-          zone: locals[mate.id].zone
-        });
-      }
-    }
-    renderOnline();
-  }
-
-  function tickHousemates(dt) {
-    const now = performance.now();
-    HOUSEMATES.forEach((mate) => {
-      const npc = locals[mate.id];
-      if (!npc) return;
-      if (npc.invite && npc.zone === "hood") {
-        npc.tx = npc.invite.x;
-        npc.ty = npc.invite.y;
-      } else if (!npc.tx || now > npc.wanderAt) {
-        if (npc.zone === "sondre") {
-          npc.tx = 220 + Math.random() * 200;
-          npc.ty = 280 + Math.random() * 220;
-        } else {
-          const house = HOUSES.sondre;
-          npc.tx = house.doorX + (Math.random() * 80 - 40);
-          npc.ty = house.doorY + 34 + Math.random() * 50;
-        }
-        npc.wanderAt = now + 2600 + Math.random() * 2200;
-      }
-      const vx = npc.tx - npc.x;
-      const vy = npc.ty - npc.y;
-      const dist = Math.hypot(vx, vy);
-      if (dist > 4) {
-        const step = 58 * dt;
-        const nx = npc.x + (vx / dist) * step;
-        const ny = npc.y + (vy / dist) * step;
-        if (npc.zone === "sondre") {
-          if (!blockedRoom(nx, npc.y)) npc.x = nx;
-          if (!blockedRoom(npc.x, ny)) npc.y = ny;
-        } else {
-          if (!blockedHood(nx, npc.y)) npc.x = nx;
-          if (!blockedHood(npc.x, ny)) npc.y = ny;
-        }
-      } else if (npc.invite && dist <= 4) {
-        npc.invite = null;
       }
     });
   }
@@ -2259,13 +2217,16 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     Object.keys(npcs).forEach((slot) => {
       const npc = npcs[slot];
       if (!npc) return;
-      if (npc.invite) {
+      if (npc.invite && npc.zone === "hood") {
         npc.tx = npc.invite.x;
         npc.ty = npc.invite.y;
       } else if (!npc.tx || now > npc.wanderAt) {
         const homeSlot = SLOTS.find((s) => s.id === slot) || SLOTS[0];
         const home = HOUSES[homeSlot.house] || HOUSES.stine;
-        if (slot === "gjest") {
+        if (npc.zone !== "hood") {
+          npc.tx = 220 + Math.random() * 200;
+          npc.ty = 280 + Math.random() * 220;
+        } else if (slot === "gjest") {
           npc.tx = 470 + Math.random() * 90;
           npc.ty = 390 + Math.random() * 70;
         } else {
@@ -2281,8 +2242,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         const step = 62 * dt;
         const nx = npc.x + (vx / dist) * step;
         const ny = npc.y + (vy / dist) * step;
-        if (!blockedHood(nx, npc.y)) npc.x = nx;
-        if (!blockedHood(npc.x, ny)) npc.y = ny;
+        if (npc.zone === "hood") {
+          if (!blockedHood(nx, npc.y)) npc.x = nx;
+          if (!blockedHood(npc.x, ny)) npc.y = ny;
+        } else {
+          if (!blockedRoom(nx, npc.y)) npc.x = nx;
+          if (!blockedRoom(npc.x, ny)) npc.y = ny;
+        }
       } else if (npc.invite && dist <= 4) {
         npc.invite = null;
       }
