@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script type="importmap">
   {
     "imports": {
@@ -80,6 +80,8 @@
     <div class="stage-wrap" id="stageWrap">
       <canvas id="world" aria-label="Nabolaget i SimLiv Familie"></canvas>
       <div class="bubbles" id="bubbles"></div>
+      <div class="nametags" id="nametags"></div>
+      <div class="fx-layer" id="fxLayer"></div>
       <div class="walk-ripple" id="walkRipple" hidden></div>
       <p class="hint" id="hint">Trykk for å gå · gå til en dør for å komme inn</p>
       <div class="near-pill" id="nearPill" hidden>
@@ -118,6 +120,8 @@
       <button type="button" class="sheet-close" data-close="chatSheet" aria-label="Lukk prat">×</button>
     </div>
     <div class="chat-log" id="chatLog"></div>
+    <div class="quick-chat" id="quickChat" aria-label="Raske meldinger"></div>
+    <div class="chat-emoji" id="chatEmoji" aria-label="Emoji"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" type="text" maxlength="80" placeholder="Skriv en melding …" autocomplete="off">
       <button type="submit" class="primary">Send</button>
@@ -186,7 +190,7 @@
 
   <script src="../weight/supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/net.js?v=4"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script src="js/net.js?v=5"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>

@@ -102,7 +102,11 @@
         .on("broadcast", { event: "decor" }, ({ payload }) => emit("event", { type: "decor", payload }))
         .on("broadcast", { event: "transfer" }, ({ payload }) => emit("event", { type: "transfer", payload }))
         .on("broadcast", { event: "sync_request" }, ({ payload }) => emit("event", { type: "sync_request", payload }))
-        .on("broadcast", { event: "sync_snapshot" }, ({ payload }) => emit("event", { type: "sync_snapshot", payload }));
+        .on("broadcast", { event: "sync_snapshot" }, ({ payload }) => emit("event", { type: "sync_snapshot", payload }))
+        .on("broadcast", { event: "social" }, ({ payload }) => emit("event", { type: "social", payload }))
+        .on("broadcast", { event: "rel" }, ({ payload }) => emit("event", { type: "rel", payload }))
+        .on("broadcast", { event: "invite" }, ({ payload }) => emit("event", { type: "invite", payload }))
+        .on("broadcast", { event: "act" }, ({ payload }) => emit("event", { type: "act", payload }));
 
       const status = await Promise.race([
         new Promise((resolve) => {

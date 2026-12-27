@@ -191,9 +191,9 @@ export class FamilieWorld {
     [[-6, -3], [6, 3], [-3, 5], [4, -5]].forEach((p) => this.hood.add(this.makeLamp(p[0], p[1])));
     this.hood.add(this.makeBench(-3.2, 2.4, 0.4));
     this.hood.add(this.makeBench(3.4, -2.2, -2.4));
-    this.addFlowers(-5.5, 1.2, 0xe27aa3);
-    this.addFlowers(5.2, -1.4, 0xf0d36a);
-    this.addFlowers(-2.2, -4.6, 0xffffff);
+    this.addFlowers(-5.5, 1.2, 0xe27aa3, "garden");
+    this.addFlowers(5.2, -1.4, 0xf0d36a, "garden");
+    this.addFlowers(-2.2, -4.6, 0xffffff, "garden");
 
     this.hood.add(this.makeVilla(mapX(195), mapZ(200)));
     this.hood.add(this.makeCastle(mapX(810), mapZ(220)));
@@ -221,21 +221,22 @@ export class FamilieWorld {
   }
 
   addFountain(x, z) {
+    const g = new THREE.Group();
     const base = cyl(1.7, 1.9, 0.38, 0xcfc3ae, 28);
-    base.position.set(x, 0.19, z);
-    this.hood.add(base);
+    base.position.set(0, 0.19, 0);
+    g.add(base);
     const water = new THREE.Mesh(
       new THREE.CylinderGeometry(1.35, 1.35, 0.12, 28),
       new THREE.MeshStandardMaterial({ color: 0x7ec8e3, transparent: true, opacity: 0.78, roughness: 0.15, metalness: 0.2 })
     );
-    water.position.set(x, 0.4, z);
-    this.hood.add(water);
+    water.position.set(0, 0.4, 0);
+    g.add(water);
     const stem = cyl(0.12, 0.16, 0.9, 0xd9c7a4);
-    stem.position.set(x, 0.85, z);
-    this.hood.add(stem);
+    stem.position.set(0, 0.85, 0);
+    g.add(stem);
     const bowl = cyl(0.55, 0.42, 0.16, 0xe7d7b8);
-    bowl.position.set(x, 1.28, z);
-    this.hood.add(bowl);
+    bowl.position.set(0, 1.28, 0);
+    g.add(bowl);
     for (let i = 0; i < 10; i++) {
       const drop = new THREE.Mesh(
         new THREE.SphereGeometry(0.045, 8, 8),
@@ -243,8 +244,11 @@ export class FamilieWorld {
       );
       drop.userData.phase = i / 10;
       this.fountainBits.push(drop);
-      this.hood.add(drop);
+      g.add(drop);
     }
+    g.position.set(x, 0, z);
+    this.markPick(g, { type: "fountain" });
+    this.hood.add(g);
   }
 
   makeTree(x, z, s) {
@@ -295,12 +299,86 @@ export class FamilieWorld {
     return g;
   }
 
-  addFlowers(x, z, color) {
+  addFlowers(x, z, color, pickType) {
+    const g = new THREE.Group();
     for (let i = 0; i < 7; i++) {
       const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat(color));
-      bloom.position.set(x + (i % 4) * 0.22, 0.12, z + Math.floor(i / 4) * 0.22);
-      this.hood.add(bloom);
+      bloom.position.set((i % 4) * 0.22, 0.12, Math.floor(i / 4) * 0.22);
+      g.add(bloom);
     }
+    g.position.set(x, 0, z);
+    if (pickType) this.markPick(g, { type: pickType });
+    this.hood.add(g);
+  }
+
+  addHomeSet(g, house, sofaColor, bedColor) {
+    const sofa = this.makeSofa(sofaColor);
+    sofa.position.set(-1.6, 0, 0.25);
+    this.markPick(sofa, { type: "sofa", house: house });
+    g.add(sofa);
+    const tv = this.makeTv();
+    tv.position.set(-1.6, 0, -1.55);
+    this.markPick(tv, { type: "tv", house: house });
+    g.add(tv);
+    const bed = box(1.8, 0.4, 2.2, bedColor);
+    bed.position.set(2.05, 0.28, -1.15);
+    this.markPick(bed, { type: "bed", house: house });
+    g.add(bed);
+    const fridge = box(0.7, 1.6, 0.7, 0xdfe7ea);
+    fridge.position.set(-2.7, 0.8, -1.85);
+    this.markPick(fridge, { type: "fridge", house: house });
+    g.add(fridge);
+    const shower = this.makeShower();
+    shower.position.set(2.55, 0, 1.35);
+    this.markPick(shower, { type: "shower", house: house });
+    g.add(shower);
+    const stereo = this.makeStereo();
+    stereo.position.set(0.15, 0, 1.55);
+    this.markPick(stereo, { type: "stereo", house: house });
+    g.add(stereo);
+  }
+
+  makeTv() {
+    const g = new THREE.Group();
+    const stand = box(1.3, 0.28, 0.38, 0x3d4a52);
+    stand.position.y = 0.14;
+    g.add(stand);
+    const screen = box(1.2, 0.72, 0.08, 0x1d3340);
+    screen.position.set(0, 0.68, 0);
+    g.add(screen);
+    const glow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.08, 0.58, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0x8ecae6, emissive: 0x3a7ca5, emissiveIntensity: 0.55 })
+    );
+    glow.position.set(0, 0.68, 0.05);
+    g.add(glow);
+    return g;
+  }
+
+  makeShower() {
+    const g = new THREE.Group();
+    const stall = box(1.05, 1.7, 1.05, 0xd7eef5, { transparent: true, opacity: 0.55 });
+    stall.position.y = 0.85;
+    g.add(stall);
+    const tray = box(1.1, 0.08, 1.1, 0xf4f7f8);
+    tray.position.y = 0.04;
+    g.add(tray);
+    const sink = box(0.55, 0.7, 0.38, 0xf7f4ee);
+    sink.position.set(-0.85, 0.35, 0);
+    g.add(sink);
+    return g;
+  }
+
+  makeStereo() {
+    const g = new THREE.Group();
+    const body = box(0.7, 0.42, 0.32, 0x243040);
+    body.position.y = 0.21;
+    g.add(body);
+    const speaker = cyl(0.1, 0.1, 0.06, 0xc4922a, 12);
+    speaker.rotation.x = Math.PI / 2;
+    speaker.position.set(0, 0.24, 0.18);
+    g.add(speaker);
+    return g;
   }
 
   makeVilla(x, z) {
@@ -313,18 +391,7 @@ export class FamilieWorld {
     roof.position.set(0, 3.15, -0.4);
     roof.rotation.x = -0.08;
     g.add(roof);
-    const sofa = this.makeSofa(0x3d7a5a);
-    sofa.position.set(-1.6, 0, 0.2);
-    this.markPick(sofa, { type: "sofa", house: "stine" });
-    g.add(sofa);
-    const bed = box(1.8, 0.4, 2.2, 0xf4efe6);
-    bed.position.set(2.0, 0.28, -1.2);
-    this.markPick(bed, { type: "bed", house: "stine" });
-    g.add(bed);
-    const fridge = box(0.7, 1.6, 0.7, 0xdfe7ea);
-    fridge.position.set(-2.6, 0.8, -1.8);
-    this.markPick(fridge, { type: "fridge", house: "stine" });
-    g.add(fridge);
+    this.addHomeSet(g, "stine", 0x3d7a5a, 0xf4efe6);
     const door = box(1.1, 2.0, 0.1, 0x8a5a32);
     door.position.set(0, 1.0, 2.7);
     this.markPick(door, { type: "door", house: "stine" });
@@ -351,14 +418,7 @@ export class FamilieWorld {
       finial.position.set(p[0], 5.85, p[1]);
       g.add(finial);
     });
-    const sofa = this.makeSofa(0xe27aa3);
-    sofa.position.set(-1.4, 0, 0.3);
-    this.markPick(sofa, { type: "sofa", house: "karoline" });
-    g.add(sofa);
-    const bed = box(1.8, 0.4, 2.2, 0xfff4f8);
-    bed.position.set(2.0, 0.28, -1.1);
-    this.markPick(bed, { type: "bed", house: "karoline" });
-    g.add(bed);
+    this.addHomeSet(g, "karoline", 0xe27aa3, 0xfff4f8);
     const door = box(1.3, 2.2, 0.12, 0xc45380);
     door.position.set(0, 1.1, 2.8);
     this.markPick(door, { type: "door", house: "karoline" });
@@ -380,14 +440,7 @@ export class FamilieWorld {
     const chimney = box(0.5, 1.2, 0.5, 0x8d6a58);
     chimney.position.set(2.2, 3.4, -1.2);
     g.add(chimney);
-    const sofa = this.makeSofa(0x8a5a32);
-    sofa.position.set(-1.5, 0, 0.2);
-    this.markPick(sofa, { type: "sofa", house: "sondre" });
-    g.add(sofa);
-    const fridge = box(0.7, 1.6, 0.7, 0xdfe7ea);
-    fridge.position.set(2.4, 0.8, -1.6);
-    this.markPick(fridge, { type: "fridge", house: "sondre" });
-    g.add(fridge);
+    this.addHomeSet(g, "sondre", 0x8a5a32, 0xf3ead7);
     const door = box(1.05, 2.0, 0.1, 0x6a4324);
     door.position.set(0, 1.0, 2.6);
     this.markPick(door, { type: "door", house: "sondre" });
@@ -472,18 +525,31 @@ export class FamilieWorld {
       top.position.set(0, 1.08, -2.3);
       this.room.add(top);
     } else {
+      const house = kind === "castle" ? "karoline" : "home";
       const sofa = this.makeSofa(kind === "castle" ? 0xe27aa3 : 0xc45c6a);
       sofa.position.set(-2.2, 0, 0.4);
-      this.markPick(sofa, { type: "sofa", house: kind });
+      this.markPick(sofa, { type: "sofa", house: house });
       this.room.add(sofa);
+      const tv = this.makeTv();
+      tv.position.set(-2.2, 0, -1.7);
+      this.markPick(tv, { type: "tv", house: house });
+      this.room.add(tv);
       const bed = box(1.8, 0.4, 2.2, 0xf7f1e8);
       bed.position.set(3.2, 0.28, -2.6);
-      this.markPick(bed, { type: "bed", house: kind });
+      this.markPick(bed, { type: "bed", house: house });
       this.room.add(bed);
       const fridge = box(0.7, 1.6, 0.7, 0xdfe7ea);
       fridge.position.set(-4.2, 0.8, -3.4);
-      this.markPick(fridge, { type: "fridge", house: kind });
+      this.markPick(fridge, { type: "fridge", house: house });
       this.room.add(fridge);
+      const shower = this.makeShower();
+      shower.position.set(4.2, 0, 2.4);
+      this.markPick(shower, { type: "shower", house: house });
+      this.room.add(shower);
+      const stereo = this.makeStereo();
+      stereo.position.set(1.6, 0, 2.6);
+      this.markPick(stereo, { type: "stereo", house: house });
+      this.room.add(stereo);
       const table = box(1.4, 0.42, 0.8, 0x8a5a32);
       table.position.set(0.2, 0.21, 0.6);
       this.room.add(table);
@@ -634,10 +700,12 @@ export class FamilieWorld {
 
   playMove(person, name, fade = 0.25) {
     if (!person) return;
-    const next = person.actions[name] || person.actions.Idle;
+    const clipName = person.actions[name] ? name : "Idle";
+    const next = person.actions[clipName];
     if (!next) return;
+    if (person.move === clipName && next.isRunning()) return;
     const prev = person.actions[person.move];
-    person.move = person.actions[name] ? name : "Idle";
+    person.move = clipName;
     next.reset().setEffectiveWeight(1).play();
     if (prev && prev !== next && fade > 0) next.crossFadeFrom(prev, fade, false);
     else if (prev && prev !== next) prev.stop();
@@ -717,8 +785,8 @@ export class FamilieWorld {
     const indoor = zone && zone !== "hood";
     const tx = indoor ? (x - 320) * 0.016 : mapX(x);
     const tz = indoor ? (y - 360) * 0.016 : mapZ(y);
-    const dist = indoor ? 8.6 : 13.5;
-    const height = indoor ? 7.4 : 11.2;
+    const dist = indoor ? (zone === "bank" ? 10.4 : 9.6) : 13.5;
+    const height = indoor ? (zone === "bank" ? 8.6 : 8.2) : 11.2;
     this.controls.target.lerp(new THREE.Vector3(tx, indoor ? 1.0 : 0.9, tz), 0.1);
     if (!this.controls.state || this.controls.state === -1) {
       const desired = new THREE.Vector3(tx + dist * 0.62, height, tz + dist * 0.78);
@@ -729,7 +797,7 @@ export class FamilieWorld {
     const self = this.people.get(this.selfId);
     if (self) {
       this.plumbob.visible = true;
-      this.plumbob.position.set(self.root.position.x, 2.15 + Math.sin(performance.now() / 280) * 0.06, self.root.position.z);
+      this.plumbob.position.set(self.root.position.x, 2.28 + Math.sin(performance.now() / 280) * 0.06, self.root.position.z);
       this.plumbob.rotation.y += 0.03;
     } else {
       this.plumbob.visible = false;
@@ -748,7 +816,9 @@ export class FamilieWorld {
       const dz = person.root.position.z - prev.z;
       const moving = Math.hypot(dx, dz) > 0.01;
       if (moving) person.root.rotation.y = Math.atan2(dx, dz);
-      this.playMove(person, moving ? "Walk" : "Idle");
+      else if (p.face != null) person.root.rotation.y = p.face;
+      const acting = p.action && p.actionUntil && p.actionUntil > performance.now();
+      this.playMove(person, moving ? "Walk" : (acting ? p.action : "Idle"));
       person.mixer.update(dt);
     });
     Array.from(this.people.keys()).forEach((id) => {
@@ -761,6 +831,15 @@ export class FamilieWorld {
       const a = t * 2.2 + drop.userData.phase * Math.PI * 2;
       drop.position.set(Math.cos(a) * 0.28, 1.45 + Math.abs(Math.sin(a * 1.4)) * 0.45, Math.sin(a) * 0.28);
     });
+  }
+
+  faceToward(id, x, y, zone) {
+    const p = this.people.get(id);
+    if (!p) return 0;
+    const indoor = zone && zone !== "hood";
+    const tx = indoor ? (x - 320) * 0.016 : mapX(x);
+    const tz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    return Math.atan2(tx - p.root.position.x, tz - p.root.position.z);
   }
 
   resize() {
