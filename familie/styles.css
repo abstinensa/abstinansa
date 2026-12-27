@@ -141,7 +141,7 @@ button, .slot-card, .swatch {
   font-weight: 750;
   flex: none;
 }
-.slot-card strong { font-size: 14px; }
+.slot-card strong { font-size: 13px; line-height: 1.2; }
 .slot-card span { font-size: 12px; color: var(--muted); }
 .slot-card em {
   font-style: normal;
@@ -588,6 +588,15 @@ button, .slot-card, .swatch {
 .xfer { grid-template-columns: repeat(3, 1fr); }
 .xfer button { font-weight: 750; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.family-list { display: flex; flex-direction: column; gap: 8px; }
+.family-card {
+  background: #f4fbf7;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  font-size: 13px;
+}
+.family-card strong { display: block; margin-bottom: 4px; }
 .hud-btn.ghost { background: #fff; }
 
 @media (max-width: 768px) {
