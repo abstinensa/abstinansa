@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=13";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=14";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -183,6 +183,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let ludo = null;
   let yardDogs = [];
   let sheepBaaAt = 0;
+  let sheepHerd = [
+    { id: "sheep-0", name: "Sau", x: 500, y: 705, homeX: 500, homeY: 705, tx: 500, ty: 705, wanderAt: 0 },
+    { id: "sheep-1", name: "Sau", x: 548, y: 722, homeX: 548, homeY: 722, tx: 548, ty: 722, wanderAt: 0 },
+    { id: "sheep-2", name: "Sau", x: 468, y: 728, homeX: 468, homeY: 728, tx: 468, ty: 728, wanderAt: 0 }
+  ];
+  let worldMoodAt = 0;
   let rels = {};
   let romance = {};
   let life = { status: {}, homes: {}, babies: [], preg: null, wedding: null };
@@ -363,7 +369,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function closeSheets() {
-    ["chatSheet", "reactSheet", "decorSheet", "bankSheet", "menuSheet", "familySheet", "babySheet", "talkSheet", "babyCareSheet"].forEach((id) => { $(id).hidden = true; });
+    ["chatSheet", "reactSheet", "decorSheet", "bankSheet", "menuSheet", "familySheet", "babySheet", "talkSheet", "babyCareSheet", "placesSheet"].forEach((id) => { $(id).hidden = true; });
     if ($("pieMenu")) $("pieMenu").hidden = true;
   }
 
@@ -1286,12 +1292,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function yardLabels() {
     if (!world3d || !player || player.zone !== "hood") return "";
-    const sheep = [
-      { id: "sheep-0", name: "Sau", x: 500, y: 705 },
-      { id: "sheep-1", name: "Sau", x: 548, y: 722 },
-      { id: "sheep-2", name: "Sau", x: 468, y: 728 }
-    ];
-    return sheep.map((s) => {
+    return sheepHerd.map((s) => {
       let speech = "";
       for (let i = bubbles.length - 1; i >= 0; i--) {
         if (bubbles[i].ownerId === s.id) { speech = bubbles[i].text; break; }
@@ -1350,10 +1351,17 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         if (!(world3d.yardPets || []).some((p) => p.id === dog.id)) world3d.spawnYardPet(dog);
       });
       world3d.updateYardPets(yardDogs);
+      if (world3d.placeSheep) world3d.placeSheep(sheepHerd);
     }
     if (world3d && toddler) {
       if (!world3d.toddler) world3d.spawnToddler(toddler);
       world3d.placeToddler(toddler);
+    }
+    if (world3d.showCeremonyRing) {
+      const wedA = life.wedding && findPerson(life.wedding.a);
+      const wedB = life.wedding && findPerson(life.wedding.b);
+      const ringOn = !!(wedA && wedB && (wedA.zone === player.zone || wedA.id === player.id) && (wedB.zone === player.zone || wedB.id === player.id) && Date.now() <= (life.wedding.until || 0));
+      world3d.showCeremonyRing(ringOn ? (wedA.x + wedB.x) / 2 : 0, ringOn ? (wedA.y + wedB.y) / 2 : 0, player.zone, ringOn);
     }
     world3d.follow(player.x, player.y, player.zone);
     world3d.tickFountain(performance.now() / 1000);
@@ -1422,7 +1430,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       tickNpcs(dt);
       tickLudo(dt);
       tickYardDogs(dt);
+      tickSheep(dt);
       tickSheepNear();
+      tickWorldMood();
       tickPair(dt);
       tickPreg(dt);
       tickSick(dt);
@@ -1744,6 +1754,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       openSheet("bankSheet");
     });
     $("btnMenu").addEventListener("click", () => openSheet("menuSheet"));
+    $("btnPlaces").addEventListener("click", () => { renderPlaces(); openSheet("placesSheet"); });
+    $("btnPlacesMenu").addEventListener("click", () => { renderPlaces(); openSheet("placesSheet"); });
+    $("placeList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-place]");
+      if (btn) jumpToPlace(btn.getAttribute("data-place"));
+    });
     $("btnFamily").addEventListener("click", () => { renderFamily(); openSheet("familySheet"); });
     $("familyList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-birthday]");
@@ -2316,6 +2332,26 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     toast("Går bort til " + other.name);
   }
 
+  function jumpToPlace(id) {
+    const house = HOUSES[id];
+    if (!house || !player) return;
+    if (player.zone !== "hood") exitHouse();
+    player.x = house.doorX;
+    player.y = house.doorY + 18;
+    target = null;
+    enterHouse(id);
+    closeSheets();
+  }
+
+  function renderPlaces() {
+    const box = $("placeList");
+    if (!box) return;
+    const homes = ["stine", "gerd", "karoline", "sondre", "nusa"];
+    const venues = ["kafe", "bar", "bibliotek", "museum", "kino", "bank"];
+    const chip = (id) => '<button type="button" class="place-chip" data-place="' + id + '">' + escapeHtml(HOUSES[id].name) + "</button>";
+    box.innerHTML = '<p class="pick-label">Hus</p><div class="place-grid">' + homes.map(chip).join("") + '</div><p class="pick-label">Steder</p><div class="place-grid">' + venues.map(chip).join("") + "</div>";
+  }
+
   function makeNpc(slot) {
     const spawn = spawnFor(slot.id);
     return {
@@ -2354,7 +2390,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         });
       }
     }
-    placeFamilyHomes(player ? player.zone : "hood");
     renderOnline();
   }
 
@@ -2373,6 +2408,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     Object.keys(npcs).forEach((slot) => {
       const npc = npcs[slot];
       if (!npc) return;
+      if (pairAct && (pairAct.otherSlot === slot || pairAct.otherId === npc.id)) return;
+      if (life.wedding && player && (life.wedding.a === slot || life.wedding.b === slot) && npc.zone === player.zone) return;
       const spot = homeSpot(slot, zone);
       npc.zone = spot.zone;
       npc.x = spot.x;
@@ -3161,8 +3198,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         ludo.ty = 340 + Math.random() * 160;
       } else {
         const house = HOUSES.sondre;
-        ludo.tx = house.doorX + (Math.random() * 70 - 20);
-        ludo.ty = house.doorY + 20 + Math.random() * 40;
+        if (Math.random() < 0.3) {
+          ludo.tx = 470 + Math.random() * 60;
+          ludo.ty = 400 + Math.random() * 50;
+        } else {
+          ludo.tx = house.doorX + (Math.random() * 70 - 20);
+          ludo.ty = house.doorY + 20 + Math.random() * 40;
+        }
       }
       ludo.wanderAt = now + 1800 + Math.random() * 1600;
     }
@@ -3234,6 +3276,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         if (dog.zone === "karoline") {
           dog.tx = 220 + Math.random() * 180;
           dog.ty = 420 + Math.random() * 120;
+        } else if (Math.random() < 0.35) {
+          dog.tx = 760 + Math.random() * 140;
+          dog.ty = 300 + Math.random() * 70;
         } else {
           dog.tx = 800 + Math.random() * 90;
           dog.ty = 305 + Math.random() * 36;
@@ -3252,21 +3297,58 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function baaSheep(id) {
-    const sheep = [
-      { id: "sheep-0", x: 500, y: 705 },
-      { id: "sheep-1", x: 548, y: 722 },
-      { id: "sheep-2", x: 468, y: 728 }
-    ].find((s) => s.id === id) || { id: "sheep-0", x: 500, y: 705 };
+    const sheep = sheepHerd.find((s) => s.id === id) || sheepHerd[0];
     addBubble(sheep.id, "Bææææ!", sheep.x, sheep.y);
     sfx("baa");
   }
 
+  function tickSheep(dt) {
+    const now = performance.now();
+    sheepHerd.forEach((sheep) => {
+      if (!sheep.tx || now > sheep.wanderAt) {
+        sheep.tx = sheep.homeX + (Math.random() * 36 - 18);
+        sheep.ty = sheep.homeY + (Math.random() * 28 - 14);
+        sheep.wanderAt = now + 2200 + Math.random() * 1800;
+      }
+      const vx = sheep.tx - sheep.x;
+      const vy = sheep.ty - sheep.y;
+      const dist = Math.hypot(vx, vy);
+      if (dist > 2) {
+        const step = 18 * dt;
+        sheep.x += (vx / dist) * step;
+        sheep.y += (vy / dist) * step;
+      }
+    });
+  }
+
   function tickSheepNear() {
     if (!player || player.zone !== "hood") return;
-    const near = [[500, 705], [548, 722], [468, 728]].some((p) => Math.hypot(player.x - p[0], player.y - p[1]) < 42);
-    if (!near || performance.now() < sheepBaaAt) return;
-    sheepBaaAt = performance.now() + 4200;
-    baaSheep("sheep-0");
+    const near = sheepHerd.find((s) => Math.hypot(player.x - s.x, player.y - s.y) < 48);
+    if (performance.now() < sheepBaaAt) return;
+    if (near) {
+      sheepBaaAt = performance.now() + 4200;
+      baaSheep(near.id);
+      return;
+    }
+    if (Math.random() < 0.012) {
+      sheepBaaAt = performance.now() + 7000;
+      baaSheep(sheepHerd[Math.floor(Math.random() * sheepHerd.length)].id);
+    }
+  }
+
+  function tickWorldMood() {
+    if (!player || performance.now() < worldMoodAt) return;
+    worldMoodAt = performance.now() + 5200 + Math.random() * 2800;
+    const lines = ["Koselig her!", "☕", "Så fint!", "♪", "Hei!"];
+    const npcIds = Object.keys(npcs);
+    if (npcIds.length && Math.random() < 0.7) {
+      const npc = npcs[npcIds[Math.floor(Math.random() * npcIds.length)]];
+      if (npc && npc.zone === player.zone) addBubble(npc.id, lines[Math.floor(Math.random() * lines.length)], npc.x, npc.y);
+    }
+    if (ludo && ludo.zone === player.zone && Math.random() < 0.45) addBubble(ludo.id, Math.random() < 0.5 ? "Voff!" : "❤️", ludo.x, ludo.y);
+    yardDogs.forEach((dog) => {
+      if (dog.zone === player.zone && Math.random() < 0.35) addBubble(dog.id, dog.kind === "pug" ? "Snøft!" : "Voff!", dog.x, dog.y);
+    });
   }
 
   function playFootball() {
@@ -3345,6 +3427,16 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         } else if (slot === "gjest") {
           npc.tx = 430 + Math.random() * 36;
           npc.ty = 450 + Math.random() * 40;
+        } else if (Math.random() < 0.42) {
+          const spots = [
+            HOUSES.kafe, HOUSES.bar, HOUSES.bibliotek, HOUSES.museum, HOUSES.kino,
+            { doorX: 500, doorY: 390 },
+            { doorX: 430, doorY: 430 },
+            { doorX: 620, doorY: 620 }
+          ];
+          const spot = spots[Math.floor(Math.random() * spots.length)];
+          npc.tx = spot.doorX + (Math.random() * 28 - 14);
+          npc.ty = spot.doorY + 18 + Math.random() * 24;
         } else {
           npc.tx = home.doorX + (Math.random() * 90 - 45);
           npc.ty = home.doorY + 36 + Math.random() * 70;
@@ -3627,7 +3719,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     advanceTrimester: advanceTrimester,
     startBirth: startBirth,
     nameBaby: nameBaby,
-    careBaby: careBaby
+    careBaby: careBaby,
+    jumpToPlace: jumpToPlace
   };
 
   boot();

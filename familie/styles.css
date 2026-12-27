@@ -371,6 +371,31 @@ button, .slot-card, .swatch {
 .who strong { display: block; line-height: 1.15; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .money { color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; flex: none; }
 .topbar .icon-btn { min-width: 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 16px; flex: none; }
+.places-pill {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--green-deep);
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 750;
+  flex: none;
+}
+.place-list { display: flex; flex-direction: column; gap: 8px; }
+.place-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.place-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
 
 .live-pill {
   display: flex;
