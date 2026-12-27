@@ -8,10 +8,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const SCALE = 0.036;
 const MODEL_ROOT = "../simliv/assets/characters/";
 
-function mapX(x) { return (x - 500) * SCALE; }
-function mapZ(y) { return (y - 390) * SCALE; }
-function unmapX(x) { return x / SCALE + 500; }
-function unmapY(z) { return z / SCALE + 390; }
+const WORLD_CX = 1000;
+const WORLD_CZ = 780;
+function mapX(x) { return (x - WORLD_CX) * SCALE; }
+function mapZ(y) { return (y - WORLD_CZ) * SCALE; }
+function unmapX(x) { return x / SCALE + WORLD_CX; }
+function unmapY(z) { return z / SCALE + WORLD_CZ; }
 
 function mat(color, extras = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.04, ...extras });
@@ -108,8 +110,9 @@ function woodTex() {
 export function modelFor(slot, style) {
   if (slot === "arve") return "jonas";
   if (slot === "sondre") return "jonas";
+  if (slot === "runar") return "henrik";
   if (slot === "nusa") return "henrik";
-  if (slot === "johanne") return "maja";
+  if (slot === "johanne" || slot === "sissel") return "maja";
   if (slot === "gerd" || slot === "einar") return "nora";
   if (slot === "karoline") return style === "bun" ? "ingrid" : "nora";
   if (slot === "stine") return style === "long" ? "maja" : "ingrid";
@@ -129,7 +132,8 @@ export function scaleFor(slot) {
   if (slot === "gerd" || slot === "einar") return { x: 0.97, y: 1.0, z: 0.97 };
   if (slot === "sondre") return { x: 1.03, y: 1.05, z: 1.02 };
   if (slot === "nusa") return { x: 1.04, y: 1.05, z: 1.02 };
-  if (slot === "johanne") return { x: 0.98, y: 1.0, z: 0.98 };
+  if (slot === "johanne" || slot === "sissel") return { x: 0.98, y: 1.0, z: 0.98 };
+  if (slot === "runar") return { x: 1.02, y: 1.04, z: 1.01 };
   return { x: 1, y: 1, z: 1 };
 }
 
@@ -144,15 +148,15 @@ export class FamilieWorld {
     this.scene = new THREE.Scene();
     this.sky = skyTex();
     this.scene.background = this.sky;
-    this.scene.fog = new THREE.Fog(0xe7dcc8, 26, 64);
-    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+    this.scene.fog = new THREE.Fog(0xe7dcc8, 42, 118);
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
     this.camera.position.set(12, 14, 16);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.target.set(0, 0.8, 0);
     this.controls.minDistance = 6;
-    this.controls.maxDistance = 28;
+    this.controls.maxDistance = 48;
     this.controls.minPolarAngle = THREE.MathUtils.degToRad(25);
     this.controls.maxPolarAngle = THREE.MathUtils.degToRad(65);
     this.controls.enablePan = true;
@@ -198,10 +202,10 @@ export class FamilieWorld {
     this.renderer.toneMappingExposure = 1.08;
     const shadow = (window.innerWidth || 800) <= 768 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadow, shadow);
-    sun.shadow.camera.left = -22;
-    sun.shadow.camera.right = 22;
-    sun.shadow.camera.top = 22;
-    sun.shadow.camera.bottom = -22;
+    sun.shadow.camera.left = -42;
+    sun.shadow.camera.right = 42;
+    sun.shadow.camera.top = 42;
+    sun.shadow.camera.bottom = -42;
     sun.shadow.bias = -0.0002;
     this.scene.add(sun);
     this.sun = sun;
@@ -221,61 +225,43 @@ export class FamilieWorld {
   }
 
   buildNeighborhood() {
+    const grassMap = grassTex();
+    grassMap.repeat.set(10, 8);
     const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(48, 40),
-      new THREE.MeshStandardMaterial({ map: grassTex(), roughness: 0.95 })
+      new THREE.PlaneGeometry(78, 64),
+      new THREE.MeshStandardMaterial({ map: grassMap, roughness: 0.95 })
     );
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
     this.hood.add(grass);
-
-    const pathMap = pathTex();
-    pathMap.repeat.set(3, 10);
-    const pathMat = new THREE.MeshStandardMaterial({ map: pathMap, roughness: 0.92 });
-    const cross = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 28), pathMat);
-    cross.rotation.x = -Math.PI / 2;
-    cross.position.y = 0.02;
-    this.hood.add(cross);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.4), pathMat);
-    road.rotation.x = -Math.PI / 2;
-    road.position.y = 0.025;
-    this.hood.add(road);
-    this.addRoadLoop();
     this.ground = grass;
+    this.addRoadLoop();
+    this.addFountain(mapX(980), mapZ(920));
+    this.addPlaza(980, 920);
+    this.addPark();
+    this.addWaterfront();
+    this.addDistrictLots();
 
-    this.addFountain(0, 0);
-    [[-16, -8], [16, -9], [-17, 9], [15, 10], [-4, -14], [5, 14], [-8, 2], [8, -2]].forEach((p, i) => {
-      this.hood.add(this.makeTree(p[0], p[1], 0.9 + (i % 3) * 0.12));
-    });
-    [[-6, -3], [6, 3], [-3, 5], [4, -5], [-9.2, 3.6], [9.4, -3.8], [0.2, 7.2], [-1.4, -7.4]].forEach((p) => this.hood.add(this.makeLamp(p[0], p[1])));
-    this.hood.add(this.makeBench(-3.2, 2.4, 0.4));
-    this.hood.add(this.makeBench(3.4, -2.2, -2.4));
-    this.addFlowers(-5.5, 1.2, 0xe27aa3, "garden");
-    this.addFlowers(5.2, -1.4, 0xf0d36a, "garden");
-    this.addFlowers(-2.2, -4.6, 0xffffff, "garden");
-    this.addFlowers(2.6, 4.8, 0xf4a7c1, "garden");
-    this.addFlowers(-4.4, -1.8, 0xc9a0dc, "garden");
-    this.addFlowers(4.6, 2.2, 0xfff4d2, "garden");
-
-    this.hood.add(this.makeVilla(mapX(155), mapZ(185), "stine", 0x3f4a46, 0x3d7a5a));
-    this.hood.add(this.makeVilla(mapX(500), mapZ(132), "gerd", 0x8d5a45, 0xc4785a));
-    this.hood.add(this.makeVenue(mapX(337), mapZ(340), "bibliotek"));
-    this.hood.add(this.makeVenue(mapX(672), mapZ(340), "kafe"));
-    this.hood.add(this.makeVenue(mapX(337), mapZ(453), "bar"));
-    this.hood.add(this.makeVenue(mapX(671), mapZ(462), "museum"));
-    this.hood.add(this.makeVenue(mapX(845), mapZ(718), "kino"));
+    this.hood.add(this.makeVilla(mapX(525), mapZ(155), "stine", 0x3f4a46, 0x3d7a5a));
+    this.hood.add(this.makeVilla(mapX(800), mapZ(155), "gerd", 0x8d5a45, 0xc4785a));
+    this.hood.add(this.makeYellowHouse(mapX(1075), mapZ(155)));
+    this.hood.add(this.makeVenue(mapX(1345), mapZ(155), "byggetomt"));
+    this.hood.add(this.makeCastle(mapX(555), mapZ(455)));
+    this.hood.add(this.makeWoodHouse(mapX(920), mapZ(460)));
+    this.hood.add(this.makeFootballHouse(mapX(1260), mapZ(440)));
+    this.hood.add(this.makeHospital(mapX(185), mapZ(165)));
+    this.hood.add(this.makeFireStation(mapX(195), mapZ(440)));
+    this.hood.add(this.makeFireTruck(mapX(300), mapZ(575)));
+    this.hood.add(this.makeVenue(mapX(715), mapZ(755), "bibliotek"));
+    this.hood.add(this.makeVenue(mapX(955), mapZ(755), "kafe"));
+    this.hood.add(this.makeVenue(mapX(1215), mapZ(755), "bar"));
+    this.hood.add(this.makeVenue(mapX(1455), mapZ(755), "museum"));
+    this.hood.add(this.makeVenue(mapX(745), mapZ(1075), "kino"));
+    this.hood.add(this.makeBank(mapX(1405), mapZ(1090)));
+    this.hood.add(this.makePitch(mapX(1480), mapZ(430)));
+    this.hood.add(this.makePool(mapX(1500), mapZ(590)));
     this.addHobbyStations();
     this.addGreenery();
-    this.hood.add(this.makeCastle(mapX(850), mapZ(195)));
-    this.hood.add(this.makeWoodHouse(mapX(155), mapZ(595)));
-    this.hood.add(this.makeBank(mapX(850), mapZ(605)));
-    this.hood.add(this.makeFootballHouse(mapX(435), mapZ(575)));
-    this.hood.add(this.makeFireStation(mapX(125), mapZ(380)));
-    this.hood.add(this.makeHospital(mapX(670), mapZ(100)));
-    this.hood.add(this.makeVenue(mapX(325), mapZ(80), "byggetomt"));
-    this.hood.add(this.makeFireTruck(mapX(210), mapZ(455)));
-    this.hood.add(this.makePitch(mapX(635), mapZ(620)));
-    this.hood.add(this.makePool(mapX(345), mapZ(700)));
     const tripod = new THREE.Group();
     const stick = cyl(0.025, 0.03, 1.1, 0x2c333a, 8);
     stick.position.y = 0.55;
@@ -283,13 +269,13 @@ export class FamilieWorld {
     const phone = box(0.12, 0.2, 0.03, 0x111318);
     phone.position.y = 1.16;
     tripod.add(phone);
-    tripod.position.set(mapX(470), 0, mapZ(430));
+    tripod.position.set(mapX(1088), 0, mapZ(980));
     this.markPick(tripod, { type: "filmvideo", id: "tripod" });
     this.addHitPad(tripod, 0.5, 1.3, 0.5);
     this.hood.add(tripod);
     this.addCars();
     this.sheep = [];
-    [[500, 705], [548, 722], [468, 728]].forEach((p, i) => {
+    [[1435, 600], [1470, 612], [1405, 608]].forEach((p, i) => {
       const sheep = this.makeSheep();
       sheep.position.set(mapX(p[0]), 0, mapZ(p[1]));
       sheep.userData.home = { x: p[0], y: p[1] };
@@ -751,6 +737,81 @@ export class FamilieWorld {
     return g;
   }
 
+  makeHouseSign(text) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 96;
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#f7f1de";
+    g.fillRect(0, 0, 256, 96);
+    g.strokeStyle = "#8a6a32";
+    g.lineWidth = 8;
+    g.strokeRect(6, 6, 244, 84);
+    g.fillStyle = "#5c4318";
+    g.font = "700 52px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(text, 128, 52);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.42), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+    return sign;
+  }
+
+  makeYellowHouse(x, z) {
+    const g = new THREE.Group();
+    const floor = box(7.4, 0.12, 5.6, 0xe2c49a);
+    floor.position.y = 0.06;
+    g.add(floor);
+    const back = this.cladWall(7.4, 3.15, 0.16, 0xf3dc7a, false);
+    back.position.set(0, 0, -2.8);
+    g.add(back);
+    const left = this.cladWall(0.16, 3.15, 5.6, 0xe8cc62, true);
+    left.position.set(-3.7, 0, 0);
+    g.add(left);
+    const right = this.cladWall(0.16, 1.35, 5.6, 0xe8cc62, true);
+    right.position.set(3.7, 0, 0);
+    g.add(right);
+    const band = box(7.5, 0.16, 0.2, 0xf7efd0);
+    band.position.set(0, 3.05, -2.72);
+    g.add(band);
+    const win = this.nordicWindow(2.5, 2.05);
+    win.position.set(-1.5, 1.55, -2.68);
+    g.add(win);
+    const win2 = this.nordicWindow(1.6, 2.05);
+    win2.position.set(1.7, 1.55, -2.68);
+    g.add(win2);
+    const roof = box(8.4, 0.14, 6.6, 0xc4a15a);
+    roof.position.set(0.3, 3.28, -0.12);
+    roof.rotation.x = -0.08;
+    g.add(roof);
+    const ridge = box(8.2, 0.1, 0.16, 0x8a6a32);
+    ridge.position.set(0.15, 3.52, -0.16);
+    g.add(ridge);
+    const deck = this.makeDeck(4.2, 1.8, 0xd8c49a);
+    deck.position.set(0.15, 0, 3.5);
+    g.add(deck);
+    this.addHomeSet(g, "henry", 0xc4a574, 0xf7f1de);
+    const lamp = this.pendant();
+    lamp.position.set(-0.2, 0, -0.1);
+    g.add(lamp);
+    const door = box(1.05, 2.1, 0.1, 0x8a6a32);
+    door.position.set(0.1, 1.06, 2.82);
+    this.markPick(door, { type: "door", house: "henry" });
+    g.add(door);
+    const sign = this.makeHouseSign("Henry");
+    sign.position.set(1.55, 1.85, 2.9);
+    g.add(sign);
+    const post = cyl(0.04, 0.05, 1.3, 0x8a6a32, 8);
+    post.position.set(2.35, 0.65, 3.35);
+    g.add(post);
+    const yardSign = this.makeHouseSign("Henry");
+    yardSign.position.set(2.35, 1.35, 3.38);
+    g.add(yardSign);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
   makeWoodHouse(x, z) {
     const g = new THREE.Group();
     const floor = box(7.6, 0.12, 5.8, 0xd9c09a);
@@ -1192,6 +1253,11 @@ export class FamilieWorld {
       }
       water.position.y = (water.userData.baseY == null ? (water.userData.baseY = water.position.y) : water.userData.baseY) + Math.sin(t * 1.8 + i) * 0.012;
     });
+    if (this.sailboat) {
+      this.sailboat.position.y = this.sailboat.userData.baseY + Math.sin(t * 1.4) * 0.06;
+      this.sailboat.rotation.z = Math.sin(t * 1.1) * 0.04;
+      this.sailboat.rotation.y = Math.sin(t * 0.35) * 0.08;
+    }
   }
 
   kickBall() {
@@ -1224,8 +1290,8 @@ export class FamilieWorld {
     while (this.room.children.length) this.room.remove(this.room.children[0]);
     this.cinemaScreen = null;
     const finish = this.buildFinish || {};
-    const floorColor = finish.floor || (kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : kind === "hospital" ? 0xf4f7f8 : kind === "fire" ? 0xe8ddd2 : kind === "cinema" ? 0x2a1c22 : kind === "library" ? 0xc9a36a : kind === "cafe" ? 0xd8c09a : houseId === "gerd" ? 0xd8c09a : houseId === "stine" ? 0xe8e2d8 : houseId === "nusa" ? 0xd5dbe0 : 0xd7b48a);
-    const wallColor = finish.wall || (kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : kind === "hospital" ? 0xf7fbfc : kind === "fire" ? 0xf3e6dc : kind === "cinema" ? 0x241820 : kind === "library" ? 0xf3ead8 : kind === "cafe" ? 0xf6efe4 : houseId === "gerd" ? 0xf6efe6 : houseId === "stine" ? 0xf4f1ec : houseId === "nusa" ? 0xeef2f4 : 0xf7f3ec);
+    const floorColor = finish.floor || (kind === "castle" ? 0xf3c6d6 : kind === "bank" ? 0xe8e0d2 : kind === "hospital" ? 0xf4f7f8 : kind === "fire" ? 0xe8ddd2 : kind === "cinema" ? 0x2a1c22 : kind === "library" ? 0xc9a36a : kind === "cafe" ? 0xd8c09a : houseId === "gerd" ? 0xd8c09a : houseId === "stine" ? 0xe8e2d8 : houseId === "nusa" ? 0xd5dbe0 : houseId === "henry" ? 0xe6d3a4 : 0xd7b48a);
+    const wallColor = finish.wall || (kind === "castle" ? 0xffe4ef : kind === "bank" ? 0xf3eee4 : kind === "hospital" ? 0xf7fbfc : kind === "fire" ? 0xf3e6dc : kind === "cinema" ? 0x241820 : kind === "library" ? 0xf3ead8 : kind === "cafe" ? 0xf6efe4 : houseId === "gerd" ? 0xf6efe6 : houseId === "stine" ? 0xf4f1ec : houseId === "nusa" ? 0xeef2f4 : houseId === "henry" ? 0xf8efc8 : 0xf7f3ec);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
       new THREE.MeshStandardMaterial({ map: kind === "bank" ? null : woodTex(), color: floorColor, roughness: 0.62 })
@@ -1512,6 +1578,26 @@ export class FamilieWorld {
       const hang = this.makePlant();
       hang.position.set(0.4, 1.6, -4.8);
       this.room.add(hang);
+    } else if (houseId === "henry") {
+      const art = box(1.15, 0.82, 0.04, 0x8a5a32);
+      art.position.set(-1.4, 2.15, -5.74);
+      this.room.add(art);
+      const canvasArt = box(0.95, 0.62, 0.02, 0xd4a017);
+      canvasArt.position.set(-1.4, 2.15, -5.71);
+      this.room.add(canvasArt);
+      const art2 = box(0.7, 0.9, 0.04, 0x6a4324);
+      art2.position.set(0.2, 2.05, -5.74);
+      this.room.add(art2);
+      const plantA = this.makePlant();
+      plantA.position.set(-4.6, 0, 1.7);
+      this.room.add(plantA);
+      const plantB = this.makePlant();
+      plantB.position.set(4.5, 0, -1.8);
+      plantB.scale.setScalar(1.2);
+      this.room.add(plantB);
+      const nook = box(1.5, 0.08, 0.7, 0xf4efe6);
+      nook.position.set(1.35, 0.78, 1.85);
+      this.room.add(nook);
     } else if (houseId === "nusa") {
       const screen = box(2.2, 1.2, 0.08, 0x1d3340);
       screen.position.set(-2.3, 1.3, -1.7);
@@ -2291,7 +2377,7 @@ export class FamilieWorld {
     this.mode = indoor ? "room" : "hood";
     this.hood.visible = !indoor;
     this.room.visible = indoor;
-    this.scene.fog = indoor ? null : new THREE.Fog(0xe7dcc8, 26, 64);
+    this.scene.fog = indoor ? null : new THREE.Fog(0xe7dcc8, 42, 118);
     this.scene.background = indoor ? new THREE.Color(kind === "cinema" ? 0x161018 : 0xf3efe6) : this.sky;
     if (indoor) this.buildInterior(kind, items, zone);
     else {
@@ -2430,8 +2516,8 @@ export class FamilieWorld {
     const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
     const tx = indoor ? THREE.MathUtils.clamp(px * 0.55 + 0.35, -2.2, 2.2) : px;
     const tz = indoor ? THREE.MathUtils.clamp(pz * 0.55 - 0.15, -2.4, 2.6) : pz;
-    const dist = indoor ? (zone === "bank" ? 12.4 : 15.2) : 13.2;
-    const height = indoor ? (zone === "bank" ? 10.2 : 12.4) : 10.8;
+    const dist = indoor ? (zone === "bank" ? 12.4 : 15.2) : 18.6;
+    const height = indoor ? (zone === "bank" ? 10.2 : 12.4) : 13.4;
     const cine = this.cineUntil && this.cineUntil > performance.now();
     const holdCam = !cine && (this.userCam || (this.userCamUntil && this.userCamUntil > performance.now()));
     if (cine) {
@@ -2453,10 +2539,14 @@ export class FamilieWorld {
       this.snapCam = false;
     }
     this.controls.minDistance = indoor ? 7 : 8;
-    this.controls.maxDistance = indoor ? 20 : 26;
+    this.controls.maxDistance = indoor ? 20 : 48;
     this.controls.minPolarAngle = THREE.MathUtils.degToRad(25);
     this.controls.maxPolarAngle = THREE.MathUtils.degToRad(65);
     this.controls.update();
+    if (!indoor) {
+      this.controls.target.x = THREE.MathUtils.clamp(this.controls.target.x, mapX(40), mapX(1960));
+      this.controls.target.z = THREE.MathUtils.clamp(this.controls.target.z, mapZ(40), mapZ(1520));
+    }
     const polar = this.controls.getPolarAngle();
     if (polar < this.controls.minPolarAngle || polar > this.controls.maxPolarAngle) {
       const clamped = Math.min(this.controls.maxPolarAngle, Math.max(this.controls.minPolarAngle, polar));
@@ -3380,8 +3470,32 @@ export class FamilieWorld {
     }
   }
 
+  addStrip(x, y, w, h, color, lift) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(Math.max(0.2, w * SCALE), Math.max(0.2, h * SCALE)),
+      new THREE.MeshStandardMaterial({ color: color, roughness: 0.9 })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(mapX(x + w / 2), lift || 0.03, mapZ(y + h / 2));
+    mesh.receiveShadow = true;
+    this.hood.add(mesh);
+    return mesh;
+  }
+
+  addCrosswalk(x, y, vertical) {
+    for (let i = 0; i < 5; i++) {
+      const stripe = box(vertical ? 0.18 : 0.55, 0.02, vertical ? 0.55 : 0.18, 0xf4f1ea);
+      stripe.position.set(
+        mapX(x) + (vertical ? 0 : (i - 2) * 0.28),
+        0.045,
+        mapZ(y) + (vertical ? (i - 2) * 0.28 : 0)
+      );
+      this.hood.add(stripe);
+    }
+  }
+
   addGreenery() {
-    [[-9.5, -1.2], [9.2, 1.4], [-7.4, 6.2], [7.8, -5.6], [-2.4, 8.4], [3.2, -7.6], [11.5, 4.2], [-12.2, -4.8]].forEach((p, i) => {
+    [[180, 620], [360, 250], [700, 300], [1040, 300], [1380, 280], [1560, 640], [420, 980], [1180, 980], [200, 1120], [860, 1280], [620, 1420], [1500, 1200]].forEach((p, i) => {
       const bush = new THREE.Group();
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.42 + (i % 3) * 0.06, 12, 10), mat(i % 2 ? 0x3f7d4c : 0x5d9a58, { roughness: 0.9 }));
       leaf.position.y = 0.38;
@@ -3391,46 +3505,181 @@ export class FamilieWorld {
       leaf2.scale.setScalar(0.72);
       leaf2.position.set(0.28, 0.32, 0.1);
       bush.add(leaf2);
-      bush.position.set(p[0], 0, p[1]);
+      bush.position.set(mapX(p[0]), 0, mapZ(p[1]));
       this.hood.add(bush);
     });
   }
 
   addRoadLoop() {
-    const asphalt = new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.92 });
-    const line = new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.7 });
-    const strips = [
-      [0, -13.2, 30, 1.7],
-      [0, 13.2, 30, 1.7],
-      [-14.6, 0, 1.7, 28],
-      [14.6, 0, 1.7, 28]
+    const roads = [
+      [40, 28, 1580, 56],
+      [40, 300, 1580, 52],
+      [40, 640, 1580, 52],
+      [40, 900, 1580, 52],
+      [40, 1220, 1580, 52],
+      [40, 1488, 1580, 52],
+      [36, 28, 52, 1512],
+      [360, 28, 48, 1512],
+      [980, 28, 48, 1512],
+      [1588, 28, 52, 1512]
     ];
-    strips.forEach((s) => {
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(s[2], s[3]), asphalt);
-      road.rotation.x = -Math.PI / 2;
-      road.position.set(s[0], 0.03, s[1]);
-      road.receiveShadow = true;
-      this.hood.add(road);
+    roads.forEach((r) => {
+      this.addStrip(r[0], r[1], r[2], r[3], 0x4a4f55, 0.03);
+      if (r[2] > r[3]) this.addStrip(r[0], r[1] + r[3] / 2 - 2, r[2], 4, 0xe8e2d4, 0.036);
+      else this.addStrip(r[0] + r[2] / 2 - 2, r[1], 4, r[3], 0xe8e2d4, 0.036);
+      if (r[2] > r[3]) {
+        this.addStrip(r[0], r[1] - 16, r[2], 14, 0xd9cfc0, 0.028);
+        this.addStrip(r[0], r[1] + r[3] + 2, r[2], 14, 0xd9cfc0, 0.028);
+      } else {
+        this.addStrip(r[0] - 16, r[1], 14, r[3], 0xd9cfc0, 0.028);
+        this.addStrip(r[0] + r[2] + 2, r[1], 14, r[3], 0xd9cfc0, 0.028);
+      }
     });
-    [[0, -13.2, 28, 0.06], [0, 13.2, 28, 0.06]].forEach((s) => {
-      const mark = new THREE.Mesh(new THREE.PlaneGeometry(s[2], s[3]), line);
-      mark.rotation.x = -Math.PI / 2;
-      mark.position.set(s[0], 0.035, s[1]);
-      this.hood.add(mark);
+    [[62, 54], [384, 54], [1004, 54], [1614, 54], [62, 326], [384, 326], [1004, 326], [1614, 326], [62, 666], [384, 666], [1004, 666], [1614, 666], [62, 926], [384, 926], [1004, 926], [1614, 926], [62, 1246], [384, 1246], [1004, 1246], [1614, 1246], [62, 1514], [1004, 1514], [1614, 1514]].forEach((p) => {
+      this.hood.add(this.makeLamp(mapX(p[0]), mapZ(p[1])));
+    });
+    [[384, 326], [1004, 326], [1614, 326], [384, 666], [1004, 666], [1614, 666], [384, 926], [1004, 926], [1614, 926], [384, 1246], [1004, 1246]].forEach((p, i) => {
+      this.addCrosswalk(p[0], p[1], i % 2 === 0);
+    });
+  }
+
+  addPlaza(x, y) {
+    this.addStrip(x - 150, y - 120, 300, 240, 0xcfc6b6, 0.025);
+    this.hood.add(this.makeBench(mapX(x - 70), mapZ(y + 40), 0.2));
+    this.hood.add(this.makeBench(mapX(x + 78), mapZ(y - 36), -2.6));
+    this.addFlowers(mapX(x - 90), mapZ(y - 70), 0xe27aa3, "garden");
+    this.addFlowers(mapX(x + 96), mapZ(y + 64), 0xf0d36a, "garden");
+    this.addFlowers(mapX(x - 40), mapZ(y + 88), 0xffffff, "garden");
+    this.addFlowers(mapX(x + 48), mapZ(y - 92), 0xf4a7c1, "garden");
+  }
+
+  addDistrictLots() {
+    [[400, 50, 250, 220], [675, 50, 250, 220], [950, 50, 250, 220], [1230, 55, 240, 210], [400, 330, 310, 250], [770, 340, 300, 240], [1120, 330, 280, 230], [50, 60, 280, 220], [50, 330, 300, 240]].forEach((lot) => {
+      this.addStrip(lot[0], lot[1], lot[2], lot[3], 0x8fbf78, 0.018);
+      this.addStrip(lot[0] + 18, lot[1] + lot[3] - 28, 36, 26, 0xc4b49a, 0.022);
+    });
+    [[400, 48], [720, 48], [1080, 58], [1400, 70], [390, 330], [740, 340], [1090, 330], [40, 70], [40, 340]].forEach((p, i) => {
+      this.hood.add(this.makeTree(mapX(p[0]), mapZ(p[1]), 0.95 + (i % 3) * 0.1));
+    });
+  }
+
+  addPark() {
+    this.addStrip(80, 1280, 820, 180, 0xd8c7a4, 0.02);
+    this.addStrip(430, 1260, 28, 150, 0xc4a574, 0.03);
+    const pond = new THREE.Mesh(
+      new THREE.CircleGeometry(2.6, 28),
+      new THREE.MeshStandardMaterial({ color: 0x4aa8c4, transparent: true, opacity: 0.82, roughness: 0.12, metalness: 0.18, emissive: 0x2f7f98, emissiveIntensity: 0.12 })
+    );
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(mapX(430), 0.04, mapZ(1340));
+    pond.userData.water = true;
+    this.waterMeshes.push(pond);
+    this.hood.add(pond);
+    const bridge = new THREE.Group();
+    const deck = box(3.4, 0.1, 0.9, 0x8a5a32);
+    deck.position.y = 0.28;
+    bridge.add(deck);
+    [-1.5, 1.5].forEach((sx) => {
+      const rail = box(0.08, 0.42, 0.9, 0xc4a574);
+      rail.position.set(sx, 0.5, 0);
+      bridge.add(rail);
+    });
+    bridge.position.set(mapX(430), 0, mapZ(1340));
+    this.hood.add(bridge);
+    [[220, 1320], [620, 1300], [300, 1420], [700, 1410], [160, 1400], [780, 1360]].forEach((p, i) => {
+      this.hood.add(this.makeTree(mapX(p[0]), mapZ(p[1]), 1 + (i % 3) * 0.12));
+    });
+    this.hood.add(this.makeBench(mapX(280), mapZ(1290), 0.4));
+    this.hood.add(this.makeBench(mapX(600), mapZ(1388), -2.2));
+    this.hood.add(this.makeBench(mapX(500), mapZ(1288), 3.1));
+    this.addFlowers(mapX(250), mapZ(1360), 0xe27aa3, "garden");
+    this.addFlowers(mapX(640), mapZ(1320), 0xf0d36a, "garden");
+    this.addFlowers(mapX(360), mapZ(1410), 0xffffff, "garden");
+    this.addFlowers(mapX(720), mapZ(1295), 0xc9a0dc, "garden");
+  }
+
+  addWaterfront() {
+    const water = new THREE.Mesh(
+      new THREE.PlaneGeometry(10.5, 58),
+      new THREE.MeshStandardMaterial({ color: 0x3d8fb0, transparent: true, opacity: 0.86, roughness: 0.14, metalness: 0.22, emissive: 0x1f6f8c, emissiveIntensity: 0.1 })
+    );
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(mapX(1860), 0.03, 0);
+    water.userData.water = true;
+    this.waterMeshes.push(water);
+    this.hood.add(water);
+    this.addStrip(1648, 40, 90, 1480, 0xd9c7a4, 0.026);
+    const pier = new THREE.Group();
+    const deck = box(5.6, 0.12, 1.5, 0x8a5a32);
+    deck.position.y = 0.22;
+    pier.add(deck);
+    for (let i = 0; i < 6; i++) {
+      const post = cyl(0.07, 0.08, 0.7, 0x6a4324, 8);
+      post.position.set(-2.2 + i * 0.9, 0.05, i % 2 ? 0.62 : -0.62);
+      pier.add(post);
+    }
+    pier.position.set(mapX(1760), 0, mapZ(760));
+    this.markPick(pier, { type: "brygge", id: "brygge" });
+    this.addHitPad(pier, 5.6, 0.8, 1.6);
+    this.hood.add(pier);
+    const boat = new THREE.Group();
+    const hull = box(1.8, 0.28, 0.62, 0xf4f1ea);
+    hull.position.y = 0.16;
+    boat.add(hull);
+    const mast = cyl(0.03, 0.035, 1.7, 0x6a4324, 8);
+    mast.position.y = 1.05;
+    boat.add(mast);
+    const sail = box(0.04, 1.15, 0.85, 0xf7f4ee);
+    sail.position.set(0.08, 1.05, 0.2);
+    boat.add(sail);
+    boat.position.set(mapX(1880), 0.05, mapZ(860));
+    boat.userData.baseY = 0.05;
+    this.sailboat = boat;
+    this.hood.add(boat);
+    [[1688, 520], [1688, 980], [1688, 1280]].forEach((p) => {
+      const lounger = box(0.7, 0.12, 1.5, 0xf4efe6);
+      lounger.position.set(mapX(p[0]), 0.16, mapZ(p[1]));
+      this.hood.add(lounger);
+      const back = box(0.7, 0.42, 0.1, 0xe7d7c3);
+      back.position.set(mapX(p[0]), 0.38, mapZ(p[1]) - 0.7);
+      this.hood.add(back);
+    });
+    this.hood.add(this.makeBench(mapX(1670), mapZ(700), 1.57));
+    this.hood.add(this.makeBench(mapX(1670), mapZ(1100), 1.57));
+    [[1660, 200], [1660, 640], [1660, 1040], [1660, 1400]].forEach((p, i) => {
+      this.hood.add(this.makeTree(mapX(p[0]), mapZ(p[1]), 0.9 + (i % 2) * 0.1));
     });
   }
 
   makeCar(spec) {
     const g = new THREE.Group();
     g.name = spec.id;
-    const bodyColor = spec.color;
-    const body = box(2.15, 0.48, 0.98, bodyColor, { metalness: 0.35, roughness: 0.32 });
+    const bodyColor = spec.mercedes ? 0x2a3036 : spec.color;
+    const body = box(spec.mercedes ? 2.35 : 2.15, spec.mercedes ? 0.52 : 0.48, spec.mercedes ? 1.05 : 0.98, bodyColor, { metalness: spec.mercedes ? 0.62 : 0.35, roughness: spec.mercedes ? 0.22 : 0.32 });
     body.position.y = 0.46;
     g.add(body);
+    if (spec.mercedes) {
+      const roof = box(1.35, 0.08, 0.96, 0xc5ced4, { metalness: 0.55, roughness: 0.2 });
+      roof.position.set(-0.08, 1.16, 0);
+      g.add(roof);
+      const grille = box(0.08, 0.22, 0.62, 0xd5dde2, { metalness: 0.7, roughness: 0.18 });
+      grille.position.set(1.16, 0.46, 0);
+      g.add(grille);
+      const emblem = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 18), mat(0xe8eef2, { metalness: 0.8, roughness: 0.16 }));
+      emblem.rotation.y = Math.PI / 2;
+      emblem.position.set(1.22, 0.5, 0);
+      g.add(emblem);
+      const plate = box(0.04, 0.1, 0.32, 0xf4f7f2);
+      plate.position.set(1.2, 0.28, 0);
+      g.add(plate);
+      const plateText = box(0.02, 0.04, 0.22, 0x1d3340);
+      plateText.position.set(1.23, 0.28, 0);
+      g.add(plateText);
+    }
     const cabin = box(spec.open ? 0.85 : 1.15, 0.42, 0.86, spec.open ? 0x1c1c1c : 0xd7e6ef, { metalness: 0.2, roughness: 0.18, transparent: !spec.open, opacity: spec.open ? 1 : 0.72 });
     cabin.position.set(spec.open ? -0.12 : -0.05, 0.9, 0);
     g.add(cabin);
-    const nose = box(0.28, 0.16, 0.7, bodyColor, { metalness: 0.3, roughness: 0.35 });
+    const nose = box(0.28, 0.16, 0.7, spec.mercedes ? 0xc5ced4 : bodyColor, { metalness: 0.45, roughness: 0.28 });
     nose.position.set(0.98, 0.4, 0);
     g.add(nose);
     const wheels = [];
@@ -3441,11 +3690,19 @@ export class FamilieWorld {
       g.add(wheel);
       wheels.push(wheel);
     });
-    const lampL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(0xfff4d2, { emissive: 0xffe2a8, emissiveIntensity: 0.15 }));
+    const lampL = new THREE.Mesh(new THREE.SphereGeometry(spec.mercedes ? 0.045 : 0.06, 10, 8), mat(0xfff4d2, { emissive: spec.mercedes ? 0xdff6ff : 0xffe2a8, emissiveIntensity: spec.mercedes ? 0.55 : 0.15 }));
     lampL.position.set(1.12, 0.48, 0.3);
     g.add(lampL);
     const lampR = lampL.clone();
     lampR.position.z = -0.24;
+    if (spec.mercedes) {
+      const ledL = box(0.04, 0.03, 0.28, 0xeaf7ff, { emissive: 0xd7f3ff, emissiveIntensity: 0.7 });
+      ledL.position.set(1.16, 0.5, 0.32);
+      g.add(ledL);
+      const ledR = ledL.clone();
+      ledR.position.z = -0.32;
+      g.add(ledR);
+    }
     g.add(lampR);
     g.userData.wheels = wheels;
     g.userData.lamps = [lampL, lampR];
@@ -3457,9 +3714,10 @@ export class FamilieWorld {
   addCars() {
     this.cars = {};
     [
-      { id: "ev", color: 0xdfe7ea, x: 210, y: 250, rot: 0.4 },
-      { id: "sport", color: 0xc62828, open: true, x: 800, y: 400, rot: -0.6 },
-      { id: "hatch", color: 0xf3ead7, x: 455, y: 300, rot: 1.1 }
+      { id: "ev", color: 0xdfe7ea, x: 565, y: 326, rot: 1.57 },
+      { id: "sport", color: 0xc62828, open: true, x: 1614, y: 926, rot: 0 },
+      { id: "hatch", color: 0xf3ead7, x: 1004, y: 666, rot: 1.57 },
+      { id: "mercedes", color: 0x2a3036, mercedes: true, x: 1168, y: 292, rot: 1.57 }
     ].forEach((spec) => {
       const car = this.makeCar(spec);
       car.position.set(mapX(spec.x), 0, mapZ(spec.y));
@@ -3567,10 +3825,10 @@ export class FamilieWorld {
 
   addHobbyStations() {
     const spots = [
-      { kind: "easel", type: "easel", x: 430, y: 470 },
-      { kind: "guitar", type: "guitar", x: 570, y: 470 },
-      { kind: "yoga", type: "yoga", x: 430, y: 318 },
-      { kind: "herbs", type: "herbs", x: 570, y: 318 }
+      { kind: "easel", type: "easel", x: 300, y: 1200 },
+      { kind: "guitar", type: "guitar", x: 620, y: 1188 },
+      { kind: "yoga", type: "yoga", x: 280, y: 1360 },
+      { kind: "herbs", type: "herbs", x: 700, y: 1400 }
     ];
     spots.forEach((spot) => {
       const mesh = this.makeHobby(spot.kind);
@@ -3639,6 +3897,20 @@ export class FamilieWorld {
       const awning = box(2.4, 0.08, 0.8, 0xc4785a);
       awning.position.set(0, 2.15, 2.05);
       g.add(awning);
+      [[-1.7, 2.7], [1.7, 2.7]].forEach((p) => {
+        const table = cyl(0.38, 0.38, 0.08, 0xf4efe6, 16);
+        table.position.set(p[0], 0.72, p[1]);
+        g.add(table);
+        const stem = cyl(0.05, 0.06, 0.68, 0x8a5a32, 8);
+        stem.position.set(p[0], 0.36, p[1]);
+        g.add(stem);
+        const chair = box(0.38, 0.08, 0.38, 0xc4785a);
+        chair.position.set(p[0], 0.42, p[1] + 0.55);
+        g.add(chair);
+        const cup = cyl(0.06, 0.05, 0.08, 0xf7f4ee, 10);
+        cup.position.set(p[0], 0.8, p[1]);
+        g.add(cup);
+      });
     }
     const door = box(0.9, 1.9, 0.1, palette.trim);
     door.position.set(0.15, 0.98, 1.74);

@@ -1,9 +1,16 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=17";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=18";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
-  const WORLD = { w: 1000, h: 780 };
+  const WORLD = { w: 2000, h: 1560 };
+  const FOUNTAIN = { x: 980, y: 920 };
+  const POOL = { x: 1500, y: 590 };
+  const LANDMARKS = {
+    torget: { id: "torget", name: "Torget", doorX: 980, doorY: 980 },
+    park: { id: "park", name: "Byparken", doorX: 280, doorY: 1288 },
+    brygge: { id: "brygge", name: "Brygga", doorX: 1670, doorY: 760 }
+  };
   const ROOM = { w: 640, h: 700 };
   const SPEED = 168;
   const COLORS = ["#1aa38a", "#e27aa3", "#3a5f9a", "#c4922a", "#6b4a8b", "#d4784a"];
@@ -20,88 +27,95 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     { id: "sondre", name: "Sondre", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "short", color: "#6a4324" },
     { id: "johanne", name: "Johanne", house: "sondre", blurb: "Sondre og Johannes hus", role: "", style: "long", color: "#d4784a" },
     { id: "nusa", name: "Nusa", house: "nusa", blurb: "Nusas fotballhus", role: "Fotball", style: "short", color: "#ba0c2f" },
+    { id: "sissel", name: "Sissel", house: "henry", blurb: "Henry · Sissel og Runar", role: "Voksen", style: "long", color: "#c4a574" },
+    { id: "runar", name: "Runar", house: "henry", blurb: "Henry · Sissel og Runar", role: "Voksen", style: "short", color: "#3d4a52" },
     { id: "gjest", name: "Gjest", house: "stine", blurb: "Ekstra spelar", role: "", style: "short", color: "#c4922a" }
   ];
   const HOUSES = {
     stine: {
       id: "stine", name: "Stines hus", kind: "home",
-      x: 40, y: 100, w: 230, h: 170, doorX: 155, doorY: 270,
+      x: 400, y: 55, w: 250, h: 200, doorX: 525, doorY: 265,
       wall: "#f4efe4", floor: "#e7d3b0", roof: "#1aa38a", accent: "#14806c"
     },
     gerd: {
       id: "gerd", name: "Gerds hus", kind: "home",
-      x: 385, y: 48, w: 230, h: 168, doorX: 500, doorY: 216,
+      x: 675, y: 55, w: 250, h: 200, doorX: 800, doorY: 265,
       wall: "#f4ece3", floor: "#d8c09a", roof: "#8d5a45", accent: "#b86b4a"
+    },
+    henry: {
+      id: "henry", name: "Henry (Sissel & Runar)", kind: "home",
+      x: 950, y: 55, w: 250, h: 200, doorX: 1075, doorY: 265,
+      wall: "#f6e7a8", floor: "#e2c49a", roof: "#c4a15a", accent: "#d4a017"
     },
     bibliotek: {
       id: "bibliotek", name: "Bibliotek", kind: "library",
-      x: 278, y: 292, w: 118, h: 92, doorX: 337, doorY: 384,
+      x: 620, y: 690, w: 190, h: 145, doorX: 715, doorY: 845,
       wall: "#f4f1ea", floor: "#e7dcc8", roof: "#3d4a52", accent: "#c4a574"
     },
     kafe: {
       id: "kafe", name: "Kafé", kind: "cafe",
-      x: 622, y: 292, w: 100, h: 92, doorX: 672, doorY: 384,
+      x: 860, y: 690, w: 190, h: 145, doorX: 955, doorY: 845,
       wall: "#f7efe4", floor: "#e7d3b0", roof: "#6e4334", accent: "#c4785a"
     },
     bar: {
       id: "bar", name: "Bar", kind: "bar",
-      x: 278, y: 408, w: 118, h: 88, doorX: 337, doorY: 496,
+      x: 1120, y: 690, w: 190, h: 145, doorX: 1215, doorY: 845,
       wall: "#2c333a", floor: "#3d2a22", roof: "#1b2024", accent: "#c4a574"
     },
     museum: {
       id: "museum", name: "Museum", kind: "museum",
-      x: 612, y: 418, w: 118, h: 88, doorX: 671, doorY: 506,
+      x: 1360, y: 690, w: 190, h: 145, doorX: 1455, doorY: 845,
       wall: "#eef2f4", floor: "#e7e1d6", roof: "#243040", accent: "#8aa4b5"
     },
     kino: {
       id: "kino", name: "Kino", kind: "cinema",
-      x: 770, y: 688, w: 150, h: 60, doorX: 845, doorY: 748,
+      x: 640, y: 1000, w: 210, h: 150, doorX: 745, doorY: 1160,
       wall: "#1d2430", floor: "#2a2230", roof: "#12161c", accent: "#c4922a"
     },
     karoline: {
       id: "karoline", name: "Karolines rosa slott", kind: "castle",
-      x: 730, y: 100, w: 240, h: 190, doorX: 850, doorY: 290,
+      x: 410, y: 340, w: 290, h: 230, doorX: 555, doorY: 580,
       wall: "#ffe4ef", floor: "#f7c9db", roof: "#e27aa3", accent: "#c45380"
     },
     sondre: {
       id: "sondre", name: "Sondre og Johannes hus", kind: "home",
-      x: 40, y: 510, w: 230, h: 180, doorX: 155, doorY: 690,
+      x: 780, y: 350, w: 280, h: 220, doorX: 920, doorY: 580,
       wall: "#f3ead7", floor: "#d9c09a", roof: "#8a5a32", accent: "#6a4324"
     },
     bank: {
       id: "bank", name: "SimBanken", kind: "bank",
-      x: 730, y: 510, w: 240, h: 180, doorX: 850, doorY: 690,
+      x: 1280, y: 1000, w: 250, h: 180, doorX: 1405, doorY: 1190,
       wall: "#e7f6f1", floor: "#d5ebe3", roof: "#14806c", accent: "#c4922a"
     },
     nusa: {
       id: "nusa", name: "Nusas fotballhus", kind: "football",
-      x: 330, y: 500, w: 210, h: 150, doorX: 435, doorY: 652,
+      x: 1130, y: 340, w: 260, h: 200, doorX: 1260, doorY: 550,
       wall: "#f7f7f4", floor: "#d7b48a", roof: "#1a1d22", accent: "#ba0c2f"
     },
     brann: {
       id: "brann", name: "Brannstasjon", kind: "fire",
-      x: 40, y: 300, w: 170, h: 130, doorX: 125, doorY: 430,
+      x: 60, y: 340, w: 270, h: 200, doorX: 195, doorY: 550,
       wall: "#f3e6dc", floor: "#e8ddd2", roof: "#6e2a24", accent: "#c62828"
     },
     byggetomt: {
       id: "byggetomt", name: "Byggetomt / Mitt eget hus", kind: "plot",
-      x: 275, y: 42, w: 100, h: 78, doorX: 325, doorY: 128,
+      x: 1230, y: 60, w: 230, h: 190, doorX: 1345, doorY: 260,
       wall: "#f7f3ec", floor: "#e2c49a", roof: "#8aa4b5", accent: "#1aa38a"
     },
     sykehus: {
       id: "sykehus", name: "Sykehus", kind: "hospital",
-      x: 615, y: 42, w: 110, h: 100, doorX: 670, doorY: 148,
+      x: 60, y: 70, w: 250, h: 190, doorX: 185, doorY: 270,
       wall: "#f7fbfc", floor: "#f4f7f8", roof: "#d5e4ea", accent: "#c62828"
     }
   };
   const TOWNIES = [
-    { id: "town-1", name: "Amina", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", body: { x: 1.12, y: 0.98, z: 1.16 }, glasses: false, style: "long", x: 470, y: 430 },
-    { id: "town-2", name: "Jonas", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#2f4f6f", body: { x: 0.9, y: 1.04, z: 0.9 }, glasses: true, style: "short", x: 530, y: 450 },
-    { id: "town-3", name: "Noor", skin: "#6b4226", hair: "#2a1a12", outfit: "#6b4a8b", body: { x: 1.02, y: 1.0, z: 1.04 }, glasses: false, style: "bun", x: 455, y: 470 },
-    { id: "town-4", name: "Emil", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#1f6b4a", body: { x: 1.08, y: 1.06, z: 1.02 }, glasses: true, style: "cap", x: 545, y: 400 },
-    { id: "designer", name: "Designer", skin: "#d7a57a", hair: "#1a1a1a", outfit: "#111318", body: { x: 0.96, y: 1.02, z: 0.94 }, glasses: true, hat: true, guitar: true, style: "short", x: 500, y: 455 }
+    { id: "town-1", name: "Amina", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", body: { x: 1.12, y: 0.98, z: 1.16 }, glasses: false, style: "long", x: 900, y: 980 },
+    { id: "town-2", name: "Jonas", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#2f4f6f", body: { x: 0.9, y: 1.04, z: 0.9 }, glasses: true, style: "short", x: 1060, y: 990 },
+    { id: "town-3", name: "Noor", skin: "#6b4226", hair: "#2a1a12", outfit: "#6b4a8b", body: { x: 1.02, y: 1.0, z: 1.04 }, glasses: false, style: "bun", x: 430, y: 1290 },
+    { id: "town-4", name: "Emil", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#1f6b4a", body: { x: 1.08, y: 1.06, z: 1.02 }, glasses: true, style: "cap", x: 1670, y: 820 },
+    { id: "designer", name: "Designer", skin: "#d7a57a", hair: "#1a1a1a", outfit: "#111318", body: { x: 0.96, y: 1.02, z: 0.94 }, glasses: true, hat: true, guitar: true, style: "short", x: 980, y: 1000 }
   ];
-  const FIREFIGHTER = { id: "brannmann", name: "Brannmann", skin: "#e0b089", hair: "#3d2a1c", outfit: "#c62828", body: { x: 1.04, y: 1.04, z: 1.02 }, glasses: false, hat: true, style: "short", x: 125, y: 455 };
+  const FIREFIGHTER = { id: "brannmann", name: "Brannmann", skin: "#e0b089", hair: "#3d2a1c", outfit: "#c62828", body: { x: 1.04, y: 1.04, z: 1.02 }, glasses: false, hat: true, style: "short", x: 195, y: 575 };
   const WARDROBE = [
     { id: "hverdag", name: "Hverdag" },
     { id: "kjole", name: "Fin kjole" },
@@ -112,39 +126,41 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   ];
   const WARDROBE_COLORS = ["#1aa38a", "#e27aa3", "#3a5f9a", "#c4922a", "#6b4a8b", "#d4784a", "#111318", "#f4f1ea", "#c62828", "#f0d36a"];
   const VENUE_FOLK = [
-    { id: "cafe-live", name: "Live", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#e27aa3", style: "long", venue: "kafe", ix: 156, iy: 404, ox: 650, oy: 410, seat: true },
-    { id: "cafe-mats", name: "Mats", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#3a5f9a", style: "short", venue: "kafe", ix: 475, iy: 432, ox: 690, oy: 410, seat: true },
-    { id: "cafe-nora", name: "Nora", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", style: "bun", venue: "kafe", ix: 326, iy: 565, ox: 640, oy: 430, seat: true },
-    { id: "cafe-eli", name: "Eli", skin: "#d7a57a", hair: "#2a1a12", outfit: "#1f6b4a", style: "long", venue: "kafe", ix: 250, iy: 507, ox: 700, oy: 430, seat: true },
-    { id: "lege", name: "Lege", skin: "#e0b089", hair: "#2a1a12", outfit: "#f4f1ea", style: "short", venue: "sykehus", ix: 220, iy: 250, ox: 670, oy: 170 },
-    { id: "sykepleier", name: "Sykepleier", skin: "#c68642", hair: "#3d2a1c", outfit: "#7eb6d9", style: "bun", venue: "sykehus", ix: 300, iy: 300, ox: 700, oy: 170 },
-    { id: "pasient-1", name: "Pasient", skin: "#f0d2b4", hair: "#6a4324", outfit: "#d7e6ef", style: "short", venue: "sykehus", ix: 460, iy: 290, ox: 640, oy: 175, seat: true },
-    { id: "pasient-2", name: "Ingrid", skin: "#8d5a3c", hair: "#1c1410", outfit: "#e7eef2", style: "long", venue: "sykehus", ix: 400, iy: 360, ox: 690, oy: 180, seat: true },
-    { id: "brann-2", name: "Brannkvinne", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#c62828", style: "bun", venue: "brann", ix: 360, iy: 340, ox: 180, oy: 455, hat: true },
-    { id: "brann-3", name: "Brannmann Per", skin: "#c68642", hair: "#1c1410", outfit: "#8a2a22", style: "short", venue: "brann", ix: 250, iy: 420, ox: 210, oy: 470, hat: true },
-    { id: "leser-1", name: "Leser", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#6b4a8b", style: "long", venue: "bibliotek", ix: 180, iy: 470, ox: 320, oy: 400, seat: true },
-    { id: "leser-2", name: "Student", skin: "#6b4226", hair: "#2a1a12", outfit: "#2f4f6f", style: "short", venue: "bibliotek", ix: 470, iy: 475, ox: 355, oy: 400, seat: true },
-    { id: "bartender", name: "Bartender", skin: "#e0b089", hair: "#1c1410", outfit: "#1b2024", style: "short", venue: "bar", ix: 320, iy: 200, ox: 337, oy: 510 },
-    { id: "bar-gjest", name: "Bargjest", skin: "#d7a57a", hair: "#3d2a1c", outfit: "#c4a574", style: "short", venue: "bar", ix: 250, iy: 280, ox: 310, oy: 520, seat: true },
-    { id: "bar-gjest-2", name: "Kaja", skin: "#f0d2b4", hair: "#6a4324", outfit: "#8a3b2a", style: "long", venue: "bar", ix: 390, iy: 280, ox: 365, oy: 520, seat: true },
-    { id: "guide", name: "Guide", skin: "#e7c2a0", hair: "#2a1a12", outfit: "#243040", style: "bun", venue: "museum", ix: 320, iy: 300, ox: 671, oy: 520 },
-    { id: "museum-1", name: "Besøkende", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", style: "long", venue: "museum", ix: 220, iy: 400, ox: 640, oy: 530 },
-    { id: "museum-2", name: "Turist", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#3a5f9a", style: "short", venue: "museum", ix: 430, iy: 390, ox: 700, oy: 530 },
-    { id: "kino-vert", name: "Kinovert", skin: "#c68642", hair: "#1c1410", outfit: "#c62828", style: "short", venue: "kino", ix: 540, iy: 500, ox: 845, oy: 760 },
-    { id: "kino-1", name: "Publikum", skin: "#e0b089", hair: "#3d2a1c", outfit: "#3a3344", style: "bun", venue: "kino", ix: 250, iy: 340, ox: 820, oy: 760, seat: true },
-    { id: "kino-2", name: "Filmgjest", skin: "#f0d2b4", hair: "#2a1a12", outfit: "#6b4a8b", style: "long", venue: "kino", ix: 340, iy: 400, ox: 870, oy: 760, seat: true },
-    { id: "bank-kollega", name: "Rådgiver", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#14806c", style: "short", venue: "bank", ix: 400, iy: 250, ox: 850, oy: 710 },
-    { id: "bank-kunde", name: "Kunde", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c4a574", style: "long", venue: "bank", ix: 320, iy: 430, ox: 820, oy: 710 }
+    { id: "cafe-live", name: "Live", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#e27aa3", style: "long", venue: "kafe", ix: 156, iy: 404, ox: 900, oy: 870, seat: true },
+    { id: "cafe-mats", name: "Mats", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#3a5f9a", style: "short", venue: "kafe", ix: 475, iy: 432, ox: 1010, oy: 870, seat: true },
+    { id: "cafe-nora", name: "Nora", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", style: "bun", venue: "kafe", ix: 326, iy: 565, ox: 880, oy: 890, seat: true },
+    { id: "cafe-eli", name: "Eli", skin: "#d7a57a", hair: "#2a1a12", outfit: "#1f6b4a", style: "long", venue: "kafe", ix: 250, iy: 507, ox: 1030, oy: 890, seat: true },
+    { id: "lege", name: "Lege", skin: "#e0b089", hair: "#2a1a12", outfit: "#f4f1ea", style: "short", venue: "sykehus", ix: 220, iy: 250, ox: 185, oy: 290 },
+    { id: "sykepleier", name: "Sykepleier", skin: "#c68642", hair: "#3d2a1c", outfit: "#7eb6d9", style: "bun", venue: "sykehus", ix: 300, iy: 300, ox: 230, oy: 290 },
+    { id: "pasient-1", name: "Pasient", skin: "#f0d2b4", hair: "#6a4324", outfit: "#d7e6ef", style: "short", venue: "sykehus", ix: 460, iy: 290, ox: 150, oy: 295, seat: true },
+    { id: "pasient-2", name: "Ingrid", skin: "#8d5a3c", hair: "#1c1410", outfit: "#e7eef2", style: "long", venue: "sykehus", ix: 400, iy: 360, ox: 220, oy: 300, seat: true },
+    { id: "brann-2", name: "Brannkvinne", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#c62828", style: "bun", venue: "brann", ix: 360, iy: 340, ox: 160, oy: 575, hat: true },
+    { id: "brann-3", name: "Brannmann Per", skin: "#c68642", hair: "#1c1410", outfit: "#8a2a22", style: "short", venue: "brann", ix: 250, iy: 420, ox: 240, oy: 580, hat: true },
+    { id: "leser-1", name: "Leser", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#6b4a8b", style: "long", venue: "bibliotek", ix: 180, iy: 470, ox: 690, oy: 870, seat: true },
+    { id: "leser-2", name: "Student", skin: "#6b4226", hair: "#2a1a12", outfit: "#2f4f6f", style: "short", venue: "bibliotek", ix: 470, iy: 475, ox: 740, oy: 870, seat: true },
+    { id: "bartender", name: "Bartender", skin: "#e0b089", hair: "#1c1410", outfit: "#1b2024", style: "short", venue: "bar", ix: 320, iy: 200, ox: 1215, oy: 870 },
+    { id: "bar-gjest", name: "Bargjest", skin: "#d7a57a", hair: "#3d2a1c", outfit: "#c4a574", style: "short", venue: "bar", ix: 250, iy: 280, ox: 1180, oy: 880, seat: true },
+    { id: "bar-gjest-2", name: "Kaja", skin: "#f0d2b4", hair: "#6a4324", outfit: "#8a3b2a", style: "long", venue: "bar", ix: 390, iy: 280, ox: 1250, oy: 880, seat: true },
+    { id: "guide", name: "Guide", skin: "#e7c2a0", hair: "#2a1a12", outfit: "#243040", style: "bun", venue: "museum", ix: 320, iy: 300, ox: 1455, oy: 870 },
+    { id: "museum-1", name: "Besøkende", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", style: "long", venue: "museum", ix: 220, iy: 400, ox: 1410, oy: 880 },
+    { id: "museum-2", name: "Turist", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#3a5f9a", style: "short", venue: "museum", ix: 430, iy: 390, ox: 1500, oy: 880 },
+    { id: "kino-vert", name: "Kinovert", skin: "#c68642", hair: "#1c1410", outfit: "#c62828", style: "short", venue: "kino", ix: 540, iy: 500, ox: 745, oy: 1185 },
+    { id: "kino-1", name: "Publikum", skin: "#e0b089", hair: "#3d2a1c", outfit: "#3a3344", style: "bun", venue: "kino", ix: 250, iy: 340, ox: 710, oy: 1185, seat: true },
+    { id: "kino-2", name: "Filmgjest", skin: "#f0d2b4", hair: "#2a1a12", outfit: "#6b4a8b", style: "long", venue: "kino", ix: 340, iy: 400, ox: 780, oy: 1185, seat: true },
+    { id: "bank-kollega", name: "Rådgiver", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#14806c", style: "short", venue: "bank", ix: 400, iy: 250, ox: 1405, oy: 1215 },
+    { id: "bank-kunde", name: "Kunde", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c4a574", style: "long", venue: "bank", ix: 320, iy: 430, ox: 1360, oy: 1215 }
   ];
   const CARS = [
-    { id: "ev", name: "Elbil-SUV", x: 210, y: 250 },
-    { id: "sport", name: "Rød sportsbil", x: 800, y: 400 },
-    { id: "hatch", name: "Kremfarget småbil", x: 455, y: 300 }
+    { id: "ev", name: "Elbil-SUV", x: 565, y: 326 },
+    { id: "sport", name: "Rød sportsbil", x: 1614, y: 926 },
+    { id: "hatch", name: "Kremfarget småbil", x: 1004, y: 666 },
+    { id: "mercedes", name: "Mercedes elbil", x: 1168, y: 292 }
   ];
   const ROAD_LOOP = [
-    { x: 120, y: 80 }, { x: 500, y: 70 }, { x: 880, y: 90 },
-    { x: 900, y: 390 }, { x: 880, y: 700 }, { x: 500, y: 730 },
-    { x: 120, y: 700 }, { x: 100, y: 390 }
+    { x: 62, y: 326 }, { x: 384, y: 326 }, { x: 1004, y: 326 }, { x: 1614, y: 326 },
+    { x: 1614, y: 666 }, { x: 1614, y: 926 }, { x: 1614, y: 1246 }, { x: 1614, y: 1514 },
+    { x: 1004, y: 1514 }, { x: 384, y: 1514 }, { x: 62, y: 1514 },
+    { x: 62, y: 1246 }, { x: 62, y: 926 }, { x: 62, y: 666 }
   ];
   const CATALOG = [
     { id: "sofa", name: "Bouclé-sofa", icon: "🛋️", price: 180 },
@@ -255,6 +271,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       { id: "gerd-lamp", kind: "lamp", x: 480, y: 250 },
       { id: "gerd-plant", kind: "plant", x: 140, y: 250 }
     ],
+    henry: [
+      { id: "henry-sofa", kind: "sofa", x: 180, y: 400 },
+      { id: "henry-table", kind: "dining", x: 430, y: 470 },
+      { id: "henry-plant", kind: "plant", x: 140, y: 250 },
+      { id: "henry-art", kind: "painting", x: 500, y: 230 },
+      { id: "henry-lamp", kind: "lamp", x: 500, y: 280 }
+    ],
     bibliotek: [],
     kafe: [],
     bar: [],
@@ -315,9 +338,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let yardDogs = [];
   let sheepBaaAt = 0;
   let sheepHerd = [
-    { id: "sheep-0", name: "Sau", x: 500, y: 705, homeX: 500, homeY: 705, tx: 500, ty: 705, wanderAt: 0 },
-    { id: "sheep-1", name: "Sau", x: 548, y: 722, homeX: 548, homeY: 722, tx: 548, ty: 722, wanderAt: 0 },
-    { id: "sheep-2", name: "Sau", x: 468, y: 728, homeX: 468, homeY: 728, tx: 468, ty: 728, wanderAt: 0 }
+    { id: "sheep-0", name: "Sau", x: 1435, y: 600, homeX: 1435, homeY: 600, tx: 1435, ty: 600, wanderAt: 0 },
+    { id: "sheep-1", name: "Sau", x: 1470, y: 612, homeX: 1470, homeY: 612, tx: 1470, ty: 612, wanderAt: 0 },
+    { id: "sheep-2", name: "Sau", x: 1405, y: 608, homeX: 1405, homeY: 608, tx: 1405, ty: 608, wanderAt: 0 }
   ];
   let worldMoodAt = 0;
   let rels = {};
@@ -452,13 +475,21 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function houseById(id) { return HOUSES[id]; }
 
   function spawnFor(slotId) {
-    if (slotId === "gjest") return { x: 500, y: 430, zone: "hood" };
+    if (slotId === "gjest") return { x: 980, y: 990, zone: "hood" };
     if (slotId === "sondre") {
       const house = HOUSES.sondre;
       return { x: house.doorX - 28, y: house.doorY + 42, zone: "hood" };
     }
     if (slotId === "johanne") {
       const house = HOUSES.sondre;
+      return { x: house.doorX + 28, y: house.doorY + 42, zone: "hood" };
+    }
+    if (slotId === "sissel") {
+      const house = HOUSES.henry;
+      return { x: house.doorX - 28, y: house.doorY + 42, zone: "hood" };
+    }
+    if (slotId === "runar") {
+      const house = HOUSES.henry;
       return { x: house.doorX + 28, y: house.doorY + 42, zone: "hood" };
     }
     if (slotId === "gerd" || slotId === "einar") {
@@ -547,6 +578,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function renderOnline() {
+    if (!$("onlineRow")) return;
     const chips = familyPeople().map((p) => {
       const live = p.live && !p.npc && !p.self ? '<b class="live-tag">LIVE</b>' : "";
       return '<button type="button" class="online-chip' + (p.npc ? " is-npc" : "") + '" data-goto="' + escapeHtml(p.slot || p.id) + '"><i style="background:' + (p.color || "#1aa38a") + '"></i>' + escapeHtml(p.name || "Spiller") + live + "</button>";
@@ -572,13 +604,15 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if ($("menuJobLine")) $("menuJobLine").textContent = jobTitleLine();
     $("loanNote").textContent = player.loan > 0 ? ("Mini-lån: " + formatSK(player.loan) + " å betale tilbake.") : "Ingen mini-lån akkurat nå.";
     $("btnExit").hidden = player.zone === "hood" || !!drive;
+    $("btnCar").hidden = player.zone !== "hood" || !!drive;
+    $("btnDecor").hidden = !!drive;
+    $("btnJob").hidden = !!drive;
+    $("btnWardrobeDock").hidden = !!drive;
     $("btnPark").hidden = !drive;
     $("btnHorn").hidden = !drive;
     document.querySelector(".dock").classList.toggle("has-exit", player.zone !== "hood" && !drive);
     document.querySelector(".dock").classList.toggle("has-drive", !!drive);
-    $("hint").textContent = player.zone === "hood"
-      ? "Trykk for å gå · gå til en dør for å komme inn"
-      : (player.zone === "bank" ? "Snakk med Arve i skranken · Ut tar deg tilbake" : (player.zone === "sondre" ? "Snakk med Sondre og Johanne · Ut tar deg tilbake" : (["bibliotek", "bar", "museum", "kino", "kafe"].indexOf(player.zone) >= 0 ? "Trykk på ting i rommet · Ut tar deg tilbake" : "Pynt rommet · Ut tar deg tilbake")));
+    if ($("hint")) $("hint").hidden = true;
     fillTransferTargets();
   }
 
@@ -627,7 +661,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function screenToWorld(sx, sy) {
-    if (!world3d) return { x: 500, y: 390 };
+    if (!world3d) return { x: 1000, y: 780 };
     const rect = canvas.getBoundingClientRect();
     return world3d.hitGround(rect.left + sx, rect.top + sy) || { x: player ? player.x : 500, y: player ? player.y : 390 };
   }
@@ -639,8 +673,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function blockedHood(x, y) {
     if (x < 24 || y < 24 || x > WORLD.w - 24 || y > WORLD.h - 24) return true;
-    if (Math.hypot(x - 500, y - 390) < 62) return true;
-    if (Math.hypot((x - 345) / 52, (y - 700) / 36) < 1) return true;
+    if (Math.hypot(x - FOUNTAIN.x, y - FOUNTAIN.y) < 62) return true;
+    if (Math.hypot((x - POOL.x) / 52, (y - POOL.y) / 36) < 1) return true;
+    if (x > 1738 && !(x > 1688 && x < 1900 && y > 720 && y < 800)) return true;
+    if (Math.hypot((x - 430) / 78, (y - 1340) / 52) < 1 && !(x > 400 && x < 460 && y > 1288 && y < 1392)) return true;
 
     return Object.keys(HOUSES).some((id) => {
       const h = HOUSES[id];
@@ -662,7 +698,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       ];
       if (tables.some((b) => Math.abs(x - b.x) < b.w && Math.abs(y - b.y) < b.h)) return true;
     }
-    if (player && ["stine", "gerd", "einar", "karoline", "sondre", "nusa"].indexOf(player.zone) >= 0) {
+    if (player && ["stine", "gerd", "einar", "karoline", "sondre", "nusa", "henry"].indexOf(player.zone) >= 0) {
       const blocks = [
         { x: 173, y: 382, w: 72, h: 38 },
         { x: 479, y: 182, w: 72, h: 82 },
@@ -682,13 +718,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function keepOutOfFountain(person) {
     if (!person || (person.zone && person.zone !== "hood")) return;
-    const dx = person.x - 500;
-    const dy = person.y - 390;
+    const dx = person.x - FOUNTAIN.x;
+    const dy = person.y - FOUNTAIN.y;
     const d = Math.hypot(dx, dy);
     if (d >= 62) return;
     const push = 64 / (d || 1);
-    person.x = 500 + (d ? dx * push : 0);
-    person.y = 390 + (d ? dy * push : 64);
+    person.x = FOUNTAIN.x + (d ? dx * push : 0);
+    person.y = FOUNTAIN.y + (d ? dy * push : 64);
   }
 
   function blocked(x, y) {
@@ -1390,7 +1426,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       return '<div class="bubble" style="left:' + s.x + "px;top:" + (s.y - 46) + 'px">' + escapeHtml(b.text) + "</div>";
     }).join("");
     if (tags) {
-      tags.innerHTML = people.filter((p) => !player || p.zone === player.zone || p.id === "arve").map((p) => {
+      const visible = people.filter((p) => !player || p.zone === player.zone || p.id === "arve");
+      const named = namedPeople(visible);
+      tags.innerHTML = visible.map((p) => {
         const s = world3d ? world3d.projectPerson(p.id, p.x, p.y, player ? player.zone : "hood") : worldToScreen(p.x, p.y);
         const live = p.live && !p.self && !p.npc && FamilieNet.isConnected() ? '<span class="live-tag">LIVE</span>' : "";
         let speech = "";
@@ -1399,7 +1437,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
           if (b.ownerId === p.id || b.ownerId === p.slot) { speech = b.text; break; }
         }
         const bubble = speech ? '<div class="bubble">' + escapeHtml(speech) + "</div>" : "";
-        return '<div class="sim-label" style="left:' + s.x + "px;top:" + s.y + 'px">' + bubble + '<div class="nametag">' + escapeHtml(p.name || "") + live + "</div></div>";
+        const tag = named[p.id] ? '<div class="nametag">' + escapeHtml(p.name || "") + live + "</div>" : "";
+        if (!bubble && !tag) return "";
+        return '<div class="sim-label" style="left:' + s.x + "px;top:" + s.y + 'px">' + bubble + tag + "</div>";
       }).join("") + babyLabels() + yardLabels();
       separateNameplates();
       separateSpeechLabels();
@@ -1423,9 +1463,24 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     return "";
   }
 
+  function namedPeople(people) {
+    const named = {};
+    if (!player) return named;
+    named[player.id] = true;
+    const focus = pieTarget && pieTarget.id;
+    const talking = talk && (talk.id || talk.slot);
+    people.forEach((p) => {
+      if (p.id === focus || p.slot === focus || p.id === talking || p.slot === talking) named[p.id] = true;
+    });
+    people.filter((p) => p.id !== player.id).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y)).slice(0, 2).forEach((p) => {
+      if (Math.hypot(p.x - player.x, p.y - player.y) < 150) named[p.id] = true;
+    });
+    return named;
+  }
+
   function babyLabels() {
     if (!world3d || !player) return "";
-    return (life.babies || []).filter((baby) => (!baby.stage || baby.stage === "baby") && babyVisible(baby)).map((baby) => {
+    return (life.babies || []).filter((baby) => (!baby.stage || baby.stage === "baby") && babyVisible(baby) && Math.hypot(baby.x - player.x, baby.y - player.y) < 160).map((baby) => {
       const s = world3d.projectAt(baby.x, baby.y, baby.zone || player.zone, 1.15);
       const badge = babyNeedBadge(baby);
       let speech = "";
@@ -1533,7 +1588,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       layer.innerHTML = "";
       return;
     }
-    layer.innerHTML = Object.keys(HOUSES).map((id) => {
+    layer.innerHTML = Object.keys(HOUSES).filter((id) => {
+      const h = HOUSES[id];
+      return player && Math.hypot(player.x - (h.x + h.w / 2), player.y - (h.y + h.h / 2)) < 240;
+    }).map((id) => {
       const h = HOUSES[id];
       const tall = id === "karoline" ? 5.4 : id === "nusa" ? 6.2 : (id === "bibliotek" || id === "kafe" || id === "bar" || id === "museum" || id === "kino" ? 3.4 : 4.35);
       const s = world3d.projectAt(h.x + h.w / 2, h.y + 18, "hood", tall);
@@ -1684,7 +1742,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (actionBusy > 0) actionBusy -= dt;
     }
     render();
-    $("hint").hidden = showPad || !$("toast").hidden || !$("nearPill").hidden || !$("placePill").hidden;
+    if ($("hint")) $("hint").hidden = true;
     if (running && myLoop === loopId) requestAnimationFrame(tick);
   }
 
@@ -1790,6 +1848,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       y: reuse && saved.player.zone === "hood" ? saved.player.y : spawn.y,
       zone: reuse ? saved.player.zone || "hood" : "hood"
     };
+    if (player.zone === "hood" && blockedHood(player.x, player.y)) {
+      player.x = spawn.x;
+      player.y = spawn.y;
+    }
     if (saved && saved.houses) {
       houses = cloneDecor(DEFAULT_DECOR);
       Object.keys(saved.houses).forEach((id) => {
@@ -1981,10 +2043,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       const btn = e.target.closest("[data-color]");
       if (btn) wearOutfit(null, btn.getAttribute("data-color"));
     });
+    $("btnWho").addEventListener("click", () => { renderFolk(); openSheet("folkSheet"); });
     $("btnChat").addEventListener("click", () => { renderChat(); openSheet("chatSheet"); $("chatInput").focus(); });
-    $("onlineRow").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-goto]");
-      if (btn) walkToFamily(btn.getAttribute("data-goto"));
+    $("btnWardrobeDock").addEventListener("click", () => { renderWardrobe(); openSheet("wardrobeSheet"); });
+    $("btnCar").addEventListener("click", () => {
+      if (!player || player.zone !== "hood") { toast("Bilene står ute i nabolaget"); return; }
+      const car = cars.slice().sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
+      if (car) startDrive(car.id, true);
     });
     $("quickChat").innerHTML = QUICK_CHAT.map((line) => '<button type="button" data-quick="' + escapeHtml(line) + '">' + escapeHtml(line) + "</button>").join("");
     $("quickChat").addEventListener("click", (e) => {
@@ -2002,7 +2067,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       unlockAudio();
       muted = !muted;
       try { localStorage.setItem("simliv-familie-mute", muted ? "1" : "0"); } catch (e) {}
-      $("btnSound").textContent = muted ? "🔇" : "🔊";
+      $("btnSound").textContent = muted ? "Lyd av" : "Lyd på";
       if (!muted) sfx("tap");
     });
     $("btnJob").addEventListener("click", () => { renderJobSheet(); openSheet("jobSheet"); });
@@ -2703,23 +2768,33 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function jumpToPlace(id) {
+    const landmark = LANDMARKS[id];
     const house = HOUSES[id];
-    if (!house || !player) return;
+    if ((!house && !landmark) || !player) return;
     if (player.zone !== "hood") exitHouse();
-    player.x = house.doorX;
-    player.y = house.doorY + 18;
+    const spot = landmark || house;
+    player.x = spot.doorX;
+    player.y = spot.doorY + 18;
     target = null;
-    enterHouse(id);
+    if (house) enterHouse(id);
     closeSheets();
   }
 
   function renderPlaces() {
     const box = $("placeList");
     if (!box) return;
-    const homes = ["stine", "gerd", "karoline", "sondre", "nusa", "byggetomt"];
-    const venues = ["kafe", "bar", "bibliotek", "museum", "kino", "bank", "brann", "sykehus"];
-    const chip = (id) => '<button type="button" class="place-chip" data-place="' + id + '">' + escapeHtml(HOUSES[id].name) + "</button>";
-    box.innerHTML = '<p class="pick-label">Hus</p><div class="place-grid">' + homes.map(chip).join("") + '</div><p class="pick-label">Steder</p><div class="place-grid">' + venues.map(chip).join("") + "</div>";
+    const homes = ["stine", "gerd", "henry", "karoline", "sondre", "nusa", "byggetomt"];
+    const downtown = ["torget", "kafe", "bar", "kino", "bibliotek", "museum", "bank"];
+    const scenic = ["park", "brygge"];
+    const civic = ["sykehus", "brann"];
+    const chip = (id) => {
+      const place = HOUSES[id] || LANDMARKS[id];
+      return '<button type="button" class="place-chip" data-place="' + id + '">' + escapeHtml(place.name) + "</button>";
+    };
+    box.innerHTML = '<p class="pick-label">Hus</p><div class="place-grid">' + homes.map(chip).join("") +
+      '</div><p class="pick-label">Sentrum</p><div class="place-grid">' + downtown.map(chip).join("") +
+      '</div><p class="pick-label">Park & Brygge</p><div class="place-grid">' + scenic.map(chip).join("") +
+      '</div><p class="pick-label">Jobb & By</p><div class="place-grid">' + civic.map(chip).join("") + "</div>";
   }
 
   function makeNpc(slot) {
@@ -2766,8 +2841,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function homeSpot(slotId, zone) {
     const slot = SLOTS.find((s) => s.id === slotId) || SLOTS[0];
     if (zone && zone === slot.house && slot.id !== "gjest") {
-      if (slot.id === "johanne") return { zone: zone, x: 390, y: 430 };
-      if (slot.id === "sondre") return { zone: zone, x: 250, y: 430 };
+      if (slot.id === "johanne" || slot.id === "runar") return { zone: zone, x: 390, y: 430 };
+      if (slot.id === "sondre" || slot.id === "sissel") return { zone: zone, x: 250, y: 430 };
       return { zone: zone, x: 300, y: 450 };
     }
     const spawn = spawnFor(slotId);
@@ -2930,7 +3005,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function familyOutfit(person) {
     if (!person || person.pet) return null;
-    const female = person.slot === "stine" || person.slot === "johanne" || person.slot === "gerd" || person.slot === "karoline" || person.gender === "girl";
+    const female = person.slot === "stine" || person.slot === "johanne" || person.slot === "gerd" || person.slot === "karoline" || person.slot === "sissel" || person.gender === "girl";
     return { dress: female, jacket: !female, outfitColor: person.color || "#3d6b8a", tint: person.color, glasses: false };
   }
 
@@ -3004,13 +3079,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (folk.id === "bibliotekar") {
         folk.zone = player && player.zone === "bibliotek" ? "bibliotek" : "hood";
         if (folk.zone === "bibliotek") { folk.x = 320; folk.y = 250; return; }
-        folk.x = 337; folk.y = 400;
+        folk.x = 715; folk.y = 870;
         return;
       }
       if (folk.id === "barista") {
         folk.zone = player && player.zone === "kafe" ? "kafe" : "hood";
         if (folk.zone === "kafe") { folk.x = 308; folk.y = 168; folk.face = 0; return; }
-        folk.x = 672; folk.y = 400;
+        folk.x = 955; folk.y = 870;
         return;
       }
       if (folk.id === "brannmann") {
@@ -3035,8 +3110,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         return;
       }
       if (!folk.tx || now > folk.wanderAt) {
-        folk.tx = folk.id === "designer" ? 490 + Math.random() * 24 : 430 + Math.random() * 140;
-        folk.ty = folk.id === "designer" ? 445 + Math.random() * 20 : 390 + Math.random() * 90;
+        folk.tx = folk.id === "designer" ? 960 + Math.random() * 40 : 880 + Math.random() * 200;
+        folk.ty = folk.id === "designer" ? 980 + Math.random() * 30 : 940 + Math.random() * 80;
         folk.wanderAt = now + 2400 + Math.random() * 1800;
       }
       const vx = folk.tx - folk.x;
@@ -3428,7 +3503,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function isFemale(slot) {
-    return slot === "stine" || slot === "johanne" || slot === "gerd";
+    return slot === "stine" || slot === "johanne" || slot === "gerd" || slot === "sissel";
   }
 
   function weddingLookFor(slot) {
@@ -4093,8 +4168,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       } else {
         const house = HOUSES.sondre;
         if (Math.random() < 0.3) {
-          ludo.tx = 470 + Math.random() * 60;
-          ludo.ty = 400 + Math.random() * 50;
+          ludo.tx = 400 + Math.random() * 80;
+          ludo.ty = 1280 + Math.random() * 40;
         } else {
           ludo.tx = house.doorX + (Math.random() * 70 - 20);
           ludo.ty = house.doorY + 20 + Math.random() * 40;
@@ -4141,8 +4216,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
 
   function spawnYardDogs() {
     yardDogs = [
-      { id: "mops", slot: "mops", name: "Mops", pet: true, kind: "pug", x: 820, y: 318, zone: "hood", wanderAt: 0 },
-      { id: "polse", slot: "polse", name: "Pølsehund", pet: true, kind: "dachshund", x: 878, y: 322, zone: "hood", wanderAt: 0 }
+      { id: "mops", slot: "mops", name: "Mops", pet: true, kind: "pug", x: 620, y: 600, zone: "hood", wanderAt: 0 },
+      { id: "polse", slot: "polse", name: "Pølsehund", pet: true, kind: "dachshund", x: 680, y: 610, zone: "hood", wanderAt: 0 }
     ];
     if (world3d) yardDogs.forEach((dog) => world3d.spawnYardPet(dog));
   }
@@ -4155,8 +4230,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         dog.y = 530;
       } else {
         dog.zone = "hood";
-        dog.x = i === 0 ? 820 : 878;
-        dog.y = i === 0 ? 318 : 322;
+        dog.x = i === 0 ? 620 : 680;
+        dog.y = i === 0 ? 600 : 610;
       }
       dog.tx = dog.x;
       dog.ty = dog.y;
@@ -4171,11 +4246,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
           dog.tx = 220 + Math.random() * 180;
           dog.ty = 420 + Math.random() * 120;
         } else if (Math.random() < 0.35) {
-          dog.tx = 760 + Math.random() * 140;
-          dog.ty = 300 + Math.random() * 70;
+          dog.tx = 560 + Math.random() * 160;
+          dog.ty = 590 + Math.random() * 50;
         } else {
-          dog.tx = 800 + Math.random() * 90;
-          dog.ty = 305 + Math.random() * 36;
+          dog.tx = 600 + Math.random() * 100;
+          dog.ty = 595 + Math.random() * 36;
         }
         dog.wanderAt = now + 1600 + Math.random() * 1400;
       }
@@ -4292,8 +4367,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (!player) return;
     target = null;
     if (player.zone === "hood") {
-      player.x = 430;
-      player.y = 318;
+      player.x = 280;
+      player.y = 1360;
     } else {
       player.x = 192;
       player.y = 613;
@@ -4422,7 +4497,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       return;
     }
     const car = cars.find((c) => c.id === id) || cars[0];
-    drive = { id: car.id, cruise: !!cruise, tx: car.x, ty: car.y, wp: 0, speed: 0 };
+    let wp = 0;
+    let best = Infinity;
+    ROAD_LOOP.forEach((point, i) => {
+      const d = Math.hypot(point.x - car.x, point.y - car.y);
+      if (d < best) { best = d; wp = i; }
+    });
+    drive = { id: car.id, cruise: !!cruise, tx: car.x, ty: car.y, wp: wp, speed: 0 };
     player.x = car.x;
     player.y = car.y;
     player.pose = null;
@@ -4457,8 +4538,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (dist > 4) {
       car.x += (vx / dist) * speed * dt;
       car.y += (vy / dist) * speed * dt;
-      car.x = Math.max(40, Math.min(960, car.x));
-      car.y = Math.max(40, Math.min(740, car.y));
+      car.x = Math.max(50, Math.min(1680, car.x));
+      car.y = Math.max(40, Math.min(1520, car.y));
       car.rot = Math.atan2(vx, vy);
       drive.speed = speed;
     } else {
@@ -4518,14 +4599,14 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
           npc.tx = 220 + Math.random() * 200;
           npc.ty = 280 + Math.random() * 220;
         } else if (slot === "gjest") {
-          npc.tx = 430 + Math.random() * 36;
-          npc.ty = 450 + Math.random() * 40;
+          npc.tx = 940 + Math.random() * 50;
+          npc.ty = 980 + Math.random() * 40;
         } else if (Math.random() < 0.42) {
           const spots = [
             HOUSES.kafe, HOUSES.bar, HOUSES.bibliotek, HOUSES.museum, HOUSES.kino,
-            { doorX: 500, doorY: 390 },
-            { doorX: 430, doorY: 430 },
-            { doorX: 620, doorY: 620 }
+            { doorX: 980, doorY: 980 },
+            { doorX: 430, doorY: 1288 },
+            { doorX: 1670, doorY: 760 }
           ];
           const spot = spots[Math.floor(Math.random() * spots.length)];
           npc.tx = spot.doorX + (Math.random() * 28 - 14);
@@ -4625,6 +4706,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (/flørt|fin|date|kyss/.test(t) && canRomance(player.slot, "gerd")) return "Du er lett å like. Skal vi ta en spasertur ned mot vannet?";
       if (topic === "funny") return "Jeg prøvde å vanne urtene og endte med våte sokker. Klassisk meg.";
       return "Hei. Fin dag for en kaffe, en bok eller bare en rolig prat. Hva tenker du på?";
+    }
+    if (slot === "sissel" || slot === "runar") {
+      if (/henry|hus|gul/.test(t)) return "Henry er det gule huset vårt. Kom inn, det er varmt og lyst.";
+      if (/bil|mercedes|elbil/.test(t)) return "Mercedes-elbilen står i oppkjørselen. Bare hopp inn og kjør en tur.";
+      if (/middag|kaffe|mat/.test(t)) return "Vi har alltid plass ved spisebordet. Vil du ha kaffe?";
+      return slot === "sissel" ? "Hei! Runar og jeg bor i Henry. Koselig at du kom innom." : "Hei. Sissel og jeg trives i det gule huset. Hva har du lyst til?";
     }
     if (slot === "sondre" || slot === "johanne") {
       if (/ludo|hund|godbit/.test(t)) return "Ludo er bortskjemt, ja. Han tror sofaen er hans.";
@@ -4770,7 +4857,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (saved.player.slot === "gjest") $("guestName").value = saved.player.name || "";
     }
     try { muted = localStorage.getItem("simliv-familie-mute") === "1"; } catch (e) {}
-    if ($("btnSound")) $("btnSound").textContent = muted ? "🔇" : "🔊";
+    if ($("btnSound")) $("btnSound").textContent = muted ? "Lyd av" : "Lyd på";
     renderLobby();
     bind();
     resize();
@@ -4817,6 +4904,15 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     nameBaby: nameBaby,
     careBaby: careBaby,
     jumpToPlace: jumpToPlace,
+    lookTown: function () {
+      if (!world3d || !player || player.zone !== "hood") return;
+      world3d.userCam = true;
+      world3d.userCamUntil = performance.now() + 12000;
+      world3d.controls.target.set(0, 1.2, 2);
+      world3d.camera.position.set(6, 46, 52);
+      world3d.camera.lookAt(0, 1.2, 2);
+      world3d.controls.update();
+    },
     startYoga: startYoga,
     startDrive: startDrive,
     parkCar: parkCar,

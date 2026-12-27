@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
   <script type="importmap">
   {
     "imports": {
@@ -60,25 +60,23 @@
   <div id="app" hidden>
     <header class="topbar">
       <div class="top-main">
-        <div class="who">
+        <button type="button" class="who" id="btnWho" aria-label="Alle simmar">
           <span class="plumbob-mini" aria-hidden="true"></span>
           <strong id="playerName">Stine</strong>
           <span id="zoneLabel" hidden>Nabolaget</span>
-        </div>
-        <div class="live-pill" id="livePill" aria-live="polite" title="Tilkobling">
+        </button>
+        <div class="live-pill" id="livePill" hidden aria-live="polite" title="Tilkobling">
           <i class="live-dot" id="liveDot"></i>
           <span id="liveText">Kobler til …</span>
         </div>
         <strong class="money" id="moneyLabel">400 SK</strong>
         <button type="button" class="places-pill" id="btnPlaces">Steder</button>
-        <button type="button" class="icon-btn" id="btnSound" aria-label="Lyd">🔊</button>
         <button type="button" class="icon-btn" id="btnMenu" aria-label="Meny">☰</button>
       </div>
       <div class="preg-bar" id="pregBar" hidden>
         <button type="button" class="preg-pill" id="pregPill">🤰 1. trimester · 0:35</button>
         <button type="button" class="hud-btn" id="btnBirth" hidden>Fød no</button>
       </div>
-      <div class="online-row" id="onlineRow" aria-label="Spillere pålogga"></div>
     </header>
 
     <div class="stage-wrap" id="stageWrap">
@@ -88,7 +86,7 @@
       <div class="house-tags" id="houseTags"></div>
       <div class="fx-layer" id="fxLayer"></div>
       <div class="walk-ripple" id="walkRipple" hidden></div>
-      <p class="hint" id="hint">Trykk for å gå · gå til en dør for å komme inn</p>
+      <p class="hint" id="hint" hidden>Trykk for å gå</p>
       <div class="near-pill" id="nearPill" hidden>
         <span id="nearText">Gå inn</span>
         <button type="button" class="hud-btn" id="btnEnter">Gå inn</button>
@@ -113,12 +111,11 @@
     <div class="sims-hud">
       <div class="needs" id="needsHud" aria-label="Behov"></div>
       <nav class="dock" aria-label="Spillmeny">
-        <button type="button" class="dock-btn" id="btnChat">Prat</button>
-        <button type="button" class="dock-btn" id="btnDecor">Kjøp/Bygg</button>
+        <button type="button" class="dock-btn" id="btnDecor">Bygg</button>
         <button type="button" class="dock-btn" id="btnJob">Jobb</button>
-        <button type="button" class="dock-btn" id="btnBank">Bank</button>
-        <button type="button" class="dock-btn" id="btnReact">Reager</button>
-        <button type="button" class="dock-btn" id="btnHorn" hidden>Tut!</button>
+        <button type="button" class="dock-btn" id="btnWardrobeDock">Garderobe</button>
+        <button type="button" class="dock-btn" id="btnCar">Bil</button>
+        <button type="button" class="dock-btn" id="btnHorn" hidden>Tut</button>
         <button type="button" class="dock-btn" id="btnPark" hidden>Parkér</button>
         <button type="button" class="dock-btn" id="btnExit" hidden>Ut</button>
       </nav>
@@ -330,12 +327,16 @@
       <button type="button" class="sheet-close" data-close="menuSheet" aria-label="Lukk meny">×</button>
     </div>
     <p class="sheet-lead" id="menuJobLine">Ingen jobb valgt ennå.</p>
-    <button type="button" class="hud-btn" id="btnJobMenu">Jobb / Karriere</button>
-    <button type="button" class="hud-btn" id="btnWardrobe">Garderobe 👗</button>
-    <button type="button" class="hud-btn" id="btnFolk">Folk · Alle simmar</button>
-    <button type="button" class="hud-btn" id="btnFamily">Familie-oversikt</button>
-    <button type="button" class="hud-btn" id="btnPlacesMenu">Kart / Steder</button>
-    <button type="button" class="hud-btn" id="btnTogglePad">Vis tommelkontroll</button>
+    <button type="button" class="hud-btn" id="btnFolk">Alle simmar</button>
+    <button type="button" class="hud-btn" id="btnChat">Prat</button>
+    <button type="button" class="hud-btn" id="btnBank">Bank</button>
+    <button type="button" class="hud-btn" id="btnReact">Reager</button>
+    <button type="button" class="hud-btn" id="btnSound">Lyd på</button>
+    <button type="button" class="hud-btn" id="btnJobMenu">Jobb</button>
+    <button type="button" class="hud-btn" id="btnWardrobe">Garderobe</button>
+    <button type="button" class="hud-btn" id="btnFamily">Familie</button>
+    <button type="button" class="hud-btn" id="btnPlacesMenu">Steder</button>
+    <button type="button" class="hud-btn" id="btnTogglePad">Tommelkontroll</button>
     <button type="button" class="hud-btn ghost" id="btnLeave">Bytt spiller</button>
     <p class="sheet-lead">WASD eller piltaster på PC. Trykk i kartet på mobil.</p>
   </aside>
@@ -354,7 +355,7 @@
     <div id="placeList" class="place-list"></div>
   </aside>
 
-  <script src="js/net.js?v=17"></script>
-  <script type="module" src="app.js?v=17"></script>
+  <script src="js/net.js?v=18"></script>
+  <script type="module" src="app.js?v=18"></script>
 </body>
 </html>
