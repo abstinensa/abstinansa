@@ -1,4 +1,6 @@
-/* SimLiv Familie — neighborhood multiplayer for phones and desktop. */
+/* SimLiv Familie — Sims-style neighborhood multiplayer. */
+import { FamilieWorld, modelFor, renderPreview } from "./js/world3d.js?v=4";
+
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
   const WORLD = { w: 1000, h: 780 };
@@ -78,7 +80,8 @@
   const lobby = $("lobby");
   const app = $("app");
   const canvas = $("world");
-  const ctx = canvas.getContext("2d");
+  let world3d = null;
+  let previewBusy = false;
 
   let selectedSlot = "stine";
   let selectedColor = SLOTS[0].color;
@@ -102,6 +105,9 @@
   let loopId = 0;
   let showPad = false;
   let dpr = 1;
+  let needs = { hunger: 72, energy: 80, fun: 64, social: 58, hygiene: 76 };
+  let actionBusy = 0;
+  const NEED_LABELS = { hunger: "Sult", energy: "Energi", fun: "Moro", social: "Sosialt", hygiene: "Hygiene" };
 
   function cloneDecor(src) {
     const out = {};
@@ -239,15 +245,7 @@
   }
 
   function resize() {
-    const wrap = $("stageWrap");
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = wrap.clientWidth;
-    const h = wrap.clientHeight;
-    canvas.width = Math.max(1, Math.floor(w * dpr));
-    canvas.height = Math.max(1, Math.floor(h * dpr));
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (world3d) world3d.resize();
   }
 
   function viewSize() {
@@ -281,11 +279,14 @@
   }
 
   function screenToWorld(sx, sy) {
-    return { x: cam.x + sx / cam.scale, y: cam.y + sy / cam.scale };
+    if (!world3d) return { x: 500, y: 390 };
+    const rect = canvas.getBoundingClientRect();
+    return world3d.hitGround(rect.left + sx, rect.top + sy) || { x: player ? player.x : 500, y: player ? player.y : 390 };
   }
 
   function worldToScreen(x, y) {
-    return { x: (x - cam.x) * cam.scale, y: (y - cam.y) * cam.scale };
+    if (!world3d) return { x: 0, y: 0 };
+    return world3d.project(x, y, player ? player.zone : "hood");
   }
 
   function blockedHood(x, y) {
@@ -339,6 +340,11 @@
     updateHud();
     persist();
     broadcastMove(true);
+    if (world3d) {
+      world3d.setZone(id, house.kind, houses[id]);
+      world3d.spawnPerson({ id: player.id, model: modelFor(player.slot, player.style), tint: player.color, x: player.x, y: player.y, zone: id });
+      if (id === "bank") world3d.spawnPerson({ id: "arve", model: "jonas", tint: "#243040", x: 250, y: 470, zone: "bank" });
+    }
     toast("Du er inne i " + house.name);
     if (id === "bank") {
       addBubble("arve", "Hei! Jeg er Arve. Velkommen til SimBanken.", 320, 210);
@@ -358,6 +364,10 @@
     updateHud();
     persist();
     broadcastMove(true);
+    if (world3d) {
+      world3d.setZone("hood");
+      world3d.spawnPerson({ id: player.id, model: modelFor(player.slot, player.style), tint: player.color, x: player.x, y: player.y, zone: "hood" });
+    }
   }
 
   function addBubble(ownerId, text, x, y) {
@@ -814,25 +824,27 @@
     return list;
   }
 
-  function render() {
-    const view = viewSize();
-    ctx.clearRect(0, 0, view.w, view.h);
-    if (!player) return;
-    updateCamera();
-    ctx.fillStyle = player.zone === "hood" ? "#8ec9a4" : (houseById(player.zone).kind === "castle" ? "#f7d0e0" : houseById(player.zone).floor);
-    ctx.fillRect(0, 0, view.w, view.h);
-    ctx.save();
-    ctx.scale(cam.scale, cam.scale);
-    ctx.translate(-cam.x, -cam.y);
-    if (player.zone === "hood") drawHood();
-    else drawRoom();
+  function renderNeeds() {
+    const box = $("needsHud");
+    if (!box) return;
+    box.innerHTML = Object.keys(NEED_LABELS).map((k) => {
+      const v = Math.round(needs[k]);
+      const tone = v >= 60 ? "ok" : v >= 35 ? "mid" : "low";
+      return '<div class="need"><span>' + NEED_LABELS[k] + '</span><i class="' + tone + '"><b style="width:' + v + '%"></b></i></div>';
+    }).join("");
+  }
 
-    currentPeople().forEach((p) => {
-      if (p.zone !== player.zone) return;
-      drawPerson(p, p.id === player.id);
-    });
-    ctx.restore();
+  function render() {
+    if (!player || !world3d) return;
+    const people = currentPeople().filter((p) => p.zone === player.zone || p.id === player.id);
+    if (player.zone === "bank") people.push({ id: "arve", x: 250, y: 470, zone: "bank", slot: "arve", style: "short", color: "#243040" });
+    world3d.selfId = player.id;
+    world3d.updatePeople(people, 0.016);
+    world3d.follow(player.x, player.y, player.zone);
+    world3d.tickFountain(performance.now() / 1000);
+    world3d.render();
     drawBubblesDom();
+    renderNeeds();
 
     const door = nearestDoor();
     const pill = $("nearPill");
@@ -883,6 +895,12 @@
           r.y += (r.ty - r.y) * 0.18;
         }
       });
+      needs.hunger = Math.max(0, needs.hunger - dt * 0.35);
+      needs.energy = Math.max(0, needs.energy - dt * 0.22);
+      needs.fun = Math.max(0, needs.fun - dt * 0.28);
+      needs.social = Math.max(0, needs.social - dt * 0.2);
+      needs.hygiene = Math.max(0, needs.hygiene - dt * 0.18);
+      if (actionBusy > 0) actionBusy -= dt;
     }
     render();
     $("hint").hidden = showPad || !$("toast").hidden || !$("nearPill").hidden || !$("placePill").hidden;
@@ -970,6 +988,19 @@
     lobby.hidden = true;
     app.hidden = false;
     document.body.classList.add("playing");
+    if (!world3d) world3d = new FamilieWorld(canvas);
+    world3d.setZone(player.zone, (houseById(player.zone) || {}).kind, houses[player.zone]);
+    await world3d.spawnPerson({
+      id: player.id,
+      model: modelFor(player.slot, player.style),
+      tint: player.color,
+      x: player.x,
+      y: player.y,
+      zone: player.zone
+    });
+    if (player.zone === "bank") {
+      await world3d.spawnPerson({ id: "arve", model: "jonas", tint: "#243040", x: 250, y: 470, zone: "bank" });
+    }
     resize();
     updateHud();
     renderChat();
@@ -1006,23 +1037,41 @@
       const slot = SLOTS.find((s) => s.id === selectedSlot);
       if (slot) selectedColor = slot.color;
       renderLobby();
+      refreshPreview();
     });
     $("colorSwatches").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-color]");
       if (!btn) return;
       selectedColor = btn.getAttribute("data-color");
       renderLobby();
+      refreshPreview();
     });
     $("stylePicks").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-style]");
       if (!btn) return;
       selectedStyle = btn.getAttribute("data-style");
       renderLobby();
+      refreshPreview();
+    });
+    $("pieMenu").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pie]");
+      if (btn) runPie(btn.getAttribute("data-pie"), btn.getAttribute("data-house"));
+    });
+    canvas.addEventListener("pointerdown", () => { canvas._dragged = false; canvas._px = null; });
+    canvas.addEventListener("pointermove", (e) => {
+      if (canvas._px == null) canvas._px = { x: e.clientX, y: e.clientY };
+      if (Math.hypot(e.clientX - canvas._px.x, e.clientY - canvas._px.y) > 8) canvas._dragged = true;
     });
     $("btnJoin").addEventListener("click", join);
 
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!player) return;
+    canvas.addEventListener("pointerup", (e) => {
+      if (!player || !world3d) return;
+      if (canvas._dragged) { canvas._dragged = false; return; }
+      const pick = world3d.hitPick(e.clientX, e.clientY);
+      if (pick && !placing) {
+        openPie(pick, e.clientX, e.clientY);
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       const world = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       if (placing) {
@@ -1161,7 +1210,12 @@
     FamilieNet.on("status", (s) => setLive(s.connected, s.text, presence.length || 1));
     FamilieNet.on("presence", (list) => {
       presence = list || [];
-      presence.forEach((p) => applyRemoteMove(p));
+      presence.forEach((p) => {
+        applyRemoteMove(p);
+        if (world3d && player && p.id !== player.id && !world3d.people.has(p.id)) {
+          world3d.spawnPerson({ id: p.id, model: modelFor(p.slot, p.style), tint: p.color, x: p.x, y: p.y, zone: p.zone });
+        }
+      });
       Object.keys(remotes).forEach((id) => {
         if (player && id === player.id) { delete remotes[id]; return; }
         if (!presence.some((p) => p.id === id)) delete remotes[id];
@@ -1172,6 +1226,57 @@
       else fillTransferTargets();
     });
     FamilieNet.on("event", handleNetEvent);
+  }
+
+  function openPie(pick, x, y) {
+    const menu = $("pieMenu");
+    if (!menu) return;
+    let actions = [];
+    if (pick.type === "sofa") actions = [{ id: "relax", label: "Slapp av" }];
+    else if (pick.type === "fridge") actions = [{ id: "eat", label: "Spis" }];
+    else if (pick.type === "bed") actions = [{ id: "sleep", label: "Sov" }];
+    else if (pick.type === "arve") actions = [{ id: "bank", label: "Åpne SimBanken" }];
+    else if (pick.type === "door") actions = [{ id: "enter", label: "Gå inn", house: pick.house }];
+    else if (pick.type === "sim" && pick.id !== player.id) {
+      actions = [
+        { id: "chat", label: "Prat" },
+        { id: "hug", label: "Klem" },
+        { id: "joke", label: "Fortell vits" },
+        { id: "pay", label: "Send SimKroner" }
+      ];
+    }
+    if (!actions.length) return;
+    menu.hidden = false;
+    menu.style.left = Math.max(12, Math.min(window.innerWidth - 180, x - 70)) + "px";
+    menu.style.top = Math.max(70, y - 40) + "px";
+    menu.innerHTML = actions.map((a) => '<button type="button" data-pie="' + a.id + '" data-house="' + (a.house || "") + '">' + a.label + "</button>").join("");
+  }
+
+  function runPie(id, house) {
+    $("pieMenu").hidden = true;
+    if (id === "relax") { needs.fun = Math.min(100, needs.fun + 22); needs.energy = Math.min(100, needs.energy + 8); addBubble(player.id, "😌", player.x, player.y); }
+    if (id === "eat") { needs.hunger = Math.min(100, needs.hunger + 28); addBubble(player.id, "🍎", player.x, player.y); }
+    if (id === "sleep") { needs.energy = Math.min(100, needs.energy + 34); addBubble(player.id, "💤", player.x, player.y); }
+    if (id === "bank") openSheet("bankSheet");
+    if (id === "enter" && house) enterHouse(house);
+    if (id === "chat") { openSheet("chatSheet"); needs.social = Math.min(100, needs.social + 12); }
+    if (id === "hug") { needs.social = Math.min(100, needs.social + 16); sendChat("🤗"); }
+    if (id === "joke") { needs.fun = Math.min(100, needs.fun + 14); sendChat("Haha!"); }
+    if (id === "pay") openSheet("bankSheet");
+    persist();
+  }
+
+  async function refreshPreview() {
+    const canvasPrev = $("preview");
+    if (!canvasPrev || previewBusy) return;
+    previewBusy = true;
+    try {
+      if (canvasPrev._stopPreview) canvasPrev._stopPreview();
+      await renderPreview(canvasPrev, { model: modelFor(selectedSlot, selectedStyle), tint: selectedColor });
+    } catch (err) {
+      console.warn("preview", err);
+    }
+    previewBusy = false;
   }
 
   function boot() {
@@ -1185,6 +1290,7 @@
     renderLobby();
     bind();
     resize();
+    refreshPreview();
   }
 
   window.SimLivFamilie = {
