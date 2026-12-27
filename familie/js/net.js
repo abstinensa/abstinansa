@@ -106,7 +106,9 @@
         .on("broadcast", { event: "social" }, ({ payload }) => emit("event", { type: "social", payload }))
         .on("broadcast", { event: "rel" }, ({ payload }) => emit("event", { type: "rel", payload }))
         .on("broadcast", { event: "invite" }, ({ payload }) => emit("event", { type: "invite", payload }))
-        .on("broadcast", { event: "act" }, ({ payload }) => emit("event", { type: "act", payload }));
+        .on("broadcast", { event: "act" }, ({ payload }) => emit("event", { type: "act", payload }))
+        .on("broadcast", { event: "romance" }, ({ payload }) => emit("event", { type: "romance", payload }))
+        .on("broadcast", { event: "life" }, ({ payload }) => emit("event", { type: "life", payload }));
 
       const status = await Promise.race([
         new Promise((resolve) => {

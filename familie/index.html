@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script type="importmap">
   {
     "imports": {
@@ -178,11 +178,31 @@
     </div>
   </aside>
 
+  <aside class="sheet" id="familySheet" hidden>
+    <div class="sheet-head">
+      <h2>Familie og relasjoner</h2>
+      <button type="button" class="sheet-close" data-close="familySheet" aria-label="Lukk familie">×</button>
+    </div>
+    <div id="familyList" class="family-list"></div>
+  </aside>
+
+  <aside class="sheet" id="babySheet" hidden>
+    <div class="sheet-head">
+      <h2>Hva skal babyen hete?</h2>
+      <button type="button" class="sheet-close" data-close="babySheet" aria-label="Lukk">×</button>
+    </div>
+    <form class="chat-form" id="babyForm">
+      <input id="babyName" type="text" maxlength="16" placeholder="Navn" autocomplete="off">
+      <button type="submit" class="primary">Gi navn</button>
+    </form>
+  </aside>
+
   <aside class="sheet" id="menuSheet" hidden>
     <div class="sheet-head">
       <h2>Meny</h2>
       <button type="button" class="sheet-close" data-close="menuSheet" aria-label="Lukk meny">×</button>
     </div>
+    <button type="button" class="hud-btn" id="btnFamily">Familie-oversikt</button>
     <button type="button" class="hud-btn" id="btnTogglePad">Vis tommelkontroll</button>
     <button type="button" class="hud-btn ghost" id="btnLeave">Bytt spiller</button>
     <p class="sheet-lead">WASD eller piltaster på PC. Trykk i kartet på mobil.</p>
@@ -190,7 +210,7 @@
 
   <script src="../weight/supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/net.js?v=5"></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script src="js/net.js?v=6"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

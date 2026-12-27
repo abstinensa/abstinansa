@@ -82,12 +82,23 @@ function woodTex() {
 
 export function modelFor(slot, style) {
   if (slot === "arve") return "jonas";
-  if (slot === "einar") return style === "cap" ? "oskar" : "henrik";
+  if (slot === "sondre") return "jonas";
+  if (slot === "johanne") return "maja";
+  if (slot === "einar") return "henrik";
+  if (slot === "karoline") return style === "bun" ? "ingrid" : "nora";
+  if (slot === "stine") return style === "long" ? "maja" : "ingrid";
   if (style === "long") return "maja";
   if (style === "bun") return "ingrid";
   if (style === "cap") return "oskar";
-  if (slot === "karoline") return "nora";
   return "ingrid";
+}
+
+export function scaleFor(slot) {
+  if (slot === "karoline") return { x: 0.86, y: 0.78, z: 0.86 };
+  if (slot === "einar") return { x: 1.04, y: 1.06, z: 1.03 };
+  if (slot === "sondre") return { x: 1.03, y: 1.05, z: 1.02 };
+  if (slot === "johanne") return { x: 0.98, y: 1.0, z: 0.98 };
+  return { x: 1, y: 1, z: 1 };
 }
 
 export class FamilieWorld {
@@ -195,10 +206,13 @@ export class FamilieWorld {
     this.addFlowers(5.2, -1.4, 0xf0d36a, "garden");
     this.addFlowers(-2.2, -4.6, 0xffffff, "garden");
 
-    this.hood.add(this.makeVilla(mapX(195), mapZ(200)));
-    this.hood.add(this.makeCastle(mapX(810), mapZ(220)));
-    this.hood.add(this.makeWoodHouse(mapX(200), mapZ(598)));
-    this.hood.add(this.makeBank(mapX(810), mapZ(598)));
+    this.hood.add(this.makeVilla(mapX(155), mapZ(185), "stine", 0x3f4a46, 0x3d7a5a));
+    this.hood.add(this.makeVilla(mapX(500), mapZ(132), "einar", 0x2f4d6e, 0x3a5f9a));
+    this.hood.add(this.makeCastle(mapX(850), mapZ(195)));
+    this.hood.add(this.makeWoodHouse(mapX(155), mapZ(595)));
+    this.hood.add(this.makeBank(mapX(850), mapZ(605)));
+    this.pet = null;
+    this.nursery = null;
   }
 
   markPick(mesh, info) {
@@ -381,20 +395,20 @@ export class FamilieWorld {
     return g;
   }
 
-  makeVilla(x, z) {
+  makeVilla(x, z, house, roofColor, sofaColor) {
     const g = new THREE.Group();
     const floor = box(7.2, 0.12, 5.4, 0xe8d3b0);
     floor.position.y = 0.06;
     g.add(floor);
     this.cutawayWalls(g, 7.2, 5.4, 3.0, 0xf3efe6);
-    const roof = box(7.6, 0.16, 5.8, 0x3f4a46);
+    const roof = box(7.6, 0.16, 5.8, roofColor || 0x3f4a46);
     roof.position.set(0, 3.15, -0.4);
     roof.rotation.x = -0.08;
     g.add(roof);
-    this.addHomeSet(g, "stine", 0x3d7a5a, 0xf4efe6);
-    const door = box(1.1, 2.0, 0.1, 0x8a5a32);
+    this.addHomeSet(g, house || "stine", sofaColor || 0x3d7a5a, 0xf4efe6);
+    const door = box(1.1, 2.0, 0.1, house === "einar" ? 0x2f4d6e : 0x8a5a32);
     door.position.set(0, 1.0, 2.7);
-    this.markPick(door, { type: "door", house: "stine" });
+    this.markPick(door, { type: "door", house: house || "stine" });
     g.add(door);
     g.position.set(x, 0, z);
     return g;
@@ -681,6 +695,8 @@ export class FamilieWorld {
     const actions = {};
     gltf.animations.forEach((clip) => { actions[clip.name] = mixer.clipAction(clip); });
     const person = { id: opts.id, root, mixer, actions, move: "Idle" };
+    const scale = opts.scale || { x: 1, y: 1, z: 1 };
+    root.scale.set(scale.x || 1, scale.y || 1, scale.z || 1);
     this.scene.add(root);
     this.playMove(person, "Idle", 0);
     mixer.update(0);
@@ -741,6 +757,7 @@ export class FamilieWorld {
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const roots = this.pickables.concat(Array.from(this.people.values()).map((p) => p.root));
+    if (this.pet) roots.push(this.pet.root);
     const hits = this.raycaster.intersectObjects(roots, true);
     for (let i = 0; i < hits.length; i++) {
       let o = hits[i].object;
@@ -797,7 +814,7 @@ export class FamilieWorld {
     const self = this.people.get(this.selfId);
     if (self) {
       this.plumbob.visible = true;
-      this.plumbob.position.set(self.root.position.x, 2.28 + Math.sin(performance.now() / 280) * 0.06, self.root.position.z);
+      this.plumbob.position.set(self.root.position.x, 2.28 * (self.root.scale.y || 1) + Math.sin(performance.now() / 280) * 0.06, self.root.position.z);
       this.plumbob.rotation.y += 0.03;
     } else {
       this.plumbob.visible = false;
@@ -824,6 +841,85 @@ export class FamilieWorld {
     Array.from(this.people.keys()).forEach((id) => {
       if (id !== "arve" && !seen.has(id)) this.removePerson(id);
     });
+  }
+
+  makeDog() {
+    const g = new THREE.Group();
+    const fur = 0xc48a4a;
+    const body = box(0.55, 0.28, 0.28, fur);
+    body.position.y = 0.28;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(fur));
+    head.position.set(0.32, 0.38, 0);
+    g.add(head);
+    const earL = box(0.06, 0.14, 0.05, 0x8a5a32);
+    earL.position.set(0.28, 0.52, 0.08);
+    g.add(earL);
+    const earR = earL.clone();
+    earR.position.z = -0.08;
+    g.add(earR);
+    const tail = box(0.22, 0.05, 0.05, fur);
+    tail.position.set(-0.34, 0.36, 0);
+    g.add(tail);
+    [[-0.16, 0.1], [0.16, 0.1], [-0.16, -0.1], [0.16, -0.1]].forEach((p) => {
+      const leg = box(0.07, 0.2, 0.07, 0x8a5a32);
+      leg.position.set(p[0], 0.1, p[1]);
+      g.add(leg);
+    });
+    g.userData.tail = tail;
+    return g;
+  }
+
+  spawnPet(opts) {
+    if (this.pet) this.scene.remove(this.pet.root);
+    const root = this.makeDog();
+    root.userData.pick = { type: "dog", id: opts.id || "ludo" };
+    root.traverse((o) => { o.userData.pick = root.userData.pick; });
+    this.scene.add(root);
+    this.pet = { id: opts.id || "ludo", root, bounce: 0 };
+    this.placePet(opts.x, opts.y, opts.zone);
+    return this.pet;
+  }
+
+  placePet(x, y, zone) {
+    if (!this.pet) return;
+    const indoor = zone && zone !== "hood";
+    const px = indoor ? (x - 320) * 0.016 : mapX(x);
+    const pz = indoor ? (y - 360) * 0.016 : mapZ(y);
+    this.pet.root.position.set(px, 0, pz);
+    this.pet.root.visible = !this.playerZone || zone === this.playerZone;
+  }
+
+  updatePet(pet, dt) {
+    if (!this.pet || !pet) return;
+    const prev = this.pet.root.position.clone();
+    this.placePet(pet.x, pet.y, pet.zone);
+    const dx = this.pet.root.position.x - prev.x;
+    const dz = this.pet.root.position.z - prev.z;
+    if (Math.hypot(dx, dz) > 0.005) this.pet.root.rotation.y = Math.atan2(dx, dz);
+    const t = performance.now() / 1000;
+    if (this.pet.root.userData.tail) this.pet.root.userData.tail.rotation.y = Math.sin(t * 10) * 0.7;
+    if (pet.bounceUntil && pet.bounceUntil > performance.now()) {
+      this.pet.root.position.y = Math.abs(Math.sin(t * 12)) * 0.18;
+    }
+  }
+
+  setNursery(baby) {
+    if (this.nursery) {
+      this.scene.remove(this.nursery);
+      this.nursery = null;
+    }
+    if (!baby) return;
+    const g = new THREE.Group();
+    const crib = box(0.9, 0.35, 0.55, 0xf4efe6);
+    crib.position.y = 0.22;
+    g.add(crib);
+    const babyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0xf3d2b3));
+    babyMesh.position.set(0, 0.42, 0);
+    g.add(babyMesh);
+    g.position.set(2.4, 0, 1.6);
+    this.room.add(g);
+    this.nursery = g;
   }
 
   tickFountain(t) {
@@ -885,6 +981,8 @@ export async function renderPreview(canvas, opts) {
       }
     });
   });
+  const scale = opts.scale || { x: 1, y: 1, z: 1 };
+  root.scale.set(scale.x || 1, scale.y || 1, scale.z || 1);
   scene.add(root);
   const mixer = new THREE.AnimationMixer(root);
   const idle = gltf.animations.find((c) => c.name === "Idle") || gltf.animations[0];
