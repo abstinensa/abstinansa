@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=9";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=10";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -150,6 +150,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let life = { status: {}, homes: {}, babies: [], preg: null };
   let fx = [];
   let pieTarget = null;
+  let pieTab = "social";
+  let pieSocial = [];
+  let pieRomance = [];
   let pairAct = null;
   let babyGender = "surprise";
   let toddler = null;
@@ -1364,6 +1367,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       refreshPreview();
     });
     $("pieMenu").addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-pie-tab]");
+      if (tab) {
+        pieTab = tab.getAttribute("data-pie-tab");
+        renderPieActions();
+        return;
+      }
       const btn = e.target.closest("[data-pie]");
       if (btn) runPie(btn.getAttribute("data-pie"), btn.getAttribute("data-house"));
     });
@@ -1610,6 +1619,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const menu = $("pieMenu");
     if (!menu) return;
     pieTarget = pick;
+    pieTab = "social";
+    pieSocial = [];
+    pieRomance = [];
     let title = "Velg handling";
     let relLine = "";
     let actions = [];
@@ -1665,20 +1677,24 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         { id: "chat", label: "Prat" },
         { id: "joke", label: "Fortell vits" },
         { id: "hug", label: "Gi klem" },
-        { id: "highfive", label: "High-five / Dans saman" },
+        { id: "highfive", label: "Dans saman" },
         { id: "compliment", label: "Kompliment" },
         { id: "invite", label: "Inviter heim" },
-        { id: "pay", label: "Send SimKroner / Gi gåve" }
+        { id: "pay", label: "Send SimKroner" }
       ];
+      pieSocial = actions.slice();
       if (canRomance(player.slot, other && other.slot)) {
         const rom = romanceValue(other.slot);
         relLine += " · Romantikk " + Math.round(rom);
-        actions.push({ id: "flirt", label: "Flørt" });
-        if (rom >= 25) actions.push({ id: "kiss", label: "Kyss" });
-        if (rom >= 40 && lifeStatus(other.slot) !== "dating" && lifeStatus(other.slot) !== "married") actions.push({ id: "date", label: "Bli kjærester" });
-        if (rom >= 60 && lifeStatus(other.slot) === "dating") actions.push({ id: "marry", label: "Fri / Gift dere!" });
-        if (lifeStatus(other.slot) === "married") actions.push({ id: "movein", label: "Flytt sammen" });
-        if (canTryBaby(other.slot)) actions.push({ id: "baby", label: "Prøv å få baby" });
+        pieRomance = [
+          { id: "flirt", label: "Flørt" },
+          { id: "kiss", label: "Kyss" },
+          { id: "godate", label: "Gå på date" },
+          { id: "date", label: "Bli kjærester" },
+          { id: "marry", label: "Fri / Gift deg" },
+          { id: "movein", label: "Flytt saman" },
+          { id: "baby", label: "Prøv å få baby" }
+        ];
       }
     }
     else if (pick.type === "baby" || pick.type === "toddler") {
@@ -1691,11 +1707,26 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       ];
       if (baby && baby.stage !== "toddler") actions.push({ id: "growbaby", label: "La babyen vekse opp (Småbarn)" });
     }
-    if (!actions.length) return;
+    if (!actions.length && !pieSocial.length) return;
     menu.hidden = false;
     menu.style.left = "";
     menu.style.top = "";
-    menu.innerHTML = '<button type="button" class="pie-close" data-pie="close" aria-label="Lukk">×</button><div class="pie-head">' + escapeHtml(title) + (relLine ? '<span class="pie-rel">' + escapeHtml(relLine) + "</span>" : "") + '</div><div class="pie-grid">' +
+    menu.dataset.title = title;
+    menu.dataset.rel = relLine;
+    renderPieActions(actions);
+  }
+
+  function renderPieActions(fallback) {
+    const menu = $("pieMenu");
+    if (!menu) return;
+    const title = menu.dataset.title || "Velg handling";
+    const relLine = menu.dataset.rel || "";
+    const showTabs = pieRomance.length > 0;
+    const actions = showTabs ? (pieTab === "romance" ? pieRomance : pieSocial) : (fallback || pieSocial);
+    const tabs = showTabs
+      ? '<div class="pie-tabs" role="tablist"><button type="button" class="pie-tab' + (pieTab === "social" ? " is-on" : "") + '" data-pie-tab="social" role="tab">Sosialt</button><button type="button" class="pie-tab' + (pieTab === "romance" ? " is-on" : "") + '" data-pie-tab="romance" role="tab">♡ Romantikk & familie</button></div>'
+      : "";
+    menu.innerHTML = '<button type="button" class="pie-close" data-pie="close" aria-label="Lukk">×</button><div class="pie-head">' + escapeHtml(title) + (relLine ? '<span class="pie-rel">' + escapeHtml(relLine) + "</span>" : "") + "</div>" + tabs + '<div class="pie-grid">' +
       actions.map((a) => '<button type="button" data-pie="' + a.id + '" data-house="' + (a.house || "") + '">' + a.label + "</button>").join("") + "</div>";
   }
 
@@ -1761,7 +1792,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (["chat", "joke", "hug", "highfive", "compliment", "invite", "pay"].indexOf(id) >= 0) {
       doSocial(id, pick && pick.id);
     }
-    if (["flirt", "kiss", "date", "marry", "movein", "baby"].indexOf(id) >= 0) {
+    if (["flirt", "kiss", "godate", "date", "marry", "movein", "baby"].indexOf(id) >= 0) {
       doRomance(id, pick && pick.id);
     }
     if (id === "pet" || id === "treat" || id === "fetch") doPet(id);
@@ -1919,7 +1950,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function receiveSocial(payload) {
     if (!player || !payload || payload.from === player.id) return;
     if (payload.toSlot && payload.toSlot !== player.slot && payload.toId !== player.id) return;
-    if (["flirt", "kiss", "date", "marry", "movein", "baby"].indexOf(payload.kind) >= 0 && !canRomance(player.slot, payload.fromSlot)) return;
+    if (["flirt", "kiss", "godate", "date", "marry", "movein", "baby"].indexOf(payload.kind) >= 0 && !canRomance(player.slot, payload.fromSlot)) return;
     const from = remotes[payload.from] || findPerson(payload.from);
     addBubble(payload.from, payload.kind === "hug" ? "❤️" : payload.kind === "joke" ? "😂" : "💬", payload.x, payload.y);
     if (from) setAction(from, payload.kind === "joke" ? "Laugh" : payload.kind === "highfive" ? "Cheer" : "Talk", 2400);
@@ -2112,7 +2143,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       toast("Romantikk " + Math.round(romanceValue(other.slot)));
     }
     if (kind === "kiss") {
-      if (romanceValue(other.slot) < 25) { toast("Romantikken må bygges først"); return; }
       bumpRomance(other.slot, 10);
       startPair("kiss", other);
       addBubble(player.id, "💋", player.x, player.y);
@@ -2120,15 +2150,26 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       toast("Et varmt kyss");
       sfx("kiss");
     }
+    if (kind === "godate") {
+      bumpRomance(other.slot, 14);
+      bumpRel(other.slot, 6);
+      needs.social = Math.min(100, needs.social + 12);
+      needs.fun = Math.min(100, needs.fun + 10);
+      setAction(player, "Talk", 2200);
+      addBubble(player.id, "Skal vi gå på date?", player.x, player.y);
+      addBubble(other.id, "Ja, gjerne! 💕", other.x, other.y);
+      addFx(other.id, "💕");
+      toast("Dere er på date");
+    }
     if (kind === "date") {
-      if (romanceValue(other.slot) < 40) { toast("Dere må bli bedre kjent først"); return; }
+      bumpRomance(other.slot, 8);
       setLifeStatus(other.slot, "dating");
       addBubble(player.id, "Vil du være kjæresten min?", player.x, player.y);
       addBubble(other.id, "Ja! 💕", other.x, other.y);
       toast("Dere er kjærester");
     }
     if (kind === "marry") {
-      if (lifeStatus(other.slot) !== "dating") { toast("Bli kjærester først"); return; }
+      bumpRomance(other.slot, 10);
       setLifeStatus(other.slot, "married");
       addBubble(player.id, "Ja! 💍", player.x, player.y);
       addBubble(other.id, "💍", other.x, other.y);
@@ -2138,7 +2179,6 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       toast("Gratulerer! Dere er gift");
     }
     if (kind === "movein") {
-      if (lifeStatus(other.slot) !== "married") { toast("Gift dere først"); return; }
       const home = (SLOTS.find((s) => s.id === player.slot) || {}).house || "stine";
       life.homes[player.slot] = home;
       life.homes[other.slot] = home;
@@ -2203,9 +2243,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function canTryBaby(slot) {
-    if (!player || !canRomance(player.slot, slot) || life.preg) return false;
-    const status = lifeStatus(slot);
-    return status === "dating" || status === "married" || romanceValue(slot) >= 60;
+    return !!(player && canRomance(player.slot, slot) && !life.preg);
   }
 
   function startPair(kind, other) {
