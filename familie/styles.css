@@ -213,12 +213,12 @@ button, .slot-card, .swatch {
 .needs {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  padding: 6px 8px 0;
+  gap: 8px;
+  padding: 7px 12px 2px;
 }
 .need { display: flex; flex-direction: column; gap: 3px; }
-.need span { font-size: 10px; color: var(--muted); }
-.need i { display: block; height: 8px; background: #e6eee9; border-radius: 99px; overflow: hidden; }
+.need span { font-size: 10px; color: var(--muted); letter-spacing: 0.01em; }
+.need i { display: block; height: 4px; background: #e6eee9; border-radius: 99px; overflow: hidden; }
 .need b { display: block; height: 100%; background: #3dcc6e; }
 .need i.mid b { background: #e0b13a; }
 .need i.low b { background: #d4534a; }
@@ -367,8 +367,8 @@ button, .slot-card, .swatch {
   width: 100%;
   max-width: 100%;
 }
-.who { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
-.who strong { display: block; line-height: 1.15; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who { appearance: none; border: 0; background: transparent; display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; padding: 0; text-align: left; }
+.who strong { display: block; line-height: 1.15; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .money { color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; flex: none; }
 .topbar .icon-btn { min-width: 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 16px; flex: none; }
 .places-pill {
@@ -601,17 +601,7 @@ button, .slot-card, .swatch {
   position: absolute;
   z-index: 6;
 }
-.hint {
-  left: 10px;
-  bottom: 12px;
-  z-index: 5;
-  font-size: 12px;
-  background: var(--card);
-  padding: 6px 10px;
-  border-radius: 999px;
-  pointer-events: none;
-  max-width: calc(100% - 90px);
-}
+.hint { display: none !important; }
 .near-pill, .place-pill {
   top: 10px;
   left: 50%;
@@ -689,15 +679,15 @@ button, .slot-card, .swatch {
 
 .dock {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-left));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
   background: rgba(255,255,255,0.94);
   border-top: 1px solid var(--line);
 }
-.dock.has-exit { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.dock.has-drive { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.dock-btn { font-weight: 700; font-size: 11px; padding: 0 2px; min-width: 0; min-height: 40px; }
+.dock.has-exit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dock.has-drive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dock-btn { font-weight: 700; font-size: 13px; padding: 0 4px; min-width: 0; min-height: 42px; }
 .job-status {
   background: #f4fbf7;
   border: 1px solid var(--line);
@@ -751,6 +741,7 @@ button, .slot-card, .swatch {
   flex-direction: column;
   gap: 10px;
 }
+#menuSheet .hud-btn { display: block; width: 100%; margin: 0 0 8px; text-align: left; font-weight: 700; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .sheet-head h2 { font-size: 18px; }
 .sheet-close {
@@ -897,6 +888,6 @@ button, .slot-card, .swatch {
 
 @media (max-width: 420px) {
   .who span { display: none; }
-  .dock { gap: 3px; }
-  .dock-btn { padding: 0; font-size: 9px; letter-spacing: -0.02em; min-height: 38px; overflow: hidden; }
+  .dock { gap: 6px; }
+  .dock-btn { padding: 0 2px; font-size: 12px; letter-spacing: 0; min-height: 40px; overflow: hidden; }
 }
