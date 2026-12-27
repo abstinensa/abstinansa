@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <script type="importmap">
   {
     "imports": {
@@ -118,6 +118,8 @@
         <button type="button" class="dock-btn" id="btnJob">Jobb</button>
         <button type="button" class="dock-btn" id="btnBank">Bank</button>
         <button type="button" class="dock-btn" id="btnReact">Reager</button>
+        <button type="button" class="dock-btn" id="btnHorn" hidden>Tut!</button>
+        <button type="button" class="dock-btn" id="btnPark" hidden>Parkér</button>
         <button type="button" class="dock-btn" id="btnExit" hidden>Ut</button>
       </nav>
     </div>
@@ -164,11 +166,29 @@
 
   <aside class="sheet" id="decorSheet" hidden>
     <div class="sheet-head">
-      <h2>Pynt huset</h2>
-      <button type="button" class="sheet-close" data-close="decorSheet" aria-label="Lukk pynt">×</button>
+      <h2>Bygg ditt eget hus</h2>
+      <button type="button" class="sheet-close" data-close="decorSheet" aria-label="Lukk bygg">×</button>
     </div>
-    <p class="sheet-lead" id="decorLead">Gå inn i et hus for å plassere møbler og pynt.</p>
+    <p class="sheet-lead" id="decorLead">Kjøp, plasser, flytt og roter. Fungerer inne og ute.</p>
+    <div class="style-picks" id="buildTabs" role="tablist" aria-label="Byggekategorier"></div>
+    <p class="pick-label">Vegger</p>
+    <div class="style-picks" id="wallStyles"></div>
+    <p class="pick-label">Gulv</p>
+    <div class="style-picks" id="floorStyles"></div>
+    <button type="button" class="hud-btn" id="btnEmptyRoom">Tøm rommet</button>
     <div class="catalog" id="catalog"></div>
+  </aside>
+
+  <aside class="sheet" id="folkSheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="kicker">Nabolaget</p>
+        <h2>Alle simmar</h2>
+      </div>
+      <button type="button" class="sheet-close" data-close="folkSheet" aria-label="Lukk folk">×</button>
+    </div>
+    <p class="sheet-lead">Finn noen, inviter dem hit, eller flytt dem inn i husstanden.</p>
+    <div id="folkList" class="family-list"></div>
   </aside>
 
   <aside class="sheet bank-sheet" id="bankSheet" hidden>
@@ -277,6 +297,20 @@
     <button type="button" class="primary" id="btnLookSave">Lagre utseende</button>
   </aside>
 
+  <aside class="sheet" id="wardrobeSheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="kicker">Antrekk</p>
+        <h2>Garderobe 👗</h2>
+      </div>
+      <button type="button" class="sheet-close" data-close="wardrobeSheet" aria-label="Lukk garderobe">×</button>
+    </div>
+    <p class="sheet-lead">Velg antrekk og farge. Simmen skifter med en gang.</p>
+    <div class="style-picks" id="wardrobeLooks" role="group" aria-label="Velg antrekk"></div>
+    <p class="pick-label">Farge</p>
+    <div class="swatches" id="wardrobeColors" role="group" aria-label="Velg antrekksfarge"></div>
+  </aside>
+
   <aside class="sheet" id="jobSheet" hidden>
     <div class="sheet-head">
       <div>
@@ -297,6 +331,8 @@
     </div>
     <p class="sheet-lead" id="menuJobLine">Ingen jobb valgt ennå.</p>
     <button type="button" class="hud-btn" id="btnJobMenu">Jobb / Karriere</button>
+    <button type="button" class="hud-btn" id="btnWardrobe">Garderobe 👗</button>
+    <button type="button" class="hud-btn" id="btnFolk">Folk · Alle simmar</button>
     <button type="button" class="hud-btn" id="btnFamily">Familie-oversikt</button>
     <button type="button" class="hud-btn" id="btnPlacesMenu">Kart / Steder</button>
     <button type="button" class="hud-btn" id="btnTogglePad">Vis tommelkontroll</button>
@@ -318,7 +354,7 @@
     <div id="placeList" class="place-list"></div>
   </aside>
 
-  <script src="js/net.js?v=16"></script>
-  <script type="module" src="app.js?v=16"></script>
+  <script src="js/net.js?v=17"></script>
+  <script type="module" src="app.js?v=17"></script>
 </body>
 </html>

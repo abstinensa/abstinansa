@@ -696,6 +696,7 @@ button, .slot-card, .swatch {
   border-top: 1px solid var(--line);
 }
 .dock.has-exit { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.dock.has-drive { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .dock-btn { font-weight: 700; font-size: 11px; padding: 0 2px; min-width: 0; min-height: 40px; }
 .job-status {
   background: #f4fbf7;
@@ -707,6 +708,13 @@ button, .slot-card, .swatch {
 }
 .job-status strong { display: block; font-size: 16px; margin-bottom: 4px; }
 .job-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#wardrobeLooks { margin: 8px 0 12px; }
+.folk-card { display: grid; gap: 6px; }
+.folk-card .folk-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.folk-card .folk-actions button { min-height: 36px; font-size: 12px; padding: 0 8px; }
+.folk-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+#buildTabs, #wallStyles, #floorStyles { margin: 6px 0 8px; }
+#wardrobeSheet .swatches { margin-bottom: 8px; }
 .job-card {
   appearance: none;
   border: 1px solid var(--line);
@@ -889,5 +897,6 @@ button, .slot-card, .swatch {
 
 @media (max-width: 420px) {
   .who span { display: none; }
-  .dock-btn { padding: 0 1px; font-size: 10px; min-height: 38px; }
+  .dock { gap: 3px; }
+  .dock-btn { padding: 0; font-size: 9px; letter-spacing: -0.02em; min-height: 38px; overflow: hidden; }
 }
