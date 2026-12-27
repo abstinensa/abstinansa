@@ -1,5 +1,5 @@
 /* SimLiv Familie — Sims-style neighborhood multiplayer. */
-import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=14";
+import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/world3d.js?v=15";
 
 (function () {
   const SAVE_KEY = "simliv-familie-v1";
@@ -77,8 +77,26 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       id: "nusa", name: "Nusas fotballhus", kind: "football",
       x: 330, y: 500, w: 210, h: 150, doorX: 435, doorY: 652,
       wall: "#f7f7f4", floor: "#d7b48a", roof: "#1a1d22", accent: "#ba0c2f"
+    },
+    brann: {
+      id: "brann", name: "Brannstasjon", kind: "fire",
+      x: 40, y: 300, w: 170, h: 130, doorX: 125, doorY: 430,
+      wall: "#f3e6dc", floor: "#e8ddd2", roof: "#6e2a24", accent: "#c62828"
+    },
+    sykehus: {
+      id: "sykehus", name: "Sykehus", kind: "hospital",
+      x: 615, y: 42, w: 110, h: 100, doorX: 670, doorY: 148,
+      wall: "#f7fbfc", floor: "#f4f7f8", roof: "#d5e4ea", accent: "#c62828"
     }
   };
+  const TOWNIES = [
+    { id: "town-1", name: "Amina", skin: "#8d5a3c", hair: "#1c1410", outfit: "#c45c26", body: { x: 1.12, y: 0.98, z: 1.16 }, glasses: false, style: "long", x: 470, y: 430 },
+    { id: "town-2", name: "Jonas", skin: "#f0d2b4", hair: "#c4a06a", outfit: "#2f4f6f", body: { x: 0.9, y: 1.04, z: 0.9 }, glasses: true, style: "short", x: 530, y: 450 },
+    { id: "town-3", name: "Noor", skin: "#6b4226", hair: "#2a1a12", outfit: "#6b4a8b", body: { x: 1.02, y: 1.0, z: 1.04 }, glasses: false, style: "bun", x: 455, y: 470 },
+    { id: "town-4", name: "Emil", skin: "#e7c2a0", hair: "#3d2a1c", outfit: "#1f6b4a", body: { x: 1.08, y: 1.06, z: 1.02 }, glasses: true, style: "cap", x: 545, y: 400 },
+    { id: "designer", name: "Designer", skin: "#d7a57a", hair: "#1a1a1a", outfit: "#111318", body: { x: 0.96, y: 1.02, z: 0.94 }, glasses: true, hat: true, guitar: true, style: "short", x: 500, y: 455 }
+  ];
+  const FIREFIGHTER = { id: "brannmann", name: "Brannmann", skin: "#e0b089", hair: "#3d2a1c", outfit: "#c62828", body: { x: 1.04, y: 1.04, z: 1.02 }, glasses: false, hat: true, style: "short", x: 125, y: 455 };
   const CATALOG = [
     { id: "sofa", name: "Bouclé-sofa", icon: "🛋️", price: 180 },
     { id: "table", name: "Eike-sofabord", icon: "🪵", price: 90 },
@@ -90,6 +108,17 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     { id: "shelf", name: "Bokhylle", icon: "📚", price: 110 },
     { id: "tv", name: "TV-benk", icon: "📺", price: 140 },
     { id: "painting", name: "Kunstbilde", icon: "🖼️", price: 55 }
+  ];
+  const CAREER_LEVELS = ["Lærling", "Junior", "Senior", "Sjef", "Legende"];
+  const CAREERS = [
+    { id: "designer", name: "Designer", blurb: "Kreativt studio, antrekk og interiør", place: null, pay: [45, 75, 115, 165, 230], bubble: "✏️ Skisse" },
+    { id: "nurse", name: "Sykepleier", blurb: "Jobber på Sykehuset", place: "sykehus", pay: [50, 80, 120, 175, 240], bubble: "💉 Vakt" },
+    { id: "painter", name: "Maler", blurb: "Kunst og maleroppdrag", place: null, pay: [40, 70, 110, 160, 220], bubble: "🎨 Maler" },
+    { id: "librarian", name: "Bibliotekar", blurb: "Jobber på Biblioteket", place: "bibliotek", pay: [42, 72, 108, 155, 215], bubble: "📚 Sorterer" },
+    { id: "cook", name: "Kokk", blurb: "Kafé, bar og matlaging", place: ["kafe", "bar"], pay: [48, 78, 118, 170, 235], bubble: "🍳 Lager mat" },
+    { id: "influencer", name: "Influenser", blurb: "Poster innhold og får sponsorer", place: null, pay: [38, 68, 112, 170, 250], bubble: "📱 Poster" },
+    { id: "firefighter", name: "Brannmann", blurb: "Jobber på Brannstasjonen", place: "brann", pay: [55, 88, 130, 185, 255], bubble: "🚒 Utrykning" },
+    { id: "banker", name: "Bankrådgiver", blurb: "Jobber i SimBanken", place: "bank", pay: [52, 84, 125, 180, 245], bubble: "🏦 Rådgir" }
   ];
   const EMOJIS = ["👋", "❤️", "😂", "🎉", "🌸", "⭐", "🏦", "🏰"];
   const QUICK_CHAT = ["Hei!", "Kom til slottet mitt!", "Skal vi i SimBanken?", "Haha 😂"];
@@ -178,6 +207,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let showPad = false;
   let dpr = 1;
   let needs = { hunger: 72, energy: 80, fun: 64, social: 58, hygiene: 76 };
+  let workAct = null;
+  let lastMovieTitle = "";
   let actionBusy = 0;
   let npcs = {};
   let ludo = null;
@@ -201,6 +232,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   let sickAct = null;
   let weddingAct = null;
   let babyGender = "surprise";
+  let pendingLook = null;
+  let lookTarget = null;
+  let townies = [];
+  let weddingCrowd = [];
   let toddler = null;
   const NEED_LABELS = { hunger: "Sult", energy: "Energi", fun: "Moro", social: "Sosialt", hygiene: "Hygiene" };
 
@@ -286,6 +321,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       player: {
         id: player.id, slot: player.slot, name: player.name, color: player.color, style: player.style,
         money: player.money, loan: player.loan, lastBonus: player.lastBonus,
+        careerId: player.careerId || "", careers: player.careers || {}, followers: player.followers || 0,
         x: player.x, y: player.y, zone: player.zone
       },
       houses: houses,
@@ -369,7 +405,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   }
 
   function closeSheets() {
-    ["chatSheet", "reactSheet", "decorSheet", "bankSheet", "menuSheet", "familySheet", "babySheet", "talkSheet", "babyCareSheet", "placesSheet"].forEach((id) => { $(id).hidden = true; });
+    ["chatSheet", "reactSheet", "decorSheet", "bankSheet", "menuSheet", "familySheet", "babySheet", "talkSheet", "babyCareSheet", "placesSheet", "lookSheet", "movieSheet", "jobSheet"].forEach((id) => { $(id).hidden = true; });
     if ($("pieMenu")) $("pieMenu").hidden = true;
   }
 
@@ -431,6 +467,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     renderPregHud();
     $("moneyLabel").textContent = formatSK(player.money);
     $("bankBalance").textContent = formatSK(player.money);
+    if ($("menuJobLine")) $("menuJobLine").textContent = jobTitleLine();
     $("loanNote").textContent = player.loan > 0 ? ("Mini-lån: " + formatSK(player.loan) + " å betale tilbake.") : "Ingen mini-lån akkurat nå.";
     $("btnExit").hidden = player.zone === "hood";
     document.querySelector(".dock").classList.toggle("has-exit", player.zone !== "hood");
@@ -592,6 +629,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       world3d.setZone(id, house.kind, houses[id]);
       world3d.spawnPerson({ id: player.id, model: modelFor(player.slot, player.style), tint: player.color, look: lookFor(player.slot), scale: scaleFor(player.slot), x: player.x, y: player.y, zone: id });
       if (id === "bank") world3d.spawnPerson({ id: "arve", model: "jonas", tint: "#243040", x: 250, y: 470, zone: "bank" });
+      if (id === "kino" && lastMovieTitle && world3d.showMovie) world3d.showMovie(lastMovieTitle);
     }
     placeFamilyHomes(id);
     toast("Du er inne i " + house.name);
@@ -662,7 +700,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (yard) return yard;
     const kid = (life.babies || []).find((b) => b.id === idOrSlot);
     if (kid) return Object.assign({ slot: kid.id, child: true }, kid);
-    return familyPeople().find((p) => p.id === idOrSlot || p.slot === idOrSlot) || (idOrSlot === "arve" ? { id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank" } : null);
+    return familyPeople().find((p) => p.id === idOrSlot || p.slot === idOrSlot) || townFolk().find((p) => p.id === idOrSlot) || (idOrSlot === "arve" ? { id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank" } : null);
   }
 
   function setAction(who, clip, ms) {
@@ -1280,9 +1318,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
   function currentPeople() {
     const list = familyPeople().concat(householdKids());
     if (player && player.zone === "bank") list.push({ id: "arve", slot: "arve", name: "Arve", x: 250, y: 470, zone: "bank", style: "short", color: "#243040" });
+    townFolk().forEach((folk) => list.push(folk));
     if (ludo) list.push(ludo);
     yardDogs.forEach((dog) => list.push(dog));
     list.forEach((p) => {
+      if (!p.outfit && !p.pet) p.outfit = familyOutfit(p);
       p.preg = pregLevelFor(p.slot);
       p.wedding = weddingLookFor(p.slot);
       if (life.preg && life.preg.carrier === p.slot && life.preg.trimester >= 3 && !p.pose) p.pose = "preg";
@@ -1336,7 +1376,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (p.pet) return;
       if (world3d && !world3d.people.has(p.id) && !spawning[p.id] && p.id !== player.id) {
         spawning[p.id] = true;
-        world3d.spawnPerson({ id: p.id, model: modelFor(p.child ? "" : (p.slot || "stine"), p.style), tint: p.color, look: lookFor(p.slot), scale: p.scale || scaleFor(p.slot), x: p.x, y: p.y, zone: p.zone || player.zone })
+        world3d.spawnPerson({ id: p.id, model: modelFor(p.child ? "" : (p.slot || "stine"), p.style), tint: p.color, look: lookFor(p.slot), scale: p.scale || scaleFor(p.slot), x: p.x, y: p.y, zone: p.zone || player.zone, style: p.outfit || familyOutfit(p), guitar: !!p.guitar })
           .catch((err) => console.warn("spawn", err))
           .finally(() => { delete spawning[p.id]; });
       }
@@ -1354,7 +1394,11 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       if (world3d.placeSheep) world3d.placeSheep(sheepHerd);
     }
     if (world3d && toddler) {
-      if (!world3d.toddler) world3d.spawnToddler(toddler);
+      const toddlerKey = toddler.id + ":" + JSON.stringify(toddler.look || {});
+      if (!world3d.toddler || world3d.toddler.lookKey !== toddlerKey) {
+        world3d.spawnToddler(toddler);
+        if (world3d.toddler) world3d.toddler.lookKey = toddlerKey;
+      }
       world3d.placeToddler(toddler);
     }
     if (world3d.showCeremonyRing) {
@@ -1428,6 +1472,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         }
       });
       tickNpcs(dt);
+      tickTown(dt);
+      tickWeddingCrowd(dt);
+      tickWork();
       tickLudo(dt);
       tickYardDogs(dt);
       tickSheep(dt);
@@ -1547,6 +1594,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       money: reuse ? saved.player.money : 400,
       loan: reuse ? saved.player.loan || 0 : 0,
       lastBonus: reuse ? saved.player.lastBonus || "" : "",
+      careerId: reuse ? saved.player.careerId || "" : "",
+      careers: reuse && saved.player.careers ? saved.player.careers : {},
+      followers: reuse ? saved.player.followers || 0 : 0,
       x: reuse && saved.player.zone === "hood" ? saved.player.x : spawn.x,
       y: reuse && saved.player.zone === "hood" ? saved.player.y : spawn.y,
       zone: reuse ? saved.player.zone || "hood" : "hood"
@@ -1703,6 +1753,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         if (world3d.highlight) world3d.highlight(pick);
         if (pick.type === "shower") doNeed("shower");
         if (pick.type === "sink") doNeed("fresh");
+        if (pick.type === "film") { openMovieSheet(); return; }
         openPie(pick, e.clientX, e.clientY);
         return;
       }
@@ -1746,6 +1797,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       $("btnSound").textContent = muted ? "🔇" : "🔊";
       if (!muted) sfx("tap");
     });
+    $("btnJob").addEventListener("click", () => { renderJobSheet(); openSheet("jobSheet"); });
+    $("btnJobMenu").addEventListener("click", () => { renderJobSheet(); openSheet("jobSheet"); });
+    $("jobList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-career]");
+      if (btn) chooseCareer(btn.getAttribute("data-career"));
+    });
+    $("btnGoWork").addEventListener("click", goToWork);
     $("btnBank").addEventListener("click", () => {
       if (player.zone !== "bank") {
         toast("Gå inn i SimBanken for å snakke med Arve");
@@ -1764,6 +1822,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     $("familyList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-birthday]");
       if (btn) ageUpChild((life.babies || []).find((b) => b.id === btn.getAttribute("data-birthday")), true);
+      const lookBtn = e.target.closest("[data-look]");
+      if (lookBtn) openLookSheet(lookBtn.getAttribute("data-look"));
     });
     $("babyForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1777,6 +1837,45 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     });
     $("pregPill").addEventListener("click", advanceTrimester);
     $("btnBirth").addEventListener("click", startBirth);
+    $("btnBirthLook").addEventListener("click", () => openLookSheet(null));
+    $("btnBabyLook").addEventListener("click", () => openLookSheet($("babyCareSheet").dataset.baby));
+    $("btnWithdraw").addEventListener("click", withdrawCash);
+    $("btnLookGlasses").addEventListener("click", () => {
+      pendingLook = pendingLook || defaultLook("girl");
+      pendingLook.glasses = !pendingLook.glasses;
+      renderLookSheet();
+      applyLookLive();
+    });
+    $("movieList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-movie]");
+      if (btn) playMovie(btn.getAttribute("data-movie"));
+    });
+    $("movieForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playMovie($("movieTitle").value);
+    });
+    $("btnLookSave").addEventListener("click", () => {
+      applyLookLive();
+      $("lookSheet").hidden = true;
+      toast("Utseendet er lagret");
+    });
+    $("lookSheet").addEventListener("click", (e) => {
+      pendingLook = pendingLook || defaultLook("girl");
+      const skin = e.target.closest("#lookSkin [data-color]");
+      const hair = e.target.closest("#lookHair [data-color]");
+      const outfitColor = e.target.closest("#lookOutfitColor [data-color]");
+      const hairStyle = e.target.closest("[data-hair]");
+      const outfit = e.target.closest("[data-outfit]");
+      if (skin) pendingLook.skin = skin.getAttribute("data-color");
+      if (hair) pendingLook.hairColor = hair.getAttribute("data-color");
+      if (outfitColor) pendingLook.outfitColor = outfitColor.getAttribute("data-color");
+      if (hairStyle) pendingLook.hairStyle = hairStyle.getAttribute("data-hair");
+      if (outfit) pendingLook.outfit = outfit.getAttribute("data-outfit");
+      if (skin || hair || outfitColor || hairStyle || outfit) {
+        renderLookSheet();
+        applyLookLive();
+      }
+    });
     $("babyCareSheet").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-baby]");
       if (btn) {
@@ -1940,9 +2039,12 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     else if (pick.type === "stereo") { title = "Stereo"; actions = [{ id: "dance", label: "Dans" }]; }
     else if (pick.type === "fountain") { title = "Fontene"; actions = [{ id: "wish", label: "Ønsk deg noe" }]; }
     else if (pick.type === "garden") { title = "Hage"; actions = [{ id: "water", label: "Vann blomster" }]; }
+    else if (pick.type === "treat") { title = "Sykehus"; actions = [{ id: "treat", label: "Få behandling" }]; }
+    else if (pick.type === "vault") { title = "Hvelv"; actions = [{ id: "withdraw", label: "Ta ut penger" }]; }
     else if (pick.type === "arve") {
       title = "Arve";
       actions = [
+        { id: "withdraw", label: "Ta ut penger" },
         { id: "balance", label: "Sjekk saldo" },
         { id: "bonus", label: "Hent daglig bonus" },
         { id: "loan", label: "Ta opp lån" },
@@ -1969,7 +2071,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     else if (pick.type === "study") { title = "Lesesal"; actions = [{ id: "study", label: "Studer" }, { id: "read", label: "Les bok" }]; }
     else if (pick.type === "bar") { title = "Bar"; actions = [{ id: "drink", label: "Ta ein drink" }, { id: "barchat", label: "Prat i baren" }]; }
     else if (pick.type === "art") { title = "Museum"; actions = [{ id: "art", label: "Sjå kunst" }, { id: "discuss", label: "Diskuter utstilling" }]; }
-    else if (pick.type === "film") { title = "Kino"; actions = [{ id: "film", label: "Sjå film" }, { id: "popcorn", label: "Kjøp popcorn" }]; }
+    else if (pick.type === "film") { title = "Kino"; actions = [{ id: "film", label: "Velg film" }, { id: "popcorn", label: "Kjøp popcorn" }]; }
+    else if (pick.type === "librarian") { title = "Bibliotekar"; actions = [{ id: "booktip", label: "Spør bibliotekaren om boktips" }, { id: "borrow", label: "Lån bok" }, { id: "quietread", label: "Les i ro og mak" }]; }
     else if (pick.type === "popcorn") { title = "Popcorn"; actions = [{ id: "popcorn", label: "Kjøp popcorn" }, { id: "film", label: "Sjå film" }]; }
     else if (pick.type === "coffee") { title = "Kafé"; actions = [{ id: "coffee", label: "Drikk kaffi" }, { id: "bun", label: "Kjøp bolle" }, { id: "cafechat", label: "Prat på kafé" }]; }
     else if (pick.type === "pastry") { title = "Kakefat"; actions = [{ id: "bun", label: "Kjøp bolle" }, { id: "coffee", label: "Drikk kaffi" }]; }
@@ -1991,6 +2094,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     else if (pick.type === "sim" && pick.id !== player.id) {
       const other = findPerson(pick.id);
       title = other ? other.name : "Sim";
+      if (other && other.id === "bibliotekar") {
+        title = "Bibliotekar";
+        actions = [{ id: "booktip", label: "Spør bibliotekaren om boktips" }, { id: "borrow", label: "Lån bok" }, { id: "quietread", label: "Les i ro og mak" }];
+      } else {
       if (other && other.slot) relLine = relName(relValue(other.slot)) + " · " + Math.round(relValue(other.slot));
       actions = [
         { id: "chat", label: "Prat" },
@@ -2002,6 +2109,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
         { id: "pay", label: "Send SimKroner" }
       ];
       pieSocial = actions.slice();
+      if (other && other.id === "designer") actions.push({ id: "jam", label: "Jam med Designer" });
       if (canRomance(player.slot, other && other.slot)) {
         const rom = romanceValue(other.slot);
         relLine += " · Romantikk " + Math.round(rom);
@@ -2014,6 +2122,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
           { id: "movein", label: "Flytt saman" },
           { id: "baby", label: "Prøv å få baby" }
         ];
+      }
       }
     }
     else if (pick.type === "baby" || pick.type === "toddler") {
@@ -2101,6 +2210,13 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (id === "dance") doNeed("dance");
     if (id === "wish") doNeed("wish");
     if (id === "water") doNeed("water");
+    if (id === "film") { openMovieSheet(); return; }
+    if (id === "booktip") { askLibrarian("tip"); return; }
+    if (id === "borrow") { askLibrarian("borrow"); return; }
+    if (id === "quietread") { askLibrarian("read"); return; }
+    if (id === "withdraw") withdrawCash();
+    if (id === "treat") treatAtHospital();
+    if (id === "jam") jamWithDesigner();
     if (id === "balance") { openSheet("bankSheet"); $("btnBalance").click(); }
     if (id === "bonus") { openSheet("bankSheet"); $("btnBonus").click(); }
     if (id === "loan") { openSheet("bankSheet"); $("btnLoan").click(); }
@@ -2347,7 +2463,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const box = $("placeList");
     if (!box) return;
     const homes = ["stine", "gerd", "karoline", "sondre", "nusa"];
-    const venues = ["kafe", "bar", "bibliotek", "museum", "kino", "bank"];
+    const venues = ["kafe", "bar", "bibliotek", "museum", "kino", "bank", "brann", "sykehus"];
     const chip = (id) => '<button type="button" class="place-chip" data-place="' + id + '">' + escapeHtml(HOUSES[id].name) + "</button>";
     box.innerHTML = '<p class="pick-label">Hus</p><div class="place-grid">' + homes.map(chip).join("") + '</div><p class="pick-label">Steder</p><div class="place-grid">' + venues.map(chip).join("") + "</div>";
   }
@@ -2508,6 +2624,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     if (kind === "kiss") {
       bumpRomance(other.slot, 10);
       startPair("kiss", other);
+      if (world3d && world3d.startCinematic) world3d.startCinematic((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone, 3400);
       addBubble(player.id, "💋", player.x, player.y);
       addBubble(other.id, "❤️", other.x, other.y);
       toast("Et varmt kyss");
@@ -2553,6 +2670,333 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     });
   }
 
+  function defaultLook(gender) {
+    return { skin: "#f0d2b4", hairColor: gender === "girl" ? "#3d2a1c" : "#2a1a12", hairStyle: gender === "girl" ? "long" : "short", outfit: gender === "girl" ? "dress" : "sweater", outfitColor: gender === "girl" ? "#e27aa3" : "#3a5f9a", glasses: false };
+  }
+
+  function familyOutfit(person) {
+    if (!person || person.pet) return null;
+    const female = person.slot === "stine" || person.slot === "johanne" || person.slot === "gerd" || person.slot === "karoline" || person.gender === "girl";
+    return { dress: female, jacket: !female, outfitColor: person.color || "#3d6b8a", tint: person.color, glasses: false };
+  }
+
+  function townFolk() {
+    if (!townies.length) {
+      townies = TOWNIES.concat([FIREFIGHTER, { id: "bibliotekar", name: "Bibliotekar", skin: "#e0b089", hair: "#3d2a1c", outfit: "#3a5f9a", body: { x: 0.96, y: 1, z: 0.96 }, glasses: true, style: "bun", x: 320, y: 250 }]).map((spec) => ({
+        id: spec.id, slot: spec.id, name: spec.name, npc: true, townie: true,
+        x: spec.x, y: spec.y, zone: "hood", style: spec.style, color: spec.outfit,
+        scale: spec.body, guitar: !!spec.guitar, wanderAt: 0, tx: spec.x, ty: spec.y,
+        outfit: { dress: spec.style === "long" || spec.style === "bun", jacket: spec.id === "designer" || spec.id === "brannmann", outfitColor: spec.outfit, hairColor: spec.hair, skin: spec.skin, glasses: !!spec.glasses, hat: !!spec.hat, tint: spec.outfit }
+      }));
+    }
+    return townies;
+  }
+
+  function tickTown(dt) {
+    const now = performance.now();
+    townFolk().forEach((folk) => {
+      if (folk.id === "bibliotekar") {
+        folk.zone = player && player.zone === "bibliotek" ? "bibliotek" : "hood";
+        if (folk.zone === "bibliotek") { folk.x = 320; folk.y = 250; return; }
+        folk.x = 337; folk.y = 400;
+        return;
+      }
+      if (folk.id === "brannmann") {
+        folk.zone = player && player.zone === "brann" ? "brann" : "hood";
+        if (folk.zone === "brann") { folk.x = 280; folk.y = 360; return; }
+      }
+      if (!folk.tx || now > folk.wanderAt) {
+        folk.tx = folk.id === "designer" ? 490 + Math.random() * 24 : 430 + Math.random() * 140;
+        folk.ty = folk.id === "designer" ? 445 + Math.random() * 20 : 390 + Math.random() * 90;
+        folk.wanderAt = now + 2400 + Math.random() * 1800;
+      }
+      const vx = folk.tx - folk.x;
+      const vy = folk.ty - folk.y;
+      const dist = Math.hypot(vx, vy);
+      if (dist > 3) {
+        folk.x += (vx / dist) * 42 * dt;
+        folk.y += (vy / dist) * 42 * dt;
+      } else if (folk.guitar && Math.random() < 0.01) {
+        addBubble(folk.id, "♪", folk.x, folk.y);
+      }
+    });
+  }
+
+  function gatherWeddingCrowd() {
+    if (!player) return;
+    familyPeople().forEach((guest) => {
+      if (!guest || guest.self || guest.slot === (weddingAct && weddingAct.otherSlot)) return;
+      if (guest.zone !== player.zone) {
+        guest.zone = player.zone;
+        guest.x = player.x + 40;
+        guest.y = player.y + 50;
+      }
+    });
+    const guests = currentPeople().filter((p) => p.zone === player.zone && p.id !== player.id && (!weddingAct || p.id !== weddingAct.otherId) && !p.pet);
+    weddingCrowd = guests.map((guest, i) => {
+      const angle = Math.PI * 0.15 + (i / Math.max(1, guests.length - 1)) * Math.PI * 0.7;
+      return { id: guest.id, slot: guest.slot, x: player.x + Math.cos(angle) * 70, y: player.y + 36 + Math.sin(angle) * 28 };
+    });
+    guests.forEach((guest) => {
+      addBubble(guest.id, Math.random() < 0.5 ? "❤️" : "Hurra!", guest.x, guest.y);
+      guest.action = "Dance";
+      guest.actionUntil = performance.now() + 6500;
+    });
+    if (world3d && world3d.burstConfetti) world3d.burstConfetti(player.x, player.y, player.zone);
+  }
+
+  function tickWeddingCrowd() {
+    if (!weddingCrowd.length || !life.wedding) {
+      if (!life.wedding) weddingCrowd = [];
+      return;
+    }
+    weddingCrowd.forEach((spot) => {
+      const guest = findPerson(spot.id) || findPerson(spot.slot);
+      if (!guest) return;
+      guest.x += (spot.x - guest.x) * 0.08;
+      guest.y += (spot.y - guest.y) * 0.08;
+      guest.tx = guest.x;
+      guest.ty = guest.y;
+    });
+  }
+
+  function withdrawCash() {
+    if (!player) return;
+    if (player.zone !== "bank") {
+      toast("Gå inn i SimBanken for å ta ut penger");
+      return;
+    }
+    player.money += 50;
+    updateHud();
+    persist();
+    toast("Du tok ut 50 SK");
+    addBubble(player.id, "💵 50 SK", player.x, player.y);
+  }
+
+  function treatAtHospital() {
+    if (!player) return;
+    if (player.zone !== "sykehus") {
+      toast("Gå inn på sykehuset for behandling");
+      return;
+    }
+    needs.energy = Math.min(100, needs.energy + 40);
+    needs.hygiene = Math.min(100, needs.hygiene + 35);
+    needs.fun = Math.min(100, needs.fun + 25);
+    sickAct = null;
+    player.pose = null;
+    toast("Du fikk behandling og har det bedre");
+    addBubble(player.id, "Takk!", player.x, player.y);
+  }
+
+  function openMovieSheet() {
+    const list = $("movieList");
+    if (list) {
+      list.innerHTML = ["Nordlys over Oslo", "Sommer ved fjorden", "Den siste trikken", "Kvikk Lunsj-mysteriet"].map((title) => '<button type="button" class="place-chip" data-movie="' + escapeHtml(title) + '">' + escapeHtml(title) + "</button>").join("");
+    }
+    openSheet("movieSheet");
+  }
+
+  function playMovie(title) {
+    const name = String(title || "").trim().slice(0, 40);
+    if (!name || !player) return;
+    lastMovieTitle = name;
+    if (world3d && world3d.showMovie) world3d.showMovie(name);
+    player.pose = "sit";
+    player.x = 268;
+    player.y = 292;
+    player.face = Math.PI;
+    target = null;
+    needs.fun = Math.min(100, needs.fun + 20);
+    addBubble(player.id, "🍿 " + name, player.x, player.y);
+    toast("Nå viser kinoen: " + name);
+    sfx("film");
+    $("movieSheet").hidden = true;
+    currentPeople().forEach((folk, i) => {
+      if (!folk || folk.id === player.id || folk.pet || folk.zone !== "kino") return;
+      folk.pose = "sit";
+      folk.x = 220 + (i % 4) * 50;
+      folk.y = 390 + Math.floor(i / 4) * 40;
+      addBubble(folk.id, "🍿", folk.x, folk.y);
+    });
+  }
+
+  function askLibrarian(kind) {
+    const lib = townFolk().find((p) => p.id === "bibliotekar");
+    const lines = {
+      tip: "Prøv Nordlys over Oslo — den er rolig og fin.",
+      borrow: "Her er lånekortet ditt. God lesing!",
+      read: "Sett deg i ro og mak. Biblioteket er stille."
+    };
+    if (lib) addBubble(lib.id, lines[kind] || lines.tip, lib.x, lib.y);
+    needs.fun = Math.min(100, needs.fun + 10);
+    toast(lines[kind] || lines.tip);
+    if (kind === "read") player.pose = "sit";
+  }
+
+  function careerById(id) {
+    return CAREERS.find((job) => job.id === id) || null;
+  }
+
+  function careerProgress(id) {
+    if (!player) return { level: 1, shifts: 0, skill: 0 };
+    player.careers = player.careers || {};
+    if (!player.careers[id]) player.careers[id] = { level: 1, shifts: 0, skill: 0 };
+    return player.careers[id];
+  }
+
+  function jobTitleLine() {
+    if (!player || !player.careerId) return "Ingen jobb valgt ennå.";
+    const job = careerById(player.careerId);
+    const prog = careerProgress(player.careerId);
+    if (!job) return "Ingen jobb valgt ennå.";
+    return job.name + " · " + CAREER_LEVELS[Math.max(0, Math.min(4, (prog.level || 1) - 1))] + " (nivå " + (prog.level || 1) + ")";
+  }
+
+  function moodScore() {
+    return ((needs.hunger || 0) + (needs.energy || 0) + (needs.fun || 0) + (needs.social || 0) + (needs.hygiene || 0)) / 5;
+  }
+
+  function renderJobSheet() {
+    const status = $("jobStatus");
+    const list = $("jobList");
+    if (!status || !list || !player) return;
+    const job = careerById(player.careerId);
+    const prog = job ? careerProgress(job.id) : null;
+    const pay = job && prog ? job.pay[Math.max(0, Math.min(4, (prog.level || 1) - 1))] : 0;
+    status.innerHTML = job
+      ? "<strong>" + escapeHtml(jobTitleLine()) + "</strong>Lønn per vakt: " + formatSK(pay) + " · Ferdighet " + Math.round(prog.skill || 0) + " · Humør " + Math.round(moodScore()) + (job.id === "influencer" ? " · Følgere " + Math.round(player.followers || 0) : "")
+      : "<strong>Velg en karriere</strong>Du kan bytte jobb når som helst.";
+    list.innerHTML = CAREERS.map((item) => {
+      const saved = careerProgress(item.id);
+      return '<button type="button" class="job-card' + (player.careerId === item.id ? " is-on" : "") + '" data-career="' + item.id + '"><strong>' + escapeHtml(item.name) + "</strong><span>" + escapeHtml(item.blurb) + " · " + CAREER_LEVELS[Math.max(0, Math.min(4, (saved.level || 1) - 1))] + "</span></button>";
+    }).join("");
+  }
+
+  function chooseCareer(id) {
+    if (!player || !careerById(id)) return;
+    player.careerId = id;
+    careerProgress(id);
+    persist();
+    updateHud();
+    renderJobSheet();
+    toast("Du er nå " + careerById(id).name);
+    sfx("tap");
+  }
+
+  function workplaceReady(job) {
+    if (!job || !job.place) return true;
+    if (Array.isArray(job.place)) return job.place.indexOf(player.zone) >= 0;
+    return player.zone === job.place;
+  }
+
+  function goToWork() {
+    if (!player) return;
+    const job = careerById(player.careerId);
+    if (!job) {
+      toast("Velg en jobb først");
+      renderJobSheet();
+      openSheet("jobSheet");
+      return;
+    }
+    if (workAct) {
+      toast("Du er allerede på jobb");
+      return;
+    }
+    if (!workplaceReady(job)) {
+      const dest = Array.isArray(job.place) ? job.place[0] : job.place;
+      jumpToPlace(dest);
+    }
+    workAct = { until: performance.now() + 2400, bubbleAt: 0, jobId: job.id };
+    player.pose = null;
+    $("jobSheet").hidden = true;
+    addBubble(player.id, job.bubble, player.x, player.y);
+    toast("Vakten starter: " + job.name);
+    sfx("tap");
+  }
+
+  function tickWork() {
+    if (!workAct || !player) return;
+    const job = careerById(workAct.jobId);
+    if (!job) { workAct = null; return; }
+    if (performance.now() > workAct.bubbleAt) {
+      addBubble(player.id, job.bubble, player.x, player.y);
+      workAct.bubbleAt = performance.now() + 700;
+    }
+    if (performance.now() < workAct.until) return;
+    const prog = careerProgress(job.id);
+    const level = Math.max(1, Math.min(5, prog.level || 1));
+    let pay = job.pay[level - 1];
+    if (job.id === "influencer") {
+      player.followers = (player.followers || 0) + 12 + level * 4;
+      pay += Math.round((player.followers || 0) / 20);
+    }
+    player.money += pay;
+    prog.shifts = (prog.shifts || 0) + 1;
+    prog.skill = Math.min(100, (prog.skill || 0) + 8 + Math.round(moodScore() / 25));
+    needs.energy = Math.max(0, needs.energy - 8);
+    needs.fun = Math.min(100, needs.fun + 6);
+    addFx(player.id, "+" + pay + " SK");
+    toast("Lønn utbetalt: " + formatSK(pay));
+    sfx("coin");
+    if (level < 5 && prog.shifts >= 2 && (prog.skill >= 16 || moodScore() >= 40)) {
+      prog.level = level + 1;
+      prog.shifts = 0;
+      const bonus = job.pay[prog.level - 1];
+      player.money += bonus;
+      addFx(player.id, "Forfremming 🎉");
+      toast("Forfremming 🎉 " + job.name + " · " + CAREER_LEVELS[prog.level - 1] + " · bonus " + formatSK(bonus));
+      sfx("cheer");
+    }
+    workAct = null;
+    updateHud();
+    persist();
+  }
+
+  function jamWithDesigner() {
+    const designer = townFolk().find((p) => p.id === "designer");
+    if (!designer || !player) return;
+    addBubble(designer.id, "♪ La oss jamme!", designer.x, designer.y);
+    addBubble(player.id, "♪", player.x, player.y);
+    needs.fun = Math.min(100, needs.fun + 16);
+    toast("Designer spiller gitar, og du jammer med");
+    sfx("music");
+  }
+
+  function openLookSheet(babyId) {
+    lookTarget = babyId || null;
+    const baby = (life.babies || []).find((b) => b.id === babyId);
+    pendingLook = Object.assign(defaultLook(baby && baby.gender), (baby && baby.look) || pendingLook || {});
+    renderLookSheet();
+    openSheet("lookSheet");
+  }
+
+  function renderLookSheet() {
+    const look = pendingLook || defaultLook("girl");
+    const swatch = (id, colors, current) => {
+      const box = $(id);
+      if (!box) return;
+      box.innerHTML = colors.map((c) => '<button type="button" class="swatch' + (c === current ? " is-on" : "") + '" data-color="' + c + '" style="background:' + c + '"></button>').join("");
+    };
+    swatch("lookSkin", ["#f6d7bc", "#e0b089", "#c68642", "#8d5a3c", "#5c3a24"], look.skin);
+    swatch("lookHair", ["#1c1410", "#3d2a1c", "#c4a06a", "#e8d3a2", "#8a3b2a"], look.hairColor);
+    swatch("lookOutfitColor", ["#e27aa3", "#3a5f9a", "#1aa38a", "#c45c26", "#6b4a8b", "#111318"], look.outfitColor);
+    $("lookHairStyle").innerHTML = ["short", "long", "bun"].map((s) => '<button type="button" data-hair="' + s + '"' + (look.hairStyle === s ? ' class="is-on"' : "") + ">" + (s === "short" ? "Kort" : s === "long" ? "Langt" : "Knute") + "</button>").join("");
+    $("lookOutfit").innerHTML = ["dress", "sweater", "jacket"].map((s) => '<button type="button" data-outfit="' + s + '"' + (look.outfit === s ? ' class="is-on"' : "") + ">" + (s === "dress" ? "Kjole" : s === "jacket" ? "Jakke" : "Genser") + "</button>").join("");
+    $("btnLookGlasses").textContent = look.glasses ? "Briller: på" : "Briller: av";
+  }
+
+  function applyLookLive() {
+    if (!lookTarget) return;
+    const baby = (life.babies || []).find((b) => b.id === lookTarget);
+    if (!baby || !pendingLook) return;
+    baby.look = Object.assign({}, pendingLook);
+    baby.style = pendingLook.hairStyle;
+    baby.color = pendingLook.outfitColor;
+    persist();
+    syncNursery(player ? player.zone : baby.house);
+    if (world3d && world3d.people.has(baby.id)) world3d.removePerson(baby.id);
+  }
+
   function nameBaby(raw) {
     const name = String(raw || "").trim().slice(0, 16);
     const partner = $("babySheet").dataset.partner;
@@ -2564,8 +3008,9 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       x: player.x + 26, y: player.y + 8, zone: player.zone === "hood" ? "hood" : home,
       food: 78, diaper: 74, comfort: 80, pushing: false, cryAt: 0,
       bornAt: Date.now(), nextAgeAt: Date.now() + 120000,
-      style: gender === "girl" ? "long" : "short",
-      color: gender === "girl" ? "#e27aa3" : "#3a5f9a"
+      style: (pendingLook && pendingLook.hairStyle) || (gender === "girl" ? "long" : "short"),
+      color: (pendingLook && pendingLook.outfitColor) || (gender === "girl" ? "#e27aa3" : "#3a5f9a"),
+      look: pendingLook || defaultLook(gender)
     });
     life.preg = null;
     FamilieNet.send("life", life);
@@ -2578,6 +3023,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     }
     sfx("fanfare");
     toast(name + " er født · Nyfødt i barnevogna");
+    if (world3d && world3d.startCinematic) world3d.startCinematic(player.x, player.y, player.zone, 4200);
     syncNursery(player.zone);
     renderFamily();
     renderOnline();
@@ -2615,7 +3061,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       stage: baby.stage,
       gender: baby.gender,
       style: baby.style || (baby.gender === "girl" ? "long" : "short"),
-      color: baby.color || (baby.gender === "girl" ? "#e27aa3" : "#3a5f9a"),
+      color: (baby.look && baby.look.outfitColor) || baby.color || (baby.gender === "girl" ? "#e27aa3" : "#3a5f9a"),
+      outfit: baby.look ? { dress: baby.gender === "girl" || baby.look.outfit === "dress", jacket: baby.look.outfit === "jacket", outfitColor: baby.look.outfitColor, hairColor: baby.look.hairColor, skin: baby.look.skin, glasses: !!baby.look.glasses, tint: baby.look.outfitColor } : null,
       x: baby.x || 320,
       y: baby.y || 430,
       zone: baby.zone || baby.house,
@@ -2681,6 +3128,8 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     persist();
     weddingAct = { otherId: other.id, otherSlot: other.slot, until: performance.now() + 11000 };
     startPair("wedding", other);
+    gatherWeddingCrowd();
+    if (world3d && world3d.startCinematic) world3d.startCinematic((player.x + other.x) / 2, (player.y + other.y) / 2, player.zone, 7200);
     addBubble(player.id, "Vil du gifte deg? 💍", player.x, player.y);
     addBubble(other.id, "Ja! 💐", other.x, other.y);
     addFx(player.id, "💍");
@@ -3142,6 +3591,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     const box = $("familyList");
     if (!box || !player) return;
     const rows = [];
+    rows.push('<div class="family-card"><strong>' + escapeHtml(player.name) + "</strong>" + escapeHtml(jobTitleLine()) + " · " + formatSK(player.money) + "</div>");
     familyPeople().filter((p) => p.slot && p.slot !== player.slot && p.slot !== "ludo").forEach((p) => {
       const teen = isTeen(p.slot) || isTeen(player.slot);
       const status = teen ? "Vennskap" : (lifeStatus(p.slot) === "married" ? "Gift 💍" : lifeStatus(p.slot) === "dating" ? "Kjærester" : "Bekjentskap");
@@ -3153,7 +3603,7 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
       rows.push('<div class="family-card"><strong>Graviditet</strong>' + escapeHtml(pregLabel()) + "</div>");
     }
     (life.babies || []).forEach((baby) => {
-      rows.push('<div class="family-card"><strong>' + escapeHtml(baby.name) + '</strong>' + stageLabel(baby.stage) + " · bor i " + escapeHtml(((HOUSES[baby.house] || {}).name) || "huset") + (baby.stage !== "adult" ? ' <button type="button" class="hud-btn" data-birthday="' + baby.id + '">Feir bursdag 🎂</button>' : "") + "</div>");
+      rows.push('<div class="family-card"><strong>' + escapeHtml(baby.name) + '</strong>' + stageLabel(baby.stage) + " · bor i " + escapeHtml(((HOUSES[baby.house] || {}).name) || "huset") + (baby.stage !== "adult" ? ' <button type="button" class="hud-btn" data-birthday="' + baby.id + '">Feir bursdag 🎂</button>' : "") + ' <button type="button" class="hud-btn" data-look="' + baby.id + '">Tilpass utseende</button></div>');
     });
     box.innerHTML = rows.join("") || '<p class="sheet-lead">Ingen relasjoner ennå.</p>';
   }
@@ -3720,7 +4170,10 @@ import { FamilieWorld, modelFor, scaleFor, lookFor, renderPreview } from "./js/w
     startBirth: startBirth,
     nameBaby: nameBaby,
     careBaby: careBaby,
-    jumpToPlace: jumpToPlace
+    jumpToPlace: jumpToPlace,
+    chooseCareer: chooseCareer,
+    goToWork: goToWork,
+    getCareer: function () { return player ? { id: player.careerId, careers: player.careers, followers: player.followers, working: !!workAct } : null; }
   };
 
   boot();

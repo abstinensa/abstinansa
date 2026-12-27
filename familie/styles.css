@@ -385,6 +385,7 @@ button, .slot-card, .swatch {
 }
 .place-list { display: flex; flex-direction: column; gap: 8px; }
 .place-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.look-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .place-chip {
   appearance: none;
   border: 1px solid var(--line);
@@ -688,14 +689,37 @@ button, .slot-card, .swatch {
 
 .dock {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   padding: 8px calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
   background: rgba(255,255,255,0.94);
   border-top: 1px solid var(--line);
 }
-.dock.has-exit { grid-template-columns: repeat(5, 1fr); }
-.dock-btn { font-weight: 700; font-size: 13px; }
+.dock.has-exit { grid-template-columns: repeat(6, 1fr); }
+.dock-btn { font-weight: 700; font-size: 12px; padding: 0 4px; }
+.job-status {
+  background: #f4fbf7;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.job-status strong { display: block; font-size: 16px; margin-bottom: 4px; }
+.job-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.job-card {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  min-height: 58px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.job-go { position: sticky; bottom: 0; }
+.job-card.is-on { background: #d9f4ec; border-color: var(--green); }
+.job-card strong { display: block; }
+.job-card span { color: var(--muted); font-size: 12px; }
 
 .sheet {
   position: fixed;
@@ -865,5 +889,5 @@ button, .slot-card, .swatch {
 
 @media (max-width: 420px) {
   .who span { display: none; }
-  .dock-btn { padding: 0 4px; font-size: 12px; }
+  .dock-btn { padding: 0 2px; font-size: 11px; }
 }

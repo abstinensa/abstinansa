@@ -12,7 +12,7 @@
   <meta name="description" content="SimLiv Familie — et koselig nabolag der familien kan gå rundt, pynte hus og sende SimKroner.">
   <title>SimLiv Familie</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231aa38a'/%3E%3Cpolygon points='32,8 48,28 32,56 16,28' fill='%233dcc6e'/%3E%3Cpolygon points='32,8 48,28 32,32 16,28' fill='%237dff9a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script type="importmap">
   {
     "imports": {
@@ -115,6 +115,7 @@
       <nav class="dock" aria-label="Spillmeny">
         <button type="button" class="dock-btn" id="btnChat">Prat</button>
         <button type="button" class="dock-btn" id="btnDecor">Kjøp/Bygg</button>
+        <button type="button" class="dock-btn" id="btnJob">Jobb</button>
         <button type="button" class="dock-btn" id="btnBank">Bank</button>
         <button type="button" class="dock-btn" id="btnReact">Reager</button>
         <button type="button" class="dock-btn" id="btnExit" hidden>Ut</button>
@@ -185,6 +186,7 @@
       <p class="bank-note" id="loanNote">Ingen mini-lån akkurat nå.</p>
     </div>
     <div class="bank-actions">
+      <button type="button" class="hud-btn" id="btnWithdraw">Ta ut penger</button>
       <button type="button" class="hud-btn" id="btnBalance">Sjekk saldo</button>
       <button type="button" class="hud-btn" id="btnBonus">Hent daglig bonus</button>
       <button type="button" class="hud-btn" id="btnLoan">Ta mini-lån</button>
@@ -223,6 +225,7 @@
       <button type="button" class="hud-btn" data-baby="cuddle">Vugg / Kos</button>
       <button type="button" class="hud-btn" data-baby="walk">Trill tur</button>
       <button type="button" class="hud-btn" data-baby="grow">Feir bursdag 🎂</button>
+      <button type="button" class="hud-btn" id="btnBabyLook">Tilpass utseende</button>
     </div>
   </aside>
 
@@ -240,6 +243,51 @@
       <input id="babyName" type="text" maxlength="16" placeholder="Navn" autocomplete="off">
       <button type="submit" class="primary">Gi navn</button>
     </form>
+    <button type="button" class="hud-btn" id="btnBirthLook">Tilpass utseende</button>
+  </aside>
+
+  <aside class="sheet" id="movieSheet" hidden>
+    <div class="sheet-head">
+      <h2>Velg film</h2>
+      <button type="button" class="sheet-close" data-close="movieSheet" aria-label="Lukk film">×</button>
+    </div>
+    <div class="place-grid" id="movieList"></div>
+    <form class="chat-form" id="movieForm">
+      <input id="movieTitle" type="text" maxlength="40" placeholder="Jeg vil se …" autocomplete="off">
+      <button type="submit" class="primary">Vis film</button>
+    </form>
+  </aside>
+
+  <aside class="sheet" id="lookSheet" hidden>
+    <div class="sheet-head">
+      <h2>Tilpass utseende</h2>
+      <button type="button" class="sheet-close" data-close="lookSheet" aria-label="Lukk utseende">×</button>
+    </div>
+    <p class="pick-label">Hudtone</p>
+    <div class="swatches" id="lookSkin"></div>
+    <p class="pick-label">Hårfarge</p>
+    <div class="swatches" id="lookHair"></div>
+    <p class="pick-label">Frisyre</p>
+    <div class="style-picks" id="lookHairStyle"></div>
+    <p class="pick-label">Antrekk</p>
+    <div class="style-picks" id="lookOutfit"></div>
+    <p class="pick-label">Antrekksfarge</p>
+    <div class="swatches" id="lookOutfitColor"></div>
+    <button type="button" class="hud-btn" id="btnLookGlasses">Briller: av</button>
+    <button type="button" class="primary" id="btnLookSave">Lagre utseende</button>
+  </aside>
+
+  <aside class="sheet" id="jobSheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="kicker">Karriere</p>
+        <h2>Jobb</h2>
+      </div>
+      <button type="button" class="sheet-close" data-close="jobSheet" aria-label="Lukk jobb">×</button>
+    </div>
+    <div class="job-status" id="jobStatus"></div>
+    <div class="job-list" id="jobList"></div>
+    <button type="button" class="primary job-go" id="btnGoWork">Gå på jobb</button>
   </aside>
 
   <aside class="sheet" id="menuSheet" hidden>
@@ -247,6 +295,8 @@
       <h2>Meny</h2>
       <button type="button" class="sheet-close" data-close="menuSheet" aria-label="Lukk meny">×</button>
     </div>
+    <p class="sheet-lead" id="menuJobLine">Ingen jobb valgt ennå.</p>
+    <button type="button" class="hud-btn" id="btnJobMenu">Jobb / Karriere</button>
     <button type="button" class="hud-btn" id="btnFamily">Familie-oversikt</button>
     <button type="button" class="hud-btn" id="btnPlacesMenu">Kart / Steder</button>
     <button type="button" class="hud-btn" id="btnTogglePad">Vis tommelkontroll</button>
@@ -268,7 +318,7 @@
     <div id="placeList" class="place-list"></div>
   </aside>
 
-  <script src="js/net.js?v=14"></script>
-  <script type="module" src="app.js?v=14"></script>
+  <script src="js/net.js?v=15"></script>
+  <script type="module" src="app.js?v=15"></script>
 </body>
 </html>
