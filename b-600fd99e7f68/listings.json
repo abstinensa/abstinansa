@@ -1,6 +1,6 @@
 {
-  "count": 46,
-  "date": "2026-12-26",
+  "count": 49,
+  "date": "2026-12-27",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -48,7 +48,7 @@
       "prisendring_felt": "prisantydning",
       "prisfall": true,
       "privat": false,
-      "publisert": "2026-11-26T22:24:38+00:00",
+      "publisert": "2026-12-26T22:28:06+00:00",
       "soverom": 3,
       "soverom_til": null,
       "status": "til_salgs",
@@ -522,7 +522,7 @@
       "lng": 10.8505,
       "lokalomrade": "Klemetsrud",
       "megler": "Nordvik Nordstrand",
-      "ny": true,
+      "ny": false,
       "omrade": "Klemetsrud · Søndre Nordstrand",
       "overskrift": "Enebolig i enden av rekke | Fleks / Lang overtagelse | Plass til 3 biler | Naturnær beliggenhet | Nye Klemetsrud Skole",
       "price_history": [
@@ -2203,6 +2203,147 @@
       "visning_i_dag": false
     },
     {
+      "address": "Grevlingveien 68D, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/25/6/482/664/676_69ba81f4-d1b0-44d1-995e-cc3029feeb46.jpg",
+      "bra": 117,
+      "bra_til": null,
+      "bydeler": [
+        "Bjerke"
+      ],
+      "eierform": "Andel",
+      "felleskost": 6033,
+      "first_seen": "2026-12-27",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482664676",
+      "kvm_pris": 49573,
+      "lat": 59.9479,
+      "lng": 10.8544,
+      "lokalomrade": "Veitvet Hageby",
+      "megler": "Nordvik Majorstuen",
+      "ny": true,
+      "omrade": "Veitvet Hageby · Bjerke",
+      "overskrift": "Familievennlig enderekkehus o/3 plan med solrik terrasse og hage i barnevennlig blindvei. 4 soverom. Peis. Idyllisk",
+      "price_history": [
+        {
+          "date": "2026-12-27",
+          "prisantydning": 5800000,
+          "totalpris": 6123363
+        }
+      ],
+      "prisantydning": 5800000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-26T12:51:17+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 6123363,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482664676",
+      "visning": "2027-01-05T15:30:00.000Z",
+      "visning_i_dag": false
+    },
+    {
+      "address": "Stenbråtveien 156, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/14/4/482/865/254_247f6bc5-d24b-4e82-a07a-8fed155db784.jpg",
+      "bra": 133,
+      "bra_til": null,
+      "bydeler": [
+        "Søndre Nordstrand"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 4990,
+      "first_seen": "2026-12-27",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "482865254",
+      "kvm_pris": 58647,
+      "lat": 59.85947,
+      "lng": 10.82316,
+      "lokalomrade": "Barnevennlig på Stenbråten",
+      "megler": "PrivatMegleren Infinita",
+      "ny": true,
+      "omrade": "Barnevennlig på Stenbråten · Søndre Nordstrand",
+      "overskrift": "Stilrent 5-roms rekkehus - 2 Terrasser - 2 bad - 4 soverom - Lekkert kjøkken - Barnevennlig - Vannbåren varme - Garasje!",
+      "price_history": [
+        {
+          "date": "2026-12-27",
+          "prisantydning": 7800000,
+          "totalpris": 7996090
+        }
+      ],
+      "prisantydning": 7800000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-27T10:46:50+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 7996090,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=482865254",
+      "visning": "2027-01-10T12:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
+      "address": "Nordstrandveien 123D, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/26/9/483/039/179_de5e4e38-db38-4402-965f-d3e19448f8c7.jpg",
+      "bra": 106,
+      "bra_til": null,
+      "bydeler": [
+        "Nordstrand"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 200,
+      "first_seen": "2026-12-27",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483039179",
+      "kvm_pris": 63208,
+      "lat": 59.8621,
+      "lng": 10.8277,
+      "lokalomrade": "Nordstrand",
+      "megler": "EiendomsMegler 1 Sør-Norge avd Nordstrand",
+      "ny": true,
+      "omrade": "Nordstrand",
+      "overskrift": "4-roms, rekkehus fra 2007. 2 plan. Loft. Nymalt inne. Vestvendt terrasse og hage. 3 soverom. Kontor. 2 garasjeplasser.",
+      "price_history": [
+        {
+          "date": "2026-12-27",
+          "prisantydning": 6700000,
+          "totalpris": 6868590
+        }
+      ],
+      "prisantydning": 6700000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-27T10:01:49+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 6868590,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483039179",
+      "visning": "2027-01-03T12:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
       "address": "Fjellstuveien 11 B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/483100287/06e8e8a2-0023-4c36-98c2-4a917f242a68",
@@ -2222,7 +2363,7 @@
       "lng": 10.93625,
       "lokalomrade": "Gamle Stovner",
       "megler": "PrivatMegleren Stensrud, Norheim & Partnere",
-      "ny": true,
+      "ny": false,
       "omrade": "Gamle Stovner · Stovner",
       "overskrift": "Gamle Stovner - Prosjektert familiebolig - God standard - Solrikt- Barnevennlig - Garasje",
       "price_history": [
@@ -2252,5 +2393,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-26T11:46:30.539687+01:00"
+  "updated_at": "2026-12-27T11:54:45.285233+01:00"
 }
