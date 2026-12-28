@@ -1,6 +1,6 @@
 {
-  "count": 49,
-  "date": "2026-12-27",
+  "count": 51,
+  "date": "2026-12-28",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -413,7 +413,7 @@
         "Søndre Nordstrand"
       ],
       "eierform": "Selveier",
-      "felleskost": 6345,
+      "felleskost": 4990,
       "first_seen": "2026-10-21",
       "forrige_prisantydning": 7690000,
       "forrige_totalpris": 7883600,
@@ -425,7 +425,7 @@
       "megler": "Eiendomsmeglerne AS",
       "ny": false,
       "omrade": "Ny Pris! · Søndre Nordstrand",
-      "overskrift": "Enderekkehus fra 2020! | 5 soverom & 2 bad | Varmtvann og oppvarming ink. | Takterrasse | Garasje m/lader",
+      "overskrift": "Enderekkehus fra 2020! | 5 soverom & 2 bad | Takterrasse | Garasje m/lader | Energiklasse B",
       "price_history": [
         {
           "date": "2026-10-21",
@@ -452,7 +452,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": null,
+      "visning": "2026-12-30T17:00:00.000Z",
       "visning_i_dag": false
     },
     {
@@ -1918,7 +1918,7 @@
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
       "visning": "2026-12-28T16:00:00.000Z",
-      "visning_i_dag": false
+      "visning_i_dag": true
     },
     {
       "address": "Abildsøveien 39 B, Oslo",
@@ -2344,6 +2344,54 @@
       "visning_i_dag": false
     },
     {
+      "address": "Husebygrenda 5 A, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/17/2/483/050/722_e39d01ba-30a3-4eab-887f-9d4c67623591.jpg",
+      "bra": 175,
+      "bra_til": null,
+      "bydeler": [
+        "Røa",
+        "Ullern"
+      ],
+      "eierform": "Andel",
+      "felleskost": 7452,
+      "first_seen": "2026-12-28",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483050722",
+      "kvm_pris": 84000,
+      "lat": 59.94252,
+      "lng": 10.67047,
+      "lokalomrade": "Vestre Holmen / Makrellbekken",
+      "megler": "EIE eiendomsmegling Røa, Skøyen og Ullern",
+      "ny": true,
+      "omrade": "Vestre Holmen / Makrellbekken · Røa / Ullern",
+      "overskrift": "Sydvendt enderekkehus | Stor, solrik hage | Veranda og balkong | Lite innsyn | Garasje m/ elbillader | Nær T-bane",
+      "price_history": [
+        {
+          "date": "2026-12-28",
+          "prisantydning": 14700000,
+          "totalpris": 15043884
+        }
+      ],
+      "prisantydning": 14700000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-27T17:52:34+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 15043884,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483050722",
+      "visning": "2027-01-10T13:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
       "address": "Fjellstuveien 11 B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/483100287/06e8e8a2-0023-4c36-98c2-4a917f242a68",
@@ -2389,9 +2437,56 @@
       "url": "https://www.finn.no/realestate/projectsingle/ad.html?finnkode=483100287",
       "visning": null,
       "visning_i_dag": false
+    },
+    {
+      "address": "Måltrostveien 70, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/21/5/483/222/265_371fc45b-b229-45df-9b85-c76f1979939b.jpg",
+      "bra": 147,
+      "bra_til": null,
+      "bydeler": [
+        "Vinderen"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 1500,
+      "first_seen": "2026-12-28",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483222265",
+      "kvm_pris": 72721,
+      "lat": 59.96705,
+      "lng": 10.64754,
+      "lokalomrade": "Holmenkollen",
+      "megler": "EIE eiendomsmegling Røa, Skøyen og Ullern",
+      "ny": true,
+      "omrade": "Holmenkollen · Vinderen",
+      "overskrift": "Enderekkehus med flott utsyn | Solrike uteplasser på 9 og 25 m² | Eiet tomt på 389 m² | Garasjeplass | Skole like ved",
+      "price_history": [
+        {
+          "date": "2026-12-28",
+          "prisantydning": 10690000,
+          "totalpris": 10958340
+        }
+      ],
+      "prisantydning": 10690000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-27T14:06:58+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 10958340,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483222265",
+      "visning": "2027-01-10T14:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-27T11:54:45.285233+01:00"
+  "updated_at": "2026-12-28T13:44:36.517217+01:00"
 }
