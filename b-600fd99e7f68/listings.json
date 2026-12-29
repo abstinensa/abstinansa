@@ -1,6 +1,6 @@
 {
-  "count": 51,
-  "date": "2026-12-28",
+  "count": 52,
+  "date": "2026-12-29",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -452,7 +452,7 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=467061669",
-      "visning": "2026-12-30T17:00:00.000Z",
+      "visning": null,
       "visning_i_dag": false
     },
     {
@@ -1775,6 +1775,53 @@
       "visning_i_dag": false
     },
     {
+      "address": "Halvdan Svartes gate 46 F, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/28/0/480/610/940_240c1089-5f73-425e-ad9f-9ea75286809a.png",
+      "bra": 173,
+      "bra_til": null,
+      "bydeler": [
+        "Bygdøy - Frogner"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 0,
+      "first_seen": "2026-11-17",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "480610940",
+      "kvm_pris": 115029,
+      "lat": 59.92287,
+      "lng": 10.69743,
+      "lokalomrade": "Rett ved Frognerparken",
+      "megler": "EIE eiendomsmegling Majorstuen & St. Hanshaugen",
+      "ny": false,
+      "omrade": "Rett ved Frognerparken · Bygdøy - Frogner",
+      "overskrift": "Eksklusivt townhouse renovert i 2023. Idyllisk beliggenhet på enden. 3 parkeringsplasser, to balkonger og frodig hage.",
+      "price_history": [
+        {
+          "date": "2026-11-17",
+          "prisantydning": 19900000,
+          "totalpris": 20398590
+        }
+      ],
+      "prisantydning": 19900000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-28T17:37:38+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 20398590,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480610940",
+      "visning": "2027-01-10T13:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
       "address": "Vesteråsveien 60, rekkehus F1, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/11/vertical-2/20/2/480/613/152_f12b887f-91b2-4245-936e-b8e56b928bcc.jpg",
@@ -1917,8 +1964,8 @@
       "totalpris_til": null,
       "type": "bruktbolig",
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
-      "visning": "2026-12-28T16:00:00.000Z",
-      "visning_i_dag": true
+      "visning": null,
+      "visning_i_dag": false
     },
     {
       "address": "Abildsøveien 39 B, Oslo",
@@ -2488,5 +2535,5 @@
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-28T13:44:36.517217+01:00"
+  "updated_at": "2026-12-29T05:12:18.474021+01:00"
 }
