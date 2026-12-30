@@ -1,6 +1,6 @@
 {
-  "count": 52,
-  "date": "2026-12-29",
+  "count": 53,
+  "date": "2026-12-30",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -1959,7 +1959,7 @@
       "publisert": "2026-12-04T13:16:20+00:00",
       "soverom": 3,
       "soverom_til": null,
-      "status": "til_salgs",
+      "status": "solgt",
       "totalpris": 5454296,
       "totalpris_til": null,
       "type": "bruktbolig",
@@ -2531,9 +2531,56 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483222265",
       "visning": "2027-01-10T14:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Holmenkollveien 129 F, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/22/0/483/244/610_115b34d4-d80c-4b00-8aa6-78d7fafdd5a0.jpg",
+      "bra": 203,
+      "bra_til": null,
+      "bydeler": [
+        "Vinderen"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 6000,
+      "first_seen": "2026-12-30",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483244610",
+      "kvm_pris": 76305,
+      "lat": 59.96157,
+      "lng": 10.67363,
+      "lokalomrade": "Holmenkollen",
+      "megler": "EIE eiendomsmegling Røa, Skøyen og Ullern",
+      "ny": true,
+      "omrade": "Holmenkollen · Vinderen",
+      "overskrift": "Eksklusivt terrassehus | Utsikt over Oslo by og fjord | 151 m² solrike uteplasser | Garasje + p-plass, begge m/lader",
+      "price_history": [
+        {
+          "date": "2026-12-30",
+          "prisantydning": 15490000,
+          "totalpris": 15878340
+        }
+      ],
+      "prisantydning": 15490000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2026-12-27T19:30:38+00:00",
+      "soverom": 4,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 15878340,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483244610",
+      "visning": "2027-01-10T12:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2026-12-29T05:12:18.474021+01:00"
+  "updated_at": "2026-12-30T05:05:14.149243+01:00"
 }
