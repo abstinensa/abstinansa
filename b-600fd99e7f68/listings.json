@@ -1,6 +1,6 @@
 {
   "count": 57,
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "listings": [
     {
       "address": "EIK Ullerntoppen, Oslo",
@@ -172,7 +172,7 @@
       "lat": 59.94159,
       "lng": 10.92779,
       "lokalomrade": "Høybråten",
-      "megler": "EIE eiendomsmegling Stovner",
+      "megler": "PrivatMegleren Nova",
       "ny": false,
       "omrade": "Høybråten · Furuset",
       "overskrift": "Townhouse fra 2026 med dobbelgarasje | BRA 224 | Hybel | 5 sover, 4 bad & 3 stuer",
@@ -503,58 +503,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Prinsdalsfaret 30, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/8/vertical-2/04/1/472/012/121_050f0fe0-90eb-4728-ab00-90d60cf97e9a.jpg",
-      "bra": 112,
-      "bra_til": null,
-      "bydeler": [
-        "Søndre Nordstrand"
-      ],
-      "eierform": "Selveier",
-      "felleskost": 3000,
-      "first_seen": "2026-10-21",
-      "forrige_prisantydning": 6800000,
-      "forrige_totalpris": 6971090,
-      "id": "472012121",
-      "kvm_pris": 58482,
-      "lat": 59.82514,
-      "lng": 10.80604,
-      "lokalomrade": "Toppåsen",
-      "megler": "&Partners Sagene",
-      "ny": false,
-      "omrade": "Toppåsen · Søndre Nordstrand",
-      "overskrift": "Moderne enderekkehus fra 2017 med 2 stuer, 3 sov & 2 bad I Solrike uteplasser & hage I Garasje, p-plass & 2 elbil-ladere",
-      "price_history": [
-        {
-          "date": "2026-10-21",
-          "prisantydning": 6800000,
-          "totalpris": 6971090
-        },
-        {
-          "date": "2026-11-29",
-          "prisantydning": 6550000,
-          "totalpris": 6714840
-        }
-      ],
-      "prisantydning": 6550000,
-      "prisantydning_til": null,
-      "prisendring": -250000,
-      "prisendring_felt": "prisantydning",
-      "prisfall": true,
-      "privat": false,
-      "publisert": "2026-11-28T15:15:40+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "til_salgs",
-      "totalpris": 6714840,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=472012121",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Øverliveien 4B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/8/vertical-2/14/5/473/287/445_f95458b4-e5f2-42f4-bfa2-3058d3399f54.jpg",
@@ -813,7 +761,7 @@
       "lat": 59.94078,
       "lng": 10.82315,
       "lokalomrade": "Bjerke",
-      "megler": "EIE eiendomsmegling Stovner",
+      "megler": "PrivatMegleren Nova",
       "ny": false,
       "omrade": "Bjerke",
       "overskrift": "Stort rekkehus med hybel | Garasje og p-plasser | BRA 197 kvm | Tomt 286 kvm | Peis | Attraktiv beliggenhet på Brobekk",
@@ -1874,53 +1822,6 @@
       "visning_i_dag": false
     },
     {
-      "address": "Smiuvegen 11, Oslo",
-      "arealtype": "BRA",
-      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/04/0/480/833/520_ff44e1dd-028c-4fcf-947a-e0ccbdc42790.jpg",
-      "bra": 101,
-      "bra_til": null,
-      "bydeler": [
-        "Stovner"
-      ],
-      "eierform": "Andel",
-      "felleskost": 5189,
-      "first_seen": "2026-11-17",
-      "forrige_prisantydning": null,
-      "forrige_totalpris": null,
-      "id": "480833520",
-      "kvm_pris": 51980,
-      "lat": 59.9533,
-      "lng": 10.9246,
-      "lokalomrade": "Gamle Stovner",
-      "megler": "Aktiv Carl Berner",
-      "ny": false,
-      "omrade": "Gamle Stovner · Stovner",
-      "overskrift": "Familievennlig rekkehus over to plan med 55 m² uteplasser og egen hage! Bad fra 2020 | Vedovn | Garasje m/elbillader",
-      "price_history": [
-        {
-          "date": "2026-11-17",
-          "prisantydning": 5250000,
-          "totalpris": 5454296
-        }
-      ],
-      "prisantydning": 5250000,
-      "prisantydning_til": null,
-      "prisendring": null,
-      "prisendring_felt": null,
-      "prisfall": false,
-      "privat": false,
-      "publisert": "2026-12-04T13:16:20+00:00",
-      "soverom": 3,
-      "soverom_til": null,
-      "status": "solgt",
-      "totalpris": 5454296,
-      "totalpris_til": null,
-      "type": "bruktbolig",
-      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=480833520",
-      "visning": null,
-      "visning_i_dag": false
-    },
-    {
       "address": "Abildsøveien 39 B, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/item/480888086/77880f85-a4d8-4f72-9f1b-668ad5a06570",
@@ -2642,6 +2543,53 @@
       "visning_i_dag": false
     },
     {
+      "address": "Gurinestubben 11, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/30/0/483/488/160_da4bdd34-43fd-4108-b5b2-e5307411637f.jpg",
+      "bra": 150,
+      "bra_til": null,
+      "bydeler": [
+        "Bjerke"
+      ],
+      "eierform": "Selveier",
+      "felleskost": 2500,
+      "first_seen": "2027-01-02",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483488160",
+      "kvm_pris": 76667,
+      "lat": 59.9398,
+      "lng": 10.8189,
+      "lokalomrade": "Bjerkedalen",
+      "megler": "DNB Eiendom AS",
+      "ny": true,
+      "omrade": "Bjerkedalen · Bjerke",
+      "overskrift": "Innholdsrikt enderekkehus med god standard | Fin planløsning | 3 soverom | Lys stue med peisovn | Nær Bjerkedalen park",
+      "price_history": [
+        {
+          "date": "2027-01-02",
+          "prisantydning": 11500000,
+          "totalpris": 11776090
+        }
+      ],
+      "prisantydning": 11500000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2027-01-01T09:31:14+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 11776090,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483488160",
+      "visning": "2027-01-10T14:00:00.000Z",
+      "visning_i_dag": false
+    },
+    {
       "address": "Breigata 14E, Oslo",
       "arealtype": "BRA",
       "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/30/3/483/541/643_79f84c0a-2a65-43d8-9d8c-628f2aeaf74e.jpg",
@@ -2781,9 +2729,56 @@
       "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483559232",
       "visning": "2027-01-07T17:00:00.000Z",
       "visning_i_dag": false
+    },
+    {
+      "address": "Hellerudsvingen 10B, Oslo",
+      "arealtype": "BRA",
+      "bilde": "https://images.finncdn.no/dynamic/960w/2026/12/vertical-2/31/2/483/568/662_1c17ca72-d944-41d8-a827-ed8b791eb647.jpg",
+      "bra": 122,
+      "bra_til": null,
+      "bydeler": [
+        "Østensjø"
+      ],
+      "eierform": "Andel",
+      "felleskost": 7434,
+      "first_seen": "2027-01-02",
+      "forrige_prisantydning": null,
+      "forrige_totalpris": null,
+      "id": "483568662",
+      "kvm_pris": 80328,
+      "lat": 59.9024,
+      "lng": 10.8531,
+      "lokalomrade": "Familieidyll med Østmarka som nabo",
+      "megler": "DNB Eiendom AS",
+      "ny": true,
+      "omrade": "Familieidyll med Østmarka som nabo · Østensjø",
+      "overskrift": "Rekkehus med svært barnevennlig og attraktiv beliggenhet | Fine uteplasser | P-plass | Trasop skolekrets.",
+      "price_history": [
+        {
+          "date": "2027-01-02",
+          "prisantydning": 9800000,
+          "totalpris": 10096210
+        }
+      ],
+      "prisantydning": 9800000,
+      "prisantydning_til": null,
+      "prisendring": null,
+      "prisendring_felt": null,
+      "prisfall": false,
+      "privat": false,
+      "publisert": "2027-01-02T01:58:42+00:00",
+      "soverom": 3,
+      "soverom_til": null,
+      "status": "til_salgs",
+      "totalpris": 10096210,
+      "totalpris_til": null,
+      "type": "bruktbolig",
+      "url": "https://www.finn.no/realestate/homes/ad.html?finnkode=483568662",
+      "visning": "2027-01-10T12:00:00.000Z",
+      "visning_i_dag": false
     }
   ],
   "query": "Rekkehus til salgs i Oslo",
   "source": "https://www.finn.no/realestate/homes/search.html?location=0.20061&property_type=4",
-  "updated_at": "2027-01-01T05:05:02.636365+01:00"
+  "updated_at": "2027-01-02T05:04:50.919189+01:00"
 }
